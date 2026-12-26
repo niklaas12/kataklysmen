@@ -1,0 +1,95 @@
+# Ablauf der Bosse: Aschenschmied, Urwuchs und Lichtschlinger
+# Aufruf: bash werkzeuge/sicht.sh ../gen/sicht_arena1.txt ../gen/sicht_arena2.txt
+welt vorschau 4242
+befehl gamemode spectator @a
+befehl kataklysmen phase cooldown
+befehl time set 6000
+befehl weather clear
+befehl effect clear @a
+anker 0 0
+befehl gamemode creative @a
+befehl kataklysmen start aschesommer
+befehl kataklysmen phase active
+befehl kataklysmen arena
+warte 30
+befehl kataklysmen boss 100
+blick 13 3 25
+warte 12
+bild a3_1auftritt
+warte 30
+bild a3_2auftritt
+warte 60
+blick 13 3 25
+bild a3_3kampf
+befehl kataklysmen boss 60
+warte 14
+bild a3_4wechsel
+warte 50
+blick 13 3 25
+befehl kataklysmen boss 0
+warte 24
+bild a3_5sterben
+warte 40
+bild a3_6sterben
+warte 44
+blick 13 3 180
+bild a3_7ausgang
+befehl kataklysmen phase cooldown
+warte 10
+befehl kataklysmen start wucherung
+befehl kataklysmen phase active
+befehl kataklysmen arena
+warte 30
+befehl kataklysmen boss 100
+blick 15 3 25
+warte 12
+bild a4_1auftritt
+warte 30
+bild a4_2auftritt
+warte 60
+blick 15 3 25
+bild a4_3kampf
+befehl kataklysmen boss 60
+warte 14
+bild a4_4wechsel
+warte 50
+blick 15 3 25
+befehl kataklysmen boss 0
+warte 24
+bild a4_5sterben
+warte 40
+bild a4_6sterben
+warte 44
+blick 15 3 180
+bild a4_7ausgang
+befehl kataklysmen phase cooldown
+warte 10
+befehl kataklysmen start ewige_nacht
+befehl kataklysmen phase active
+befehl kataklysmen arena
+warte 30
+befehl kataklysmen boss 100
+blick 12 3 25
+warte 12
+bild a5_1auftritt
+warte 30
+bild a5_2auftritt
+warte 60
+blick 12 3 25
+bild a5_3kampf
+befehl kataklysmen boss 60
+warte 14
+bild a5_4wechsel
+warte 50
+blick 12 3 25
+befehl kataklysmen boss 0
+warte 24
+bild a5_5sterben
+warte 40
+bild a5_6sterben
+warte 44
+blick 12 3 180
+bild a5_7ausgang
+befehl kataklysmen phase cooldown
+warte 10
+ende

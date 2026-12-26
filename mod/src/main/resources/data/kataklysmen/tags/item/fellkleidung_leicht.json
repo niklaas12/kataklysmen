@@ -1,0 +1,11 @@
+{
+  "replace": false,
+  "values": [
+    "#minecraft:freeze_immune_wearables",
+    {"id": "fremde:moosfell_helm", "required": false},
+    {"id": "fremde:moosfell_brust", "required": false},
+    {"id": "fremde:moosfell_beine", "required": false},
+    {"id": "fremde:moosfell_stiefel", "required": false},
+    {"id": "alpinewhispers:winter_hat", "required": false}
+  ]
+}

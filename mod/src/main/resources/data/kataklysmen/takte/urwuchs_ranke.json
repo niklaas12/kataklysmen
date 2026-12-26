@@ -1,0 +1,39 @@
+{
+ "auf": {
+  "dauer": 18,
+  "schleife": false,
+  "marken": {},
+  "orte": {},
+  "werte": {}
+ },
+ "wiegen": {
+  "dauer": 32,
+  "schleife": true,
+  "marken": {},
+  "orte": {},
+  "werte": {}
+ },
+ "schlag": {
+  "dauer": 30,
+  "schleife": false,
+  "marken": {
+   "treffer": 13
+  },
+  "orte": {},
+  "werte": {}
+ },
+ "liegen": {
+  "dauer": 20,
+  "schleife": true,
+  "marken": {},
+  "orte": {},
+  "werte": {}
+ },
+ "ab": {
+  "dauer": 16,
+  "schleife": false,
+  "marken": {},
+  "orte": {},
+  "werte": {}
+ }
+}

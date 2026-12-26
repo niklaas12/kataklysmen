@@ -1,0 +1,310 @@
+{
+ "ruhe": {
+  "dauer": 64,
+  "schleife": true,
+  "marken": {},
+  "orte": {},
+  "werte": {}
+ },
+ "gehen": {
+  "dauer": 32,
+  "schleife": true,
+  "marken": {
+   "tritt1": 4,
+   "tritt2": 20
+  },
+  "orte": {},
+  "werte": {
+   "tempo": 0.0938
+  }
+ },
+ "hieb": {
+  "dauer": 64,
+  "schleife": false,
+  "marken": {
+   "treffer": 27,
+   "frei": 48
+  },
+  "orte": {
+   "treffer": [
+    0.097,
+    -0.28,
+    -3.504
+   ]
+  },
+  "werte": {}
+ },
+ "fegen": {
+  "dauer": 54,
+  "schleife": false,
+  "marken": {
+   "treffer": 23
+  },
+  "orte": {
+   "treffer": [
+    0.615,
+    0.592,
+    -3.547
+   ]
+  },
+  "werte": {}
+ },
+ "wurzelbruch": {
+  "dauer": 60,
+  "schleife": false,
+  "marken": {
+   "greift": 13,
+   "reisst": 32
+  },
+  "orte": {
+   "greift": [
+    0.234,
+    -1.053,
+    -2.6
+   ]
+  },
+  "werte": {}
+ },
+ "dornenwurf": {
+  "dauer": 50,
+  "schleife": false,
+  "marken": {
+   "los": 24
+  },
+  "orte": {
+   "los": [
+    1.998,
+    1.362,
+    -3.761
+   ]
+  },
+  "werte": {}
+ },
+ "kapsel": {
+  "dauer": 48,
+  "schleife": false,
+  "marken": {
+   "los": 26
+  },
+  "orte": {
+   "los": [
+    -0.618,
+    7.241,
+    0.087
+   ]
+  },
+  "werte": {}
+ },
+ "pollen": {
+  "dauer": 58,
+  "schleife": false,
+  "marken": {
+   "los": 28
+  },
+  "orte": {},
+  "werte": {}
+ },
+ "sporenstoss": {
+  "dauer": 56,
+  "schleife": false,
+  "marken": {
+   "treffer": 28
+  },
+  "orte": {},
+  "werte": {}
+ },
+ "anlauf": {
+  "dauer": 88,
+  "schleife": false,
+  "marken": {
+   "ab": 28,
+   "an": 52,
+   "frei": 66
+  },
+  "orte": {},
+  "werte": {}
+ },
+ "stampfen": {
+  "dauer": 80,
+  "schleife": false,
+  "marken": {
+   "eins": 24,
+   "zwei": 46
+  },
+  "orte": {},
+  "werte": {}
+ },
+ "peitsche": {
+  "dauer": 72,
+  "schleife": false,
+  "marken": {
+   "eins": 24,
+   "zwei": 44
+  },
+  "orte": {
+   "eins": [
+    2.044,
+    1.458,
+    -4.3
+   ],
+   "zwei": [
+    -3.988,
+    2.081,
+    -2.689
+   ]
+  },
+  "werte": {}
+ },
+ "knaeuel": {
+  "dauer": 64,
+  "schleife": false,
+  "marken": {
+   "greift": 12,
+   "los": 32
+  },
+  "orte": {
+   "greift": [
+    -0.04,
+    -1.189,
+    -3.054
+   ],
+   "los": [
+    -1.25,
+    0.956,
+    -4.081
+   ]
+  },
+  "werte": {}
+ },
+ "fruehling": {
+  "dauer": 216,
+  "schleife": false,
+  "marken": {
+   "eins": 58,
+   "zwei": 104,
+   "drei": 150,
+   "frei": 162
+  },
+  "orte": {},
+  "werte": {}
+ },
+ "rankenruf": {
+  "dauer": 72,
+  "schleife": false,
+  "marken": {
+   "greift": 12,
+   "reisst": 44
+  },
+  "orte": {
+   "greift": [
+    -1.761,
+    -1.048,
+    -2.35
+   ]
+  },
+  "werte": {}
+ },
+ "graben": {
+  "dauer": 36,
+  "schleife": false,
+  "marken": {
+   "weg": 32
+  },
+  "orte": {},
+  "werte": {}
+ },
+ "unten": {
+  "dauer": 20,
+  "schleife": true,
+  "marken": {},
+  "orte": {},
+  "werte": {}
+ },
+ "auftauchen": {
+  "dauer": 48,
+  "schleife": false,
+  "marken": {
+   "bricht": 6,
+   "steht": 34
+  },
+  "orte": {},
+  "werte": {}
+ },
+ "stoss": {
+  "dauer": 48,
+  "schleife": false,
+  "marken": {
+   "los": 24
+  },
+  "orte": {
+   "los": [
+    -0.98,
+    -0.617,
+    -3.172
+   ]
+  },
+  "werte": {}
+ },
+ "panzer": {
+  "dauer": 52,
+  "schleife": false,
+  "marken": {
+   "hart": 24
+  },
+  "orte": {},
+  "werte": {}
+ },
+ "offen": {
+  "dauer": 40,
+  "schleife": true,
+  "marken": {},
+  "orte": {},
+  "werte": {}
+ },
+ "bluehen": {
+  "dauer": 48,
+  "schleife": true,
+  "marken": {},
+  "orte": {},
+  "werte": {}
+ },
+ "greifen": {
+  "dauer": 40,
+  "schleife": true,
+  "marken": {},
+  "orte": {},
+  "werte": {}
+ },
+ "auftritt": {
+  "dauer": 80,
+  "schleife": false,
+  "marken": {
+   "hand": 8,
+   "steht": 46,
+   "bruellt": 54
+  },
+  "orte": {},
+  "werte": {}
+ },
+ "wechsel": {
+  "dauer": 100,
+  "schleife": false,
+  "marken": {
+   "kruemmt": 16,
+   "platzt": 58,
+   "bruellt": 62
+  },
+  "orte": {},
+  "werte": {}
+ },
+ "sterben": {
+  "dauer": 100,
+  "schleife": false,
+  "marken": {
+   "welkt": 20,
+   "faellt": 66
+  },
+  "orte": {},
+  "werte": {}
+ }
+}

@@ -1,0 +1,30 @@
+{
+ "ruhe": {
+  "dauer": 40,
+  "schleife": true,
+  "marken": {},
+  "orte": {},
+  "werte": {}
+ },
+ "gehen": {
+  "dauer": 12,
+  "schleife": true,
+  "marken": {},
+  "orte": {},
+  "werte": {}
+ },
+ "beisst": {
+  "dauer": 10,
+  "schleife": false,
+  "marken": {},
+  "orte": {},
+  "werte": {}
+ },
+ "spriesst": {
+  "dauer": 16,
+  "schleife": false,
+  "marken": {},
+  "orte": {},
+  "werte": {}
+ }
+}

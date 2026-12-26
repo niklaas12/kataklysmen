@@ -1,0 +1,28 @@
+# Vorschau der Boss-Modelle: gradlew runClient -Pvorschau=../gen/vorschau_bosse.txt
+welt vorschau 4242
+befehl time set 6000
+befehl weather clear
+biom minecraft:plains
+buehne 28
+kamera 0 4 -18 0 6
+warte 60
+modell kataklysmen:urwuchs urwuchs_p1 -9 0 180
+modell kataklysmen:urwuchs urwuchs_p2 0 0 180
+modell kataklysmen:urwuchs urwuchs_p3 9 0 180
+warte 40
+bild urwuchs_vorn
+kamera 0 4 18 180 6
+bild urwuchs_hinten
+weg
+modell kataklysmen:urwuchs urwuchs_panzer -9 0 180
+modell kataklysmen:urwuchs urwuchs_stock 0 0 180
+modell kataklysmen:urwuchs urwuchs_bluete 9 0 180
+kamera 0 4 -18 0 6
+warte 40
+bild urwuchs_varianten
+kamera -4 5 -8 -25 15
+bild urwuchs_nah
+befehl time set 18000
+warte 20
+bild urwuchs_nacht
+ende

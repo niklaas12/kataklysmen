@@ -1,0 +1,67 @@
+# Ablauf der Bosse: Sturmauge und Winterherz
+# Aufruf: bash werkzeuge/sicht.sh ../gen/sicht_arena1.txt ../gen/sicht_arena2.txt
+welt vorschau 4242
+befehl gamemode spectator @a
+befehl kataklysmen phase cooldown
+befehl time set 6000
+befehl weather clear
+befehl effect clear @a
+anker 0 0
+befehl gamemode creative @a
+befehl kataklysmen start sturmfront
+befehl kataklysmen phase active
+befehl kataklysmen arena
+warte 30
+befehl kataklysmen boss 100
+blick 16 3 25
+warte 12
+bild a1_1auftritt
+warte 30
+bild a1_2auftritt
+warte 60
+blick 16 3 25
+bild a1_3kampf
+befehl kataklysmen boss 60
+warte 14
+bild a1_4wechsel
+warte 50
+blick 16 3 25
+befehl kataklysmen boss 0
+warte 24
+bild a1_5sterben
+warte 40
+bild a1_6sterben
+warte 44
+blick 16 3 180
+bild a1_7ausgang
+befehl kataklysmen phase cooldown
+warte 10
+befehl kataklysmen start ewiger_winter
+befehl kataklysmen phase active
+befehl kataklysmen arena
+warte 30
+befehl kataklysmen boss 100
+blick 15 3 25
+warte 12
+bild a2_1auftritt
+warte 30
+bild a2_2auftritt
+warte 60
+blick 15 3 25
+bild a2_3kampf
+befehl kataklysmen boss 60
+warte 14
+bild a2_4wechsel
+warte 50
+blick 15 3 25
+befehl kataklysmen boss 0
+warte 24
+bild a2_5sterben
+warte 40
+bild a2_6sterben
+warte 44
+blick 15 3 180
+bild a2_7ausgang
+befehl kataklysmen phase cooldown
+warte 10
+ende

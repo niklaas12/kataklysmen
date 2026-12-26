@@ -1,0 +1,26 @@
+# Uebergang zwischen nahen und fernen Farben: Aschesommer und Wucherung
+# Aufruf: bash werkzeuge/sicht.sh ../gen/sicht_farben.txt
+welt vorschau 4242
+befehl gamemode spectator @a
+befehl kataklysmen phase cooldown
+befehl time set 6000
+befehl weather clear
+befehl effect clear @a
+biom minecraft:windswept_hills
+kamera 0 25 0 200 8
+warte 100
+befehl kataklysmen start aschesommer
+befehl kataklysmen phase active
+befehl kataklysmen puls ruhe
+warte 40
+textur aschesommer 3
+warte 160
+bild f_aschesommer
+befehl kataklysmen start wucherung
+befehl kataklysmen phase active
+befehl kataklysmen puls ruhe
+warte 40
+textur wucherung 3
+warte 160
+bild f_wucherung
+ende

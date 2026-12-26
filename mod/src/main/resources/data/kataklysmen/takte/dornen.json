@@ -1,0 +1,16 @@
+{
+ "auf": {
+  "dauer": 16,
+  "schleife": false,
+  "marken": {},
+  "orte": {},
+  "werte": {}
+ },
+ "ruhe": {
+  "dauer": 60,
+  "schleife": true,
+  "marken": {},
+  "orte": {},
+  "werte": {}
+ }
+}

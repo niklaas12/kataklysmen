@@ -1,0 +1,16 @@
+{
+ "ruhe": {
+  "dauer": 60,
+  "schleife": true,
+  "marken": {},
+  "orte": {},
+  "werte": {}
+ },
+ "leuchten": {
+  "dauer": 16,
+  "schleife": true,
+  "marken": {},
+  "orte": {},
+  "werte": {}
+ }
+}

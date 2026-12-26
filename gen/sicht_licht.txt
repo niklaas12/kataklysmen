@@ -1,0 +1,66 @@
+# Helligkeit der Arenen: alle fuenf Bosse im Kampf, je ein Bild
+# Aufruf: bash werkzeuge/sicht.sh ../gen/sicht_licht.txt
+welt vorschau 4242
+befehl gamemode spectator @a
+befehl kataklysmen phase cooldown
+befehl time set 6000
+befehl weather clear
+befehl effect clear @a
+anker 0 0
+befehl gamemode creative @a
+befehl kataklysmen start sturmfront
+befehl kataklysmen phase active
+befehl kataklysmen arena
+warte 30
+befehl kataklysmen boss 100
+blick 14 3 25
+warte 95
+blick 14 3 25
+bild l1_sturmauge
+befehl kataklysmen phase cooldown
+warte 10
+befehl kataklysmen start ewiger_winter
+befehl kataklysmen phase active
+befehl kataklysmen arena
+warte 30
+befehl kataklysmen boss 100
+blick 12 2 25
+warte 95
+blick 12 2 25
+bild l2_winterherz
+befehl kataklysmen phase cooldown
+warte 10
+befehl kataklysmen start aschesommer
+befehl kataklysmen phase active
+befehl kataklysmen arena
+warte 30
+befehl kataklysmen boss 100
+blick 11 3 25
+warte 95
+blick 11 3 25
+bild l3_aschenschmied
+befehl kataklysmen phase cooldown
+warte 10
+befehl kataklysmen start wucherung
+befehl kataklysmen phase active
+befehl kataklysmen arena
+warte 30
+befehl kataklysmen boss 100
+blick 12 3 25
+warte 95
+blick 12 3 25
+bild l4_urwuchs
+befehl kataklysmen phase cooldown
+warte 10
+befehl kataklysmen start ewige_nacht
+befehl kataklysmen phase active
+befehl kataklysmen arena
+warte 30
+befehl kataklysmen boss 100
+blick 9 2 25
+warte 95
+blick 9 2 25
+bild l5_lichtschlinger
+befehl kataklysmen phase cooldown
+warte 10
+ende

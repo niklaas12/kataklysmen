@@ -1,0 +1,31 @@
+# Vorschau Bewuchs der Wucherung: gradlew runClient -Pvorschau=../gen/vorschau_bewuchs.txt
+welt vorschau 4242
+befehl time set 6000
+befehl weather clear
+biom minecraft:forest
+kamera -10 6 -10 -45 25
+warte 100
+textur aus 0
+bild wald_aus
+textur wucherung 1
+bild wald_1
+textur wucherung 2
+bild wald_2
+kamera -3 2 -3 -45 30
+bild wald_2_nah
+kamera 0 1 6 180 -20
+bild wald_2_hoch
+biom minecraft:plains
+kamera -10 5 -10 -45 22
+warte 60
+bild ebene_2
+kamera -3 1.8 -3 -45 30
+bild ebene_2_nah
+textur wucherung 1
+bild ebene_1_nah
+biom minecraft:windswept_hills
+kamera -10 7 -10 -45 25
+textur wucherung 2
+warte 60
+bild berg_2
+ende

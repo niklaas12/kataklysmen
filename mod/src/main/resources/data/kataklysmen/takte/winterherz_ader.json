@@ -1,0 +1,23 @@
+{
+ "ruhe": {
+  "dauer": 40,
+  "schleife": true,
+  "marken": {},
+  "orte": {},
+  "werte": {}
+ },
+ "wachsen": {
+  "dauer": 12,
+  "schleife": false,
+  "marken": {},
+  "orte": {},
+  "werte": {}
+ },
+ "treffer": {
+  "dauer": 8,
+  "schleife": false,
+  "marken": {},
+  "orte": {},
+  "werte": {}
+ }
+}

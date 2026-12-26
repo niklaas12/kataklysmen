@@ -1,0 +1,31 @@
+{
+  "replace": false,
+  "values": [
+    "minecraft:fire",
+    "minecraft:soul_fire",
+    "minecraft:campfire",
+    "minecraft:soul_campfire",
+    "minecraft:lava",
+    "minecraft:magma_block",
+    "minecraft:furnace",
+    "minecraft:blast_furnace",
+    "minecraft:smoker",
+    {"id": "farmersdelight:stove", "required": false},
+    "minecraft:lava_cauldron",
+    "#minecraft:campfires",
+    {"id": "#farmersdelight:heat_sources", "required": false},
+    {"id": "#candlelight:stoves", "required": false},
+    {"id": "farm_and_charm:stove", "required": false},
+    {"id": "brewery:brew_oven", "required": false},
+    {"id": "herbalbrews:stove", "required": false},
+    {"id": "lilis_pottery:kiln", "required": false},
+    {"id": "irons_spellbooks:brazier", "required": false},
+    {"id": "irons_spellbooks:brazier_soul", "required": false},
+    {"id": "decorationx_christmas:fireplace", "required": false},
+    {"id": "decorationx_christmas:fireplace_sandstone", "required": false},
+    {"id": "decorationx_christmas:fireplace_stone", "required": false},
+    {"id": "decocraft:stove", "required": false},
+    {"id": "decocraft:pizza_oven", "required": false},
+    {"id": "farmhouse_decorations:antique_oven", "required": false}
+  ]
+}

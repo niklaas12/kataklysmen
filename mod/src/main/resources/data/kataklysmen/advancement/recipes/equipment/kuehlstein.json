@@ -1,0 +1,32 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_glutasche": {
+      "conditions": {
+        "items": [
+          {
+            "items": "kataklysmen:glutasche"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "has_the_recipe": {
+      "conditions": {
+        "recipe": "kataklysmen:kuehlstein"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_glutasche"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "kataklysmen:kuehlstein"
+    ]
+  }
+}

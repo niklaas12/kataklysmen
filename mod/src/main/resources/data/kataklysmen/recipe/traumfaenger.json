@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "SFS",
+    "F F",
+    "SXS"
+  ],
+  "key": {
+    "S": {
+      "item": "kataklysmen:schattenstaub"
+    },
+    "F": {
+      "item": "minecraft:string"
+    },
+    "X": {
+      "item": "minecraft:feather"
+    }
+  },
+  "result": {
+    "id": "kataklysmen:traumfaenger",
+    "count": 1
+  }
+}

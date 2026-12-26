@@ -1,0 +1,23 @@
+{
+ "auf": {
+  "dauer": 14,
+  "schleife": false,
+  "marken": {},
+  "orte": {},
+  "werte": {}
+ },
+ "ruhe": {
+  "dauer": 48,
+  "schleife": true,
+  "marken": {},
+  "orte": {},
+  "werte": {}
+ },
+ "treffer": {
+  "dauer": 10,
+  "schleife": false,
+  "marken": {},
+  "orte": {},
+  "werte": {}
+ }
+}

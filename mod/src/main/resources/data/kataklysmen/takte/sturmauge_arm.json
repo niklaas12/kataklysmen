@@ -1,0 +1,37 @@
+{
+ "schweben": {
+  "dauer": 60,
+  "schleife": true,
+  "marken": {},
+  "orte": {},
+  "werte": {}
+ },
+ "ausholen": {
+  "dauer": 24,
+  "schleife": false,
+  "marken": {},
+  "orte": {},
+  "werte": {}
+ },
+ "schlag": {
+  "dauer": 14,
+  "schleife": false,
+  "marken": {},
+  "orte": {},
+  "werte": {}
+ },
+ "liegen": {
+  "dauer": 40,
+  "schleife": true,
+  "marken": {},
+  "orte": {},
+  "werte": {}
+ },
+ "treffer": {
+  "dauer": 10,
+  "schleife": false,
+  "marken": {},
+  "orte": {},
+  "werte": {}
+ }
+}

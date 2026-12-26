@@ -1,0 +1,37 @@
+# Nebel und ferne Farben: Aschesommer und Sturmfront, danach wieder normal
+# Aufruf: bash werkzeuge/sicht.sh ../gen/sicht_events1.txt ../gen/sicht_events2.txt
+welt vorschau 4242
+befehl gamemode spectator @a
+befehl kataklysmen phase cooldown
+befehl time set 6000
+befehl weather clear
+befehl effect clear @a
+biom minecraft:windswept_hills
+kamera 0 25 0 200 8
+warte 160
+bild e0_ohne
+befehl kataklysmen start aschesommer
+befehl kataklysmen phase active
+befehl kataklysmen puls ruhe
+warte 60
+textur aschesommer 3
+warte 160
+bild e1_asche_ruhe
+befehl kataklysmen puls sturm
+warte 160
+bild e1_asche_sturm
+befehl kataklysmen start sturmfront
+befehl kataklysmen phase active
+befehl kataklysmen puls ruhe
+warte 60
+textur sturmfront 3
+warte 160
+bild e2_front_ruhe
+befehl kataklysmen puls sturm
+warte 160
+bild e2_front_sturm
+textur aus 0
+befehl kataklysmen phase cooldown
+warte 200
+bild e3_danach
+ende

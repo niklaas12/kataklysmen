@@ -1,0 +1,7 @@
+{
+  "replace": false,
+  "values": [
+    {"id": "farmersdelight:comfort", "required": false},
+    {"id": "fremde:kaelteschutz", "required": false}
+  ]
+}

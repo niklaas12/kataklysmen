@@ -1,0 +1,38 @@
+# Vorschau Glutfuerst und Urwuchs-Nebenwesen
+welt vorschau 4242
+befehl time set 6000
+befehl weather clear
+biom minecraft:plains
+buehne 28
+kamera 0 4 -20 0 6
+warte 60
+modell kataklysmen:glutfuerst glutfuerst_p1 -10 0 180
+modell kataklysmen:glutfuerst glutfuerst_p2 0 0 180
+modell kataklysmen:glutfuerst glutfuerst_p3 10 0 180
+warte 40
+bild glut_vorn
+kamera 0 4 20 180 6
+bild glut_hinten
+weg
+modell kataklysmen:glutfuerst glutfuerst_panzer -10 0 180
+modell kataklysmen:glutfuerst glutfuerst_schlitz 0 0 180
+modell kataklysmen:glutfuerst glutfuerst_fuesse 10 0 180
+kamera 0 4 -20 0 6
+warte 40
+bild glut_varianten
+kamera -3 6 -9 -20 12
+bild glut_nah
+weg
+modell kataklysmen:ranke ranke -4 0 180
+modell kataklysmen:dornen dornen -1.5 0 180
+modell kataklysmen:wurzel wurzel 1 0 180
+modell kataklysmen:wurzelknoten wurzelknoten 4 0 180
+modell kataklysmen:setzling setzling 2.5 -3 180
+modell kataklysmen:setzling setzling -2.5 -3 200
+kamera 0 2 -7 0 12
+warte 40
+bild nebenwesen
+befehl time set 18000
+warte 20
+bild nebenwesen_nacht
+ende

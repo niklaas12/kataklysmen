@@ -1,0 +1,13 @@
+{
+  "replace": false,
+  "values": [
+    {"id": "meadow:fur_helmet", "required": false},
+    {"id": "meadow:fur_chestplate", "required": false},
+    {"id": "meadow:fur_leggings", "required": false},
+    {"id": "meadow:fur_boots", "required": false},
+    {"id": "fremde:firnpelz_helm", "required": false},
+    {"id": "fremde:firnpelz_brust", "required": false},
+    {"id": "fremde:firnpelz_beine", "required": false},
+    {"id": "fremde:firnpelz_stiefel", "required": false}
+  ]
+}

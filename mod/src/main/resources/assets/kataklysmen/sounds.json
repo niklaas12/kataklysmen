@@ -1,0 +1,212 @@
+{
+  "sturm.wind": {
+    "subtitle": "kataklysmen.subtitle.sturm_wind",
+    "sounds": [
+      {
+        "name": "minecraft:item/elytra/elytra_loop",
+        "volume": 0.8
+      }
+    ]
+  },
+  "sturm.donner_fern": {
+    "subtitle": "kataklysmen.subtitle.donner_fern",
+    "sounds": [
+      {
+        "name": "minecraft:ambient/weather/thunder1",
+        "volume": 0.6,
+        "pitch": 0.7
+      },
+      {
+        "name": "minecraft:ambient/weather/thunder2",
+        "volume": 0.6,
+        "pitch": 0.7
+      },
+      {
+        "name": "minecraft:ambient/weather/thunder3",
+        "volume": 0.6,
+        "pitch": 0.7
+      }
+    ]
+  },
+  "winter.wind": {
+    "subtitle": "kataklysmen.subtitle.winter_wind",
+    "sounds": [
+      {
+        "name": "minecraft:item/elytra/elytra_loop",
+        "volume": 0.9,
+        "pitch": 0.6
+      }
+    ]
+  },
+  "asche.wind": {
+    "subtitle": "kataklysmen.subtitle.asche_wind",
+    "sounds": [
+      {
+        "name": "minecraft:item/elytra/elytra_loop",
+        "volume": 0.7,
+        "pitch": 0.8
+      }
+    ]
+  },
+  "asche.zikaden": {
+    "subtitle": "kataklysmen.subtitle.zikaden",
+    "sounds": [
+      {
+        "name": "minecraft:mob/bee/loop1",
+        "volume": 0.4,
+        "pitch": 1.9
+      },
+      {
+        "name": "minecraft:mob/bee/loop2",
+        "volume": 0.4,
+        "pitch": 1.9
+      },
+      {
+        "name": "minecraft:mob/bee/loop3",
+        "volume": 0.4,
+        "pitch": 1.9
+      },
+      {
+        "name": "minecraft:mob/bee/loop4",
+        "volume": 0.4,
+        "pitch": 1.9
+      },
+      {
+        "name": "minecraft:mob/bee/loop5",
+        "volume": 0.4,
+        "pitch": 1.9
+      }
+    ]
+  },
+  "asche.feuer": {
+    "subtitle": "kataklysmen.subtitle.feuer",
+    "sounds": [
+      {
+        "name": "minecraft:block/campfire/crackle1",
+        "volume": 0.6
+      },
+      {
+        "name": "minecraft:block/campfire/crackle2",
+        "volume": 0.6
+      },
+      {
+        "name": "minecraft:block/campfire/crackle3",
+        "volume": 0.6
+      },
+      {
+        "name": "minecraft:block/campfire/crackle4",
+        "volume": 0.6
+      },
+      {
+        "name": "minecraft:block/campfire/crackle5",
+        "volume": 0.6
+      },
+      {
+        "name": "minecraft:block/campfire/crackle6",
+        "volume": 0.6
+      }
+    ]
+  },
+  "wucherung.summen": {
+    "subtitle": "kataklysmen.subtitle.summen",
+    "sounds": [
+      {
+        "name": "minecraft:entity.bee.loop",
+        "type": "event",
+        "volume": 0.5,
+        "pitch": 0.8
+      }
+    ]
+  },
+  "wucherung.rascheln": {
+    "subtitle": "kataklysmen.subtitle.rascheln",
+    "sounds": [
+      {
+        "name": "minecraft:block.azalea_leaves.step",
+        "type": "event",
+        "volume": 0.8
+      }
+    ]
+  },
+  "wucherung.knacken": {
+    "subtitle": "kataklysmen.subtitle.knacken",
+    "sounds": [
+      {
+        "name": "minecraft:block.bamboo.break",
+        "type": "event",
+        "volume": 0.5,
+        "pitch": 0.7
+      }
+    ]
+  },
+  "nacht.fluestern": {
+    "subtitle": "kataklysmen.subtitle.fluestern",
+    "sounds": [
+      {
+        "name": "minecraft:ambient/nether/soulsand_valley/whisper1",
+        "volume": 0.6
+      },
+      {
+        "name": "minecraft:ambient/nether/soulsand_valley/whisper2",
+        "volume": 0.6
+      },
+      {
+        "name": "minecraft:ambient/nether/soulsand_valley/whisper3",
+        "volume": 0.6
+      },
+      {
+        "name": "minecraft:ambient/nether/soulsand_valley/whisper4",
+        "volume": 0.6
+      },
+      {
+        "name": "minecraft:ambient/nether/soulsand_valley/whisper5",
+        "volume": 0.6
+      },
+      {
+        "name": "minecraft:ambient/nether/soulsand_valley/whisper6",
+        "volume": 0.6
+      },
+      {
+        "name": "minecraft:ambient/nether/soulsand_valley/whisper7",
+        "volume": 0.6
+      },
+      {
+        "name": "minecraft:ambient/nether/soulsand_valley/whisper8",
+        "volume": 0.6
+      }
+    ]
+  },
+  "nacht.rufe": {
+    "subtitle": "kataklysmen.subtitle.rufe",
+    "sounds": [
+      {
+        "name": "minecraft:ambient/cave/cave3",
+        "volume": 0.5
+      },
+      {
+        "name": "minecraft:ambient/cave/cave5",
+        "volume": 0.5
+      },
+      {
+        "name": "minecraft:ambient/cave/cave9",
+        "volume": 0.5
+      },
+      {
+        "name": "minecraft:ambient/cave/cave11",
+        "volume": 0.5
+      },
+      {
+        "name": "minecraft:ambient/cave/cave13",
+        "volume": 0.5
+      },
+      {
+        "name": "minecraft:ambient/cave/cave14",
+        "volume": 0.5
+      },
+      {
+        "name": "minecraft:ambient/cave/cave17",
+        "volume": 0.5
+      }
+    ]
+  }
+}

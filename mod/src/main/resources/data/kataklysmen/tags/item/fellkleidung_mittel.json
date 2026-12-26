@@ -1,0 +1,10 @@
+{
+  "replace": false,
+  "values": [
+    {"id": "fremde:baerenfell_helm", "required": false},
+    {"id": "fremde:baerenfell_brust", "required": false},
+    {"id": "fremde:baerenfell_beine", "required": false},
+    {"id": "fremde:baerenfell_stiefel", "required": false},
+    {"id": "wildernature:fur_cloak", "required": false}
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:campfire_cooking",
+  "category": "misc",
+  "ingredient": {
+    "item": "kataklysmen:brackwasser_eimer"
+  },
+  "result": {
+    "id": "minecraft:water_bucket",
+    "count": 1
+  },
+  "experience": 0.0,
+  "cookingtime": 400
+}

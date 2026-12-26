@@ -1,0 +1,252 @@
+{
+ "ruhe": {
+  "dauer": 60,
+  "schleife": true,
+  "marken": {},
+  "orte": {},
+  "werte": {}
+ },
+ "fliegen": {
+  "dauer": 30,
+  "schleife": true,
+  "marken": {},
+  "orte": {},
+  "werte": {}
+ },
+ "offen": {
+  "dauer": 40,
+  "schleife": true,
+  "marken": {},
+  "orte": {},
+  "werte": {}
+ },
+ "wurzel": {
+  "dauer": 40,
+  "schleife": true,
+  "marken": {},
+  "orte": {},
+  "werte": {}
+ },
+ "salve": {
+  "dauer": 52,
+  "schleife": false,
+  "marken": {
+   "los1": 16,
+   "los2": 22,
+   "los3": 28,
+   "los1r": 16,
+   "los1l": 16,
+   "los2r": 22,
+   "los2l": 22,
+   "los3r": 28,
+   "los3l": 28
+  },
+  "orte": {
+   "los1r": [
+    -1.217,
+    2.874,
+    -1.072
+   ],
+   "los1l": [
+    1.397,
+    2.874,
+    -0.705
+   ],
+   "los2r": [
+    -1.429,
+    2.555,
+    -0.872
+   ],
+   "los2l": [
+    1.202,
+    2.555,
+    -1.242
+   ],
+   "los3r": [
+    -1.561,
+    2.433,
+    -0.621
+   ],
+   "los3l": [
+    1.561,
+    2.433,
+    -0.621
+   ]
+  },
+  "werte": {}
+ },
+ "atem": {
+  "dauer": 72,
+  "schleife": false,
+  "marken": {
+   "saugt": 8,
+   "treffer": 28,
+   "ende": 52
+  },
+  "orte": {
+   "treffer": [
+    0.0,
+    2.59,
+    -1.53
+   ]
+  },
+  "werte": {}
+ },
+ "absturz": {
+  "dauer": 128,
+  "schleife": false,
+  "marken": {
+   "steigt": 4,
+   "oben": 24,
+   "treffer": 36,
+   "zerrt": 60,
+   "frei": 104
+  },
+  "orte": {
+   "treffer": [
+    0.0,
+    -1.062,
+    0.0
+   ]
+  },
+  "werte": {}
+ },
+ "stacheln": {
+  "dauer": 48,
+  "schleife": false,
+  "marken": {
+   "treffer": 18
+  },
+  "orte": {},
+  "werte": {}
+ },
+ "puls": {
+  "dauer": 46,
+  "schleife": false,
+  "marken": {
+   "treffer": 22
+  },
+  "orte": {},
+  "werte": {}
+ },
+ "krallen": {
+  "dauer": 78,
+  "schleife": false,
+  "marken": {
+   "eins": 17,
+   "zwei": 35,
+   "drei": 55
+  },
+  "orte": {},
+  "werte": {}
+ },
+ "zapfen": {
+  "dauer": 66,
+  "schleife": false,
+  "marken": {
+   "greift": 14,
+   "reisst": 30
+  },
+  "orte": {},
+  "werte": {}
+ },
+ "kiefer": {
+  "dauer": 68,
+  "schleife": false,
+  "marken": {
+   "spannt": 12,
+   "treffer": 38
+  },
+  "orte": {},
+  "werte": {}
+ },
+ "kranzhieb": {
+  "dauer": 92,
+  "schleife": false,
+  "marken": {
+   "dreht": 10,
+   "aussen": 32,
+   "innen": 58,
+   "aus": 70
+  },
+  "orte": {},
+  "werte": {}
+ },
+ "frost": {
+  "dauer": 172,
+  "schleife": false,
+  "marken": {
+   "hebt": 10,
+   "still": 34,
+   "treffer": 126,
+   "frei": 136
+  },
+  "orte": {},
+  "werte": {}
+ },
+ "lanze": {
+  "dauer": 50,
+  "schleife": false,
+  "marken": {
+   "los": 28
+  },
+  "orte": {
+   "los": [
+    0.0,
+    1.567,
+    -5.901
+   ]
+  },
+  "werte": {}
+ },
+ "panzer": {
+  "dauer": 44,
+  "schleife": false,
+  "marken": {
+   "hart": 16
+  },
+  "orte": {},
+  "werte": {}
+ },
+ "splittern": {
+  "dauer": 48,
+  "schleife": false,
+  "marken": {
+   "los": 20
+  },
+  "orte": {},
+  "werte": {}
+ },
+ "auftritt": {
+  "dauer": 80,
+  "schleife": false,
+  "marken": {
+   "rand": 14,
+   "steht": 44,
+   "bruellt": 52
+  },
+  "orte": {},
+  "werte": {}
+ },
+ "wechsel": {
+  "dauer": 100,
+  "schleife": false,
+  "marken": {
+   "krampf": 14,
+   "platzt": 58,
+   "bruellt": 62
+  },
+  "orte": {},
+  "werte": {}
+ },
+ "sterben": {
+  "dauer": 100,
+  "schleife": false,
+  "marken": {
+   "boden": 34,
+   "still": 66
+  },
+  "orte": {},
+  "werte": {}
+ }
+}

@@ -1,0 +1,13 @@
+{
+  "replace": false,
+  "values": [
+    "minecraft:smooth_basalt",
+    "minecraft:basalt",
+    "minecraft:polished_basalt",
+    "minecraft:blackstone",
+    "minecraft:gilded_blackstone",
+    "minecraft:polished_blackstone_bricks",
+    "minecraft:cracked_polished_blackstone_bricks",
+    "minecraft:chiseled_polished_blackstone"
+  ]
+}

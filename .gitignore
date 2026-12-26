@@ -1,0 +1,20 @@
+# Gradle und IDE
+.gradle/
+build/
+.idea/
+.vscode/
+*.iml
+__pycache__/
+
+# Testwelten und Logs
+/mod/run*/
+/mod/logs/
+*.log
+
+# Fremde Mod-Jars (nicht unsere, muessen zum Bauen lokal in mod/libs liegen)
+# und eigene Sicherungen/alte Versionen
+*.jar
+!/mod/gradle/wrapper/gradle-wrapper.jar
+*.zip
+*.tar.gz
+/alte_versionen/

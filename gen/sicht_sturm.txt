@@ -1,0 +1,55 @@
+# Sturmauge ab 0.4.2: Stockwerke, Spannungsfeld, Wurfwind und der Umbau in Phase 3
+# Aufruf: GRENZE=400 bash werkzeuge/sicht.sh ../gen/sicht_sturm.txt
+welt vorschau 4242
+befehl gamemode spectator @a
+befehl kataklysmen phase cooldown
+befehl time set 6000
+befehl weather clear
+befehl effect clear @a
+anker 0 0
+befehl gamemode creative @a
+befehl kataklysmen start sturmfront
+befehl kataklysmen phase active
+befehl kataklysmen arena
+warte 30
+ort 0 0 -36 0 -6
+bild st_eingang
+ort 14 11 -30 40 25
+bild st_ueberblick
+befehl kataklysmen boss 100
+warte 110
+ort -4 0 -12 0 12
+warte 10
+hud an
+angriff spannung
+warte 45
+bild st_warnung
+warte 75
+bild st_feld
+ort -4 16 -26 10 40
+warte 6
+bild st_feld_oben
+gesund
+ort -6 8 21 200 5
+warte 20
+bild st_anlegen
+hud aus
+befehl kataklysmen boss 50
+warte 130
+befehl kataklysmen boss 15
+ort 22 20 -30 35 35
+warte 24
+bild st_bricht
+warte 40
+bild st_faellt
+warte 30
+bild st_steigt
+warte 60
+bild st_inseln
+ort -3 7 13 180 -5
+warte 6
+bild st_insel_blick
+ort 0 0 -30 0 5
+warte 6
+bild st_vom_rand
+ende

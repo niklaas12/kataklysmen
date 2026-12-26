@@ -1,0 +1,285 @@
+{
+ "ruhe": {
+  "dauer": 64,
+  "schleife": true,
+  "marken": {},
+  "orte": {},
+  "werte": {}
+ },
+ "gehen": {
+  "dauer": 28,
+  "schleife": true,
+  "marken": {
+   "tritt1": 0,
+   "tritt2": 14
+  },
+  "orte": {},
+  "werte": {
+   "tempo": 0.1518
+  }
+ },
+ "hammer": {
+  "dauer": 66,
+  "schleife": false,
+  "marken": {
+   "treffer": 26,
+   "frei": 46
+  },
+  "orte": {
+   "treffer": [
+    0.599,
+    0.039,
+    -5.919
+   ]
+  },
+  "werte": {}
+ },
+ "schwung": {
+  "dauer": 48,
+  "schleife": false,
+  "marken": {
+   "treffer": 19
+  },
+  "orte": {
+   "treffer": [
+    -0.908,
+    0.754,
+    -5.336
+   ]
+  },
+  "werte": {}
+ },
+ "welle": {
+  "dauer": 46,
+  "schleife": false,
+  "marken": {
+   "treffer": 20
+  },
+  "orte": {
+   "treffer": [
+    -0.562,
+    -0.0,
+    -1.0
+   ]
+  },
+  "werte": {}
+ },
+ "wurf": {
+  "dauer": 48,
+  "schleife": false,
+  "marken": {
+   "los": 27
+  },
+  "orte": {
+   "los": [
+    1.266,
+    1.652,
+    -3.883
+   ]
+  },
+  "werte": {}
+ },
+ "hoch": {
+  "dauer": 50,
+  "schleife": false,
+  "marken": {
+   "treffer": 22
+  },
+  "orte": {
+   "treffer": [
+    0.579,
+    9.285,
+    -1.255
+   ]
+  },
+  "werte": {}
+ },
+ "sprung": {
+  "dauer": 62,
+  "schleife": false,
+  "marken": {
+   "ab": 13,
+   "auf": 35
+  },
+  "orte": {
+   "auf": [
+    0.599,
+    0.039,
+    -5.919
+   ]
+  },
+  "werte": {}
+ },
+ "amboss": {
+  "dauer": 92,
+  "schleife": false,
+  "marken": {
+   "eins": 22,
+   "zwei": 42,
+   "drei": 64
+  },
+  "orte": {
+   "eins": [
+    0.599,
+    0.039,
+    -5.919
+   ],
+   "zwei": [
+    0.599,
+    0.039,
+    -5.919
+   ],
+   "drei": [
+    0.599,
+    0.039,
+    -5.919
+   ]
+  },
+  "werte": {}
+ },
+ "bolzen": {
+  "dauer": 46,
+  "schleife": false,
+  "marken": {
+   "los": 24
+  },
+  "orte": {
+   "los": [
+    -1.312,
+    3.724,
+    -5.479
+   ]
+  },
+  "werte": {}
+ },
+ "panzer": {
+  "dauer": 50,
+  "schleife": false,
+  "marken": {
+   "hart": 24
+  },
+  "orte": {},
+  "werte": {}
+ },
+ "auftritt": {
+  "dauer": 80,
+  "schleife": false,
+  "marken": {
+   "rand": 14,
+   "steht": 44,
+   "bruellt": 52
+  },
+  "orte": {},
+  "werte": {}
+ },
+ "wechsel": {
+  "dauer": 100,
+  "schleife": false,
+  "marken": {
+   "knie": 14,
+   "platzt": 58,
+   "bruellt": 62
+  },
+  "orte": {},
+  "werte": {}
+ },
+ "sterben": {
+  "dauer": 100,
+  "schleife": false,
+  "marken": {
+   "knie": 38,
+   "faellt": 74
+  },
+  "orte": {},
+  "werte": {}
+ },
+ "lauf": {
+  "dauer": 92,
+  "schleife": false,
+  "marken": {
+   "ab": 28,
+   "an": 58,
+   "frei": 76
+  },
+  "orte": {},
+  "werte": {}
+ },
+ "haken": {
+  "dauer": 66,
+  "schleife": false,
+  "marken": {
+   "los": 26,
+   "zieht": 40
+  },
+  "orte": {
+   "los": [
+    1.801,
+    2.965,
+    -4.276
+   ],
+   "zieht": [
+    -2.039,
+    3.299,
+    1.604
+   ]
+  },
+  "werte": {}
+ },
+ "wirbel": {
+  "dauer": 88,
+  "schleife": false,
+  "marken": {
+   "eins": 28,
+   "zwei": 42,
+   "drei": 56,
+   "aus": 64
+  },
+  "orte": {
+   "eins": [
+    1.908,
+    2.885,
+    4.127
+   ]
+  },
+  "werte": {}
+ },
+ "regen": {
+  "dauer": 80,
+  "schleife": false,
+  "marken": {
+   "los": 34,
+   "links": 34,
+   "schluss": 58
+  },
+  "orte": {
+   "los": [
+    0.388,
+    4.251,
+    2.341
+   ],
+   "links": [
+    -0.419,
+    3.977,
+    2.195
+   ]
+  },
+  "werte": {}
+ },
+ "guss": {
+  "dauer": 126,
+  "schleife": false,
+  "marken": {
+   "hebt": 18,
+   "schlag": 74,
+   "frei": 104
+  },
+  "orte": {
+   "schlag": [
+    1.008,
+    -0.286,
+    -6.126
+   ]
+  },
+  "werte": {}
+ }
+}

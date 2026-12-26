@@ -1,0 +1,8 @@
+{
+  "replace": false,
+  "values": [
+    "kataklysmen:waermestein",
+    "kataklysmen:kuehlstein",
+    "kataklysmen:traumfaenger"
+  ]
+}

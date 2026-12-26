@@ -1,0 +1,390 @@
+{
+ "ruhe": {
+  "dauer": 64,
+  "schleife": true,
+  "marken": {},
+  "orte": {},
+  "werte": {}
+ },
+ "gehen": {
+  "dauer": 36,
+  "schleife": true,
+  "marken": {},
+  "orte": {},
+  "werte": {
+   "tempo": 0.1625
+  }
+ },
+ "krallen": {
+  "dauer": 62,
+  "schleife": false,
+  "marken": {
+   "treffer1": 17,
+   "setzt": 22,
+   "treffer2": 35
+  },
+  "orte": {
+   "treffer1": [
+    -1.691,
+    0.312,
+    -2.096
+   ],
+   "treffer2": [
+    1.647,
+    -0.156,
+    -1.376
+   ]
+  },
+  "werte": {}
+ },
+ "haende": {
+  "dauer": 68,
+  "schleife": false,
+  "marken": {
+   "greift": 14,
+   "reisst": 44
+  },
+  "orte": {
+   "greift": [
+    1.142,
+    -1.012,
+    -0.781
+   ]
+  },
+  "werte": {}
+ },
+ "verschlingen": {
+  "dauer": 92,
+  "schleife": false,
+  "marken": {
+   "sog": 20,
+   "biss": 66
+  },
+  "orte": {
+   "sog": [
+    0.0,
+    4.372,
+    -2.038
+   ],
+   "biss": [
+    0.0,
+    2.909,
+    -2.821
+   ]
+  },
+  "werte": {}
+ },
+ "puls": {
+  "dauer": 54,
+  "schleife": false,
+  "marken": {
+   "los": 24
+  },
+  "orte": {},
+  "werte": {}
+ },
+ "versinken": {
+  "dauer": 30,
+  "schleife": false,
+  "marken": {
+   "weg": 26
+  },
+  "orte": {},
+  "werte": {}
+ },
+ "unten": {
+  "dauer": 20,
+  "schleife": true,
+  "marken": {},
+  "orte": {},
+  "werte": {}
+ },
+ "auftauchen": {
+  "dauer": 50,
+  "schleife": false,
+  "marken": {
+   "bricht": 6,
+   "steht": 30
+  },
+  "orte": {},
+  "werte": {}
+ },
+ "quillt": {
+  "dauer": 20,
+  "schleife": false,
+  "marken": {
+   "haengt": 12
+  },
+  "orte": {},
+  "werte": {}
+ },
+ "haengt": {
+  "dauer": 56,
+  "schleife": true,
+  "marken": {},
+  "orte": {},
+  "werte": {
+   "tief": 5.375
+  }
+ },
+ "spuckt": {
+  "dauer": 24,
+  "schleife": false,
+  "marken": {
+   "los": 9
+  },
+  "orte": {
+   "los": [
+    0.0,
+    0.081,
+    0.619
+   ]
+  },
+  "werte": {}
+ },
+ "faellt": {
+  "dauer": 30,
+  "schleife": false,
+  "marken": {
+   "los": 14
+  },
+  "orte": {},
+  "werte": {}
+ },
+ "landet": {
+  "dauer": 64,
+  "schleife": false,
+  "marken": {
+   "treffer": 3,
+   "frei": 44
+  },
+  "orte": {
+   "treffer": [
+    0.676,
+    -1.507,
+    0.303
+   ]
+  },
+  "werte": {}
+ },
+ "speere": {
+  "dauer": 52,
+  "schleife": false,
+  "marken": {
+   "los": 25
+  },
+  "orte": {
+   "los": [
+    -2.041,
+    0.517,
+    -2.859
+   ]
+  },
+  "werte": {}
+ },
+ "schere": {
+  "dauer": 68,
+  "schleife": false,
+  "marken": {
+   "eins": 24,
+   "zwei": 42,
+   "r": 24,
+   "l": 24
+  },
+  "orte": {
+   "r": [
+    0.977,
+    0.198,
+    -3.114
+   ],
+   "l": [
+    -0.977,
+    0.198,
+    -3.114
+   ]
+  },
+  "werte": {}
+ },
+ "faecher": {
+  "dauer": 88,
+  "schleife": false,
+  "marken": {
+   "eins": 30,
+   "zwei": 52,
+   "maul": 30
+  },
+  "orte": {
+   "maul": [
+    0.0,
+    3.878,
+    -2.46
+   ]
+  },
+  "werte": {}
+ },
+ "flut": {
+  "dauer": 86,
+  "schleife": false,
+  "marken": {
+   "eins": 32,
+   "zwei": 58
+  },
+  "orte": {},
+  "werte": {}
+ },
+ "finsternis": {
+  "dauer": 196,
+  "schleife": false,
+  "marken": {
+   "speit": 22,
+   "treffer": 134,
+   "frei": 146,
+   "maul": 22
+  },
+  "orte": {
+   "maul": [
+    0.0,
+    5.296,
+    0.631
+   ]
+  },
+  "werte": {}
+ },
+ "saugt": {
+  "dauer": 30,
+  "schleife": true,
+  "marken": {
+   "maul": 0
+  },
+  "orte": {
+   "maul": [
+    0.0,
+    3.066,
+    -2.693
+   ]
+  },
+  "werte": {}
+ },
+ "schluckt": {
+  "dauer": 40,
+  "schleife": false,
+  "marken": {
+   "weg": 6
+  },
+  "orte": {},
+  "werte": {}
+ },
+ "verschluckt": {
+  "dauer": 60,
+  "schleife": false,
+  "marken": {
+   "frei": 46
+  },
+  "orte": {},
+  "werte": {}
+ },
+ "zunge": {
+  "dauer": 50,
+  "schleife": false,
+  "marken": {
+   "los": 26
+  },
+  "orte": {
+   "los": [
+    0.0,
+    3.887,
+    -2.437
+   ]
+  },
+  "werte": {}
+ },
+ "panzer": {
+  "dauer": 52,
+  "schleife": false,
+  "marken": {
+   "hart": 24
+  },
+  "orte": {},
+  "werte": {}
+ },
+ "offen": {
+  "dauer": 48,
+  "schleife": true,
+  "marken": {},
+  "orte": {},
+  "werte": {}
+ },
+ "blendet": {
+  "dauer": 40,
+  "schleife": true,
+  "marken": {
+   "hand": 0
+  },
+  "orte": {
+   "hand": [
+    1.348,
+    4.749,
+    -3.845
+   ]
+  },
+  "werte": {}
+ },
+ "greift": {
+  "dauer": 40,
+  "schleife": true,
+  "marken": {},
+  "orte": {},
+  "werte": {}
+ },
+ "auftritt": {
+  "dauer": 80,
+  "schleife": false,
+  "marken": {
+   "quillt": 6,
+   "entfaltet": 28,
+   "los": 40,
+   "landet": 50,
+   "bruellt": 60
+  },
+  "orte": {},
+  "werte": {}
+ },
+ "wechsel2": {
+  "dauer": 100,
+  "schleife": false,
+  "marken": {
+   "weg": 16,
+   "kommt": 22,
+   "haengt": 34,
+   "los": 50,
+   "platzt": 60,
+   "bruellt": 76
+  },
+  "orte": {},
+  "werte": {}
+ },
+ "wechsel3": {
+  "dauer": 100,
+  "schleife": false,
+  "marken": {
+   "weg": 16,
+   "kommt": 22,
+   "sog": 38,
+   "platzt": 74,
+   "bruellt": 76
+  },
+  "orte": {},
+  "werte": {}
+ },
+ "sterben": {
+  "dauer": 100,
+  "schleife": false,
+  "marken": {
+   "bricht": 22,
+   "faellt": 62,
+   "zerrinnt": 80
+  },
+  "orte": {},
+  "werte": {}
+ }
+}

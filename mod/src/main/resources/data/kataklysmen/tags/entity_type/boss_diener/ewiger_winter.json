@@ -1,0 +1,13 @@
+{
+  "values": [
+    "minecraft:stray",
+    {
+      "id": "yungscavebiomes:ice_cube",
+      "required": false
+    },
+    {
+      "id": "irons_spellbooks:ice_spider",
+      "required": false
+    }
+  ]
+}

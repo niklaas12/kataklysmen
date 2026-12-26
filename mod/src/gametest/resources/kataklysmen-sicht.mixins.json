@@ -1,0 +1,7 @@
+{
+ "required": true,
+ "package": "de.fantasyserver.kataklysmen.sicht.mixin",
+ "compatibilityLevel": "JAVA_21",
+ "client": ["FensterMixin"],
+ "injectors": {"defaultRequire": 1}
+}

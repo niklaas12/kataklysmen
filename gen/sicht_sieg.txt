@@ -1,0 +1,37 @@
+# Erster Moment in der Arena und Sieg trotz Dunkelheit
+# Aufruf: bash werkzeuge/sicht.sh ../gen/sicht_sieg.txt
+welt vorschau 4242
+befehl kataklysmen phase cooldown
+befehl time set 6000
+befehl weather clear
+befehl effect clear @a
+anker 0 0
+befehl gamemode creative @a
+befehl kataklysmen start aschesommer
+befehl kataklysmen phase active
+befehl kataklysmen arena
+warte 30
+befehl kataklysmen boss 100
+blick 13 3 25
+warte 12
+bild s1_ankunft
+befehl kataklysmen phase cooldown
+warte 10
+befehl kataklysmen start ewige_nacht
+befehl kataklysmen phase active
+befehl kataklysmen arena
+warte 30
+befehl kataklysmen boss 100
+blick 9 2 25
+warte 90
+befehl effect give @a minecraft:darkness 30
+warte 40
+blick 9 2 25
+bild s2_dunkel
+befehl kataklysmen boss 0
+warte 30
+bild s3_sieg
+befehl kataklysmen phase cooldown
+befehl effect clear @a
+warte 5
+ende

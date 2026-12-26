@@ -1,0 +1,7 @@
+{
+  "replace": false,
+  "values": [
+    {"id": "fremde:unterkuehlung", "required": false},
+    {"id": "irons_spellbooks:chilled", "required": false}
+  ]
+}

@@ -1,0 +1,209 @@
+{
+ "ruhe": {
+  "dauer": 80,
+  "schleife": true,
+  "marken": {},
+  "orte": {},
+  "werte": {}
+ },
+ "fliegen": {
+  "dauer": 40,
+  "schleife": true,
+  "marken": {},
+  "orte": {},
+  "werte": {}
+ },
+ "offen": {
+  "dauer": 40,
+  "schleife": true,
+  "marken": {},
+  "orte": {},
+  "werte": {}
+ },
+ "blitz": {
+  "dauer": 46,
+  "schleife": false,
+  "marken": {
+   "los": 26
+  },
+  "orte": {},
+  "werte": {}
+ },
+ "stoss": {
+  "dauer": 66,
+  "schleife": false,
+  "marken": {
+   "saugt": 6,
+   "los": 32,
+   "ende": 50
+  },
+  "orte": {},
+  "werte": {}
+ },
+ "sturz": {
+  "dauer": 124,
+  "schleife": false,
+  "marken": {
+   "steigt": 4,
+   "oben": 24,
+   "treffer": 36,
+   "liegt": 44,
+   "frei": 100
+  },
+  "orte": {
+   "treffer": [
+    0.0,
+    1.743,
+    1.17
+   ]
+  },
+  "werte": {}
+ },
+ "kette": {
+  "dauer": 50,
+  "schleife": false,
+  "marken": {
+   "los": 22
+  },
+  "orte": {},
+  "werte": {}
+ },
+ "strahl": {
+  "dauer": 112,
+  "schleife": false,
+  "marken": {
+   "laedt": 4,
+   "los": 40,
+   "ende": 92
+  },
+  "orte": {},
+  "werte": {}
+ },
+ "befehl": {
+  "dauer": 34,
+  "schleife": false,
+  "marken": {
+   "los": 12
+  },
+  "orte": {},
+  "werte": {}
+ },
+ "windhose": {
+  "dauer": 78,
+  "schleife": false,
+  "marken": {
+   "los": 26,
+   "aus": 50
+  },
+  "orte": {},
+  "werte": {}
+ },
+ "trommel": {
+  "dauer": 72,
+  "schleife": false,
+  "marken": {
+   "los": 10,
+   "mitte": 48
+  },
+  "orte": {},
+  "werte": {}
+ },
+ "truemmer": {
+  "dauer": 92,
+  "schleife": false,
+  "marken": {
+   "eins": 20,
+   "zwei": 30,
+   "drei": 40,
+   "vier": 50,
+   "fuenf": 60
+  },
+  "orte": {},
+  "werte": {}
+ },
+ "sog": {
+  "dauer": 100,
+  "schleife": false,
+  "marken": {
+   "zieht": 14,
+   "treffer": 66
+  },
+  "orte": {},
+  "werte": {}
+ },
+ "himmel": {
+  "dauer": 176,
+  "schleife": false,
+  "marken": {
+   "steigt": 8,
+   "treffer": 124,
+   "frei": 136
+  },
+  "orte": {},
+  "werte": {}
+ },
+ "lanze": {
+  "dauer": 50,
+  "schleife": false,
+  "marken": {
+   "los": 28
+  },
+  "orte": {
+   "los": [
+    0.0,
+    1.389,
+    -6.083
+   ]
+  },
+  "werte": {}
+ },
+ "ladung": {
+  "dauer": 44,
+  "schleife": false,
+  "marken": {
+   "los": 20
+  },
+  "orte": {},
+  "werte": {}
+ },
+ "panzer": {
+  "dauer": 44,
+  "schleife": false,
+  "marken": {
+   "hart": 16
+  },
+  "orte": {},
+  "werte": {}
+ },
+ "auftritt": {
+  "dauer": 80,
+  "schleife": false,
+  "marken": {
+   "oben": 40,
+   "bruellt": 54
+  },
+  "orte": {},
+  "werte": {}
+ },
+ "wechsel": {
+  "dauer": 100,
+  "schleife": false,
+  "marken": {
+   "krampf": 14,
+   "platzt": 58,
+   "bruellt": 62
+  },
+  "orte": {},
+  "werte": {}
+ },
+ "sterben": {
+  "dauer": 100,
+  "schleife": false,
+  "marken": {
+   "boden": 34,
+   "still": 66
+  },
+  "orte": {},
+  "werte": {}
+ }
+}

@@ -1,0 +1,9 @@
+Alte Platzhalter-Skripte (M1-M6). Sie sind durch die echten Asset-Skripte in gen/ ersetzt
+(assets_*.py, boss_*.py) und ueberschreiben deren Ergebnisse, wenn man sie erneut startet.
+Nur noch als Referenz fuer die damaligen UV-Layouts aufbewahrt. Nicht mehr ausfuehren.
+
+arenen_0.2.0, bosse_0.2.0, java_0.2.0, bilder_0.2.0: Stand vor dem Umbau der Arenen und Bosse am 24.12.2026 (runde Arenen,
+Bosse ohne Gelenke). Nur zum Nachschlagen. bilder_0.2.0 sind Texturen und eine Animation, die nichts mehr benutzt.
+vorschau_0.2.0: Skripte fuer die Modell-Vorschau, sie nennen Texturen, die es nicht mehr gibt. Bilder der neuen Bosse macht
+gen/bossfilm.py aus dem echten Spiel. film.py und geo_render.py zeigen Drehungen um y und z seitenverkehrt, dafuer jetzt gen/figur.py.
+bilder_arenen_rund: Bilder der runden Arenen.

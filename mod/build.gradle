@@ -1,0 +1,199 @@
+plugins {
+    id 'java-library'
+    id 'net.neoforged.moddev' version '2.0.149'
+    id 'idea'
+}
+
+tasks.named('wrapper', Wrapper).configure {
+    distributionType = Wrapper.DistributionType.BIN
+}
+
+version = mod_version
+group = mod_group_id
+
+base {
+    archivesName = mod_id
+}
+
+java.toolchain.languageVersion = JavaLanguageVersion.of(21)
+
+// Automatische Tests (GameTest): getrennt vom Mod-Code, sie landen nicht in der Jar
+sourceSets {
+    gametest {
+        compileClasspath += sourceSets.main.output + sourceSets.main.compileClasspath
+        runtimeClasspath += sourceSets.main.output + sourceSets.main.runtimeClasspath
+    }
+}
+configurations {
+    gametestCompileOnly.extendsFrom compileOnly
+}
+
+neoForge {
+    version = project.neo_version
+    addModdingDependenciesTo(sourceSets.gametest)
+
+    parchment {
+        mappingsVersion = project.parchment_mappings_version
+        minecraftVersion = project.parchment_minecraft_version
+    }
+
+    runs {
+        client {
+            client()
+            systemProperty 'neoforge.enabledGameTestNamespaces', project.mod_id
+            // Nur Entwicklung: Vorschau-Bilder der Assets (client/Vorschau), z. B. -Pvorschau=../gen/vorschau_bewuchs.txt
+            if (project.hasProperty('vorschau')) {
+                systemProperty 'kataklysmen.vorschau', file(project.property('vorschau')).absolutePath
+                programArguments.addAll('--width', '1280', '--height', '720')
+            }
+        }
+        // Unsichtbarer Client mit Distant Horizons und Sodium fuer Bilder aus dem echten Spiel (werkzeuge/sicht.sh)
+        // Zwei gleiche Laeufe in eigenen Ordnern, damit zwei Skripte gleichzeitig arbeiten koennen
+        ['', 'B'].each { lauf ->
+            "sicht${lauf}" {
+                type = "client"
+                sourceSet = sourceSets.gametest
+                gameDirectory = file("run-sicht${lauf ? '-' + lauf.toLowerCase() : ''}")
+                systemProperty 'kataklysmen.vorschau', file(providers.gradleProperty('vorschau').getOrElse('leer')).absolutePath
+                programArguments.addAll('--width', '1280', '--height', '720', '--mixin.config', 'kataklysmen-sicht.mixins.json')
+                jvmArgument '-Xmx3G'
+            }
+        }
+        server {
+            server()
+            programArgument '--nogui'
+            sourceSet = sourceSets.gametest
+            systemProperty 'neoforge.enabledGameTestNamespaces', project.mod_id
+        }
+        // Drei gleiche Testserver in eigenen Ordnern, damit werkzeuge/test.sh Wiederholungen gleichzeitig laufen lassen kann
+        ['', 'B', 'C'].each { lauf ->
+            "gameTestServer${lauf}" {
+                type = "gameTestServer"
+                sourceSet = sourceSets.gametest
+                if (lauf) gameDirectory = file("run-${lauf.toLowerCase()}")
+                jvmArgument '-Xmx2G'
+                systemProperty 'neoforge.enabledGameTestNamespaces', project.mod_id
+            }
+        }
+        // Dieselben Tests und KompatGameTests mit den echten Jars der Mods, an die Kataklysmen andockt (test.sh kompat)
+        gameTestServerKompat {
+            type = "gameTestServer"
+            sourceSet = sourceSets.gametest
+            gameDirectory = file('run-kompat')
+            jvmArgument '-Xmx3G'
+            systemProperty 'neoforge.enabledGameTestNamespaces', project.mod_id + ',' + project.mod_id + '_kompat'
+        }
+        // Kraftprobe: echte Spielerdateien gegen einen Boss (werkzeuge/kraft.sh <ordner>)
+        ['', 'B', 'C'].each { lauf -> "gameTestServerKraft${lauf}" {
+            type = "gameTestServer"
+            sourceSet = sourceSets.gametest
+            gameDirectory = file("run-kraft${lauf ? '-' + lauf.toLowerCase() : ''}")
+            jvmArgument '-Xmx3G'
+            systemProperty 'neoforge.enabledGameTestNamespaces', project.mod_id + '_kraft'
+            systemProperty 'kataklysmen.kraftnurkampf', providers.gradleProperty('nurkampf').getOrElse('false')
+            systemProperty 'kataklysmen.kraftsteht', providers.gradleProperty('steht').getOrElse('false')
+            systemProperty 'kataklysmen.ausweichen', providers.gradleProperty('ausweichen').getOrElse('0.8')
+            systemProperty 'kataklysmen.krafttreffer', providers.gradleProperty('treffer').getOrElse('false')
+            systemProperty 'kataklysmen.kraftalt', providers.gradleProperty('alteregeln').getOrElse('false')
+            systemProperty 'kataklysmen.ohneschild', providers.gradleProperty('ohneschild').getOrElse('false')
+            systemProperty 'kataklysmen.spieler', providers.gradleProperty('spieler').getOrElse('leer')
+            systemProperty 'kataklysmen.kraftboss', providers.gradleProperty('kraftboss').getOrElse('ASCHESOMMER')
+        } }
+        configureEach {
+            systemProperty 'forge.logging.markers', 'REGISTRIES'
+            logLevel = org.slf4j.event.Level.INFO
+        }
+    }
+
+    mods {
+        "${mod_id}" {
+            sourceSet(sourceSets.main)
+            sourceSet(sourceSets.gametest)
+        }
+    }
+}
+
+configurations {
+    runtimeClasspath.extendsFrom localRuntime
+}
+
+dependencies {
+    // Harte Abhaengigkeiten, dieselben Versionen wie im Pack (libs/ = Kopien aus mods/)
+    implementation files("libs/geckolib-neoforge-1.21.1-4.9.6.jar")
+    compileOnly files("libs/curios-neoforge-9.6.1+1.21.1.jar")
+    localRuntime files("libs/curios-neoforge-9.6.1+1.21.1.jar")
+    // Ecliptic Seasons: nur die offizielle API wird direkt aufgerufen, interne Klassen per Reflection (Schutzschicht)
+    compileOnly files("libs/EclipticSeasons-1.21.1-neoforge-0.15.6.0.1.jar")
+    localRuntime files("libs/EclipticSeasons-1.21.1-neoforge-0.15.6.0.1.jar")
+    // Weiche Abhaengigkeit, nur zum Kompilieren: Distant-Horizons-API (Fernnebel, Abschnitt 10)
+    compileOnly files("libs/DistantHorizons-3.3.3-1.21.1-fabric-neoforge.jar")
+    // Weiche Abhaengigkeiten (MineColonies, NeoOrigins, Iron's Spellbooks, Iris, DH) laufen ueber Reflection.
+}
+
+var generateModMetadata = tasks.register("generateModMetadata", ProcessResources) {
+    var replaceProperties = [
+            minecraft_version      : minecraft_version,
+            minecraft_version_range: minecraft_version_range,
+            neo_version            : neo_version,
+            loader_version_range   : loader_version_range,
+            mod_id                 : mod_id,
+            mod_name               : mod_name,
+            mod_license            : mod_license,
+            mod_version            : mod_version,
+    ]
+    inputs.properties replaceProperties
+    expand replaceProperties
+    from "src/main/templates"
+    into "build/generated/sources/modMetadata"
+}
+sourceSets.main.resources.srcDir generateModMetadata
+neoForge.ideSyncTask generateModMetadata
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+}
+
+// Mods aus dem Pack, mit denen sich das Bild vertragen muss. Der Ordner gehoert nur diesem Lauf.
+['', 'B'].each { lauf ->
+    var jars = tasks.register("jarsSicht${lauf}", Sync) {
+        // Weitere Mods zum Ansehen: -Pzusatzmods=name1,name2 (Dateinamen ohne .jar)
+        from(file('../../../mods')) { (['DistantHorizons-*', 'sodium-neoforge-*'] + providers.gradleProperty('zusatzmods').getOrElse('').tokenize(',')).each { include it + '.jar' } }
+        into "run-sicht${lauf ? '-' + lauf.toLowerCase() : ''}/mods"
+    }
+    tasks.matching { it.name == "runSicht${lauf}" }.configureEach { dependsOn jars }
+}
+
+// Fremde und Braumeister kommen aus dem Pack, also in der Version, die dort auch laeuft. GeckoLib, Curios und Ecliptic
+// Seasons sind in jedem Lauf dabei
+var jarsKompat = tasks.register("jarsKompat", Sync) {
+    from(file('../../../mods')) {
+        ['fremde-*', 'brewmaster-*', 'botanik-*', 'FarmersDelight-*', 'architectury-*', 'letsdo-foundation-*', 'letsdo-farm_and_charm-*', 'letsdo-brewery-*',
+         'letsdo-vinery-*', 'letsdo-meadow-*', 'letsdo-herbalbrews-*', 'letsdo-beachparty-*', 'letsdo-candlelight-*', 'irons_spellbooks-*', 'irons_lib-*',
+         'player-animation-lib-*', 'carryon-*', 'Placebo-*', 'ApothicAttributes-*', 'Apotheosis-*',
+         'attributefix-*', 'bookshelf-neoforge-*', 'prickle-neoforge-*'].each { include it + '.jar' }
+    }
+    into "run-kompat/mods"
+}
+tasks.matching { it.name == "runGameTestServerKompat" }.configureEach { dependsOn jarsKompat }
+
+// Kraftprobe: dazu alles, was Spieler staerker macht, und die Config des Packs
+['', 'B', 'C'].each { lauf ->
+var ordner = "run-kraft${lauf ? '-' + lauf.toLowerCase() : ''}"
+var jarsKraft = tasks.register("jarsKraft${lauf}", Sync) {
+    from(file('../../../mods')) {
+        ['irons_*', 'player-animation-lib-*', 'Placebo-*', 'Apothic*', 'Apotheosis-*', 'atlas_api-*', 'neoorigins-*', 'legenden-*', 'fremde-1*',
+         'attributefix-*', 'bookshelf-neoforge-*', 'prickle-neoforge-*', 'Patchouli-*'].each { include it + '.jar' }
+    }
+    into "${ordner}/mods"
+}
+var configKraft = tasks.register("configKraft${lauf}", Copy) {
+    from(file('../../../config')) { ['apoth*/**', 'apoth*', 'irons*', 'irons*/**', 'neoorigins*', 'neoorigins*/**', 'attributefix*'].each { include it } }
+    into "${ordner}/config"
+}
+tasks.matching { it.name == "runGameTestServerKraft${lauf}" }.configureEach { dependsOn jarsKraft, configKraft }
+}
+
+// Konsoleneingabe an den Dev-Server weiterreichen (Befehle wie /test runall, stop)
+tasks.matching { it.name == 'runServer' }.configureEach {
+    standardInput = System.in
+}

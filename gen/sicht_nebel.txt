@@ -1,0 +1,25 @@
+# Nebel und Fernsicht aller Events mit Distant Horizons: bash werkzeuge/sicht.sh ../gen/sicht_nebel.txt
+welt vorschau 4242
+befehl time set 6000
+befehl weather clear
+befehl effect clear @a
+biom minecraft:windswept_hills
+kamera 0 25 0 200 8
+warte 1200
+bild n0_ohne
+befehl kataklysmen start ewiger_winter
+warte 200
+bild n1_winter_vorzeichen
+befehl kataklysmen phase active
+befehl kataklysmen puls ruhe
+warte 400
+bild n2_winter_ruhe
+befehl kataklysmen puls sturm
+warte 30
+bild n3_winter_wechsel
+warte 300
+bild n4_winter_sturm
+befehl time set 18000
+warte 60
+bild n5_winter_sturm_nacht
+ende
