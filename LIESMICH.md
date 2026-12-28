@@ -1,4 +1,4 @@
-# Kataklysmen 0.4.2
+# Kataklysmen 0.5.0
 
 Eigener NeoForge-Mod (1.21.1, NeoForge 21.1.268) für seltene Weltkatastrophen. Das Konzept steht in [kataklysmen-konzept.md](kataklysmen-konzept.md), der Weg zur fertigen Version in [PLAN.md](PLAN.md). Alle fünf Events sind gebaut (Meilensteine M1 bis M6), das Fundament ist mit 0.2.0 überarbeitet, 0.3.0 bringt größere Arenen, mehr Angriffe und stärkere Bosse, 0.4.0 und 0.4.1 Kampfregeln gegen sehr starke Ausrüstung. Dazu gehören seit dem 2026-12-24 fünf neue Arenen mit mehreren Ebenen und fünf neu gebaute Bosse, siehe „Arenen“ und „Bosse“.
 
@@ -46,7 +46,7 @@ Eigener NeoForge-Mod (1.21.1, NeoForge 21.1.268) für seltene Weltkatastrophen. 
 | `season` | Ecliptic-Brücke: Jahreszeit, Vorzeichen-Fenster, Kalender festhalten mit Schutzschicht (4) |
 | `weather` | Wettersteuerung mit Abgleich und Rückgabe, Pulsplan (8) |
 | `compat` | MineColonies (Schutzraum, Abstand), NeoOrigins (Faktoren aus `config/kataklysmen/origin_factors.json`), beide per Reflection (5, 8) |
-| `debuff` | Debuff-Werte (Data Attachment), Anstieg/Abbau, Schaden mit Rest-Lebenswert (5) |
+| `debuff` | Debuff-Werte (Data Attachment), Anstieg/Abbau, geschlossene Räume als Schutz (`Schutzraum`), Schaden mit Rest-Lebenswert (5) |
 | `arena` | Riss-Entity (nicht gespeichert), Slots, Betreten/Rückkehr, Kampf ohne Sieg, Aufräumen beim Start, Bau-Regeln, Inventarsicherung bei Tod, Arena-Plan mit Plätzen, Zonen und einstürzenden Teilen (6) |
 | `boss` | Skalierung, Teilnehmerzahl N, Aufgaben-Fenster mit Zielrotation, Erkennung der fünf Aufgaben, Boss-Schnittstelle mit Erkennungs-Regeln je Boss, Abschnitte Auftritt, Phasenwechsel und Tod, Warnmarker, Schadensregeln (`Kampfregeln`), Kampfprotokoll (`KampfBericht`). `AufgabenBoss` ist das gemeinsame Gerüst: Angriffsauswahl, Bewegung, Sprünge und Stürze. Dazu Zeiten der Animationen (`Takt`), Boden unter einer Stelle (`Boden`), sichtbare Geschosse, Stacheln und Trümmer (`EffektEntity`) (16) |
 | `sturm` | Sturmfront: Event-Blitze mit Metall-Gewichtung, Blitzableiter (Vanilla und Friends & Foes), Aufgeladen, Böen, Hinweis-Blitze Richtung Riss, Regenschaden-Schutz; Boss Das Sturmauge mit Wolkenarmen und dem Wrackfeld (9, 17.3) |
@@ -79,7 +79,7 @@ cd mod
 gradlew.bat build
 ```
 
-Ergebnis: `mod/build/libs/kataklysmen-0.4.2.jar`, gehört auf **Client und Server** nach `mods/`. GeckoLib, Curios und Ecliptic Seasons sind im Pack. In dieser Instanz ist seit dem 2026-12-26 0.4.2 installiert (0.4.1 liegt in `alte_versionen/`).
+Ergebnis: `mod/build/libs/kataklysmen-0.5.0.jar`, gehört auf **Client und Server** nach `mods/`. GeckoLib, Curios und Ecliptic Seasons sind im Pack. In dieser Instanz liegt seit dem 2026-12-26 0.4.2, am 2026-12-28 abgeschaltet als `.jar.bak`. 0.5.0 ist noch nicht installiert.
 
 ## Tests
 
@@ -191,6 +191,26 @@ Die Boss-Tests (M4, M5, M6), `wucherung_ranken` und `nacht_spawner` erzwingen di
 Fellkleidung, Wohlbehagen, warme Mahlzeiten (Tag-Inhalte aus Meadow und Farmer's Delight) und Iron's Spellbooks sowie Getränke aus Brewery, Herbal Brews und Farmer's Delight sind im GameTest-Server nicht installiert und werden dort nicht geprüft. Damit sind auch die Natur-Resistenz des Urwuchses und `blight` als Gift nicht getestet.
 
 Optional: `arena` (Slots, N ohne Doppelzählung, Tod ohne Drop mit Rückgabe am selben Platz, Rückkehr, Kampf ohne Sieg). Der Vanilla-GameTest-Server lädt keine Datapack-Dimensionen, deshalb schlägt er dort mit Hinweis fehl. Im Dev-Server (`gradlew.bat runServer`, Konsoleneingabe ist durchgereicht) mit `test runall` in der Konsole: alle 10 Tests grün (Stand 2026-12-12). Am 2026-12-13 lief `arena` mit allen 44 Tests bis zum letzten Schritt durch. Das Ergebnis meldet `test runall` im Dev-Server nur im Chat an Spieler, nicht in der Konsole. Fehlgeschlagene Prüfungen schreiben die Tests dort zusätzlich als Warnung „GameTest fehlgeschlagen“ ins Log. Nach dem letzten Test bleibt der Server einfach stehen: mit `stop` beenden. Danach den Dev-Server neu starten, weil die Tests den normalen Sekundentakt abschalten.
+
+## Stand 0.5.0 (2026-12-28)
+
+**Ebenenwechsel für die anderen vier Bosse** (`boss/Ebenen`), nach dem Vorbild des Sturmauges:
+
+- **Wechsel:** Winterherz, Aschenschmied, Urwuchs und Lichtschlinger verlassen nach 28, 23 oder 17 Sekunden (Phase 1 bis 3) ihre Ebene. Die Ebene mit den meisten Spielern wird unbrauchbar: 5 Sekunden violette Warnung, dann 8 Sekunden Schaden (`stufeSpannungAnteil`). Während einer Aufgabe ruht das Feld.
+- **Grüner Wind:** Er öffnet sich in der Nähe jedes Spielers und trägt ohne eigenes Zutun auf eine sichere Ebene.
+- **Phase 3:** Pfeiler brechen aus dem Boden und heben mit, wer darauf steht. Der Boden dazwischen bleibt verdorben, gekämpft wird oben.
+
+**Flugbahnen der Winde** (`PlanArena.wurfbahn`): Drei Fehler ließen einen Wurf manchmal zu kurz geraten. Winde wehten aus Lavarinnen, Blockkanten knapp unter den Füßen wurden übersehen, und Ranken, Leitern oder Wasser auf dem Weg bremsten. Der Test `ebenen_*` wirft jetzt je Arena bis zu 400 Figuren mit den Maßen eines Spielers: 0 von rund 5.900 daneben.
+
+**Geschlossene Räume schützen** (`debuff/Schutzraum`), auch ohne Kolonie:
+
+- Debuffs steigen dort nicht. Mit Blocklicht ab 10 (`debuffGebaeudeLicht`) bauen sie ab. Links am Bildschirm steht dann „Geschützt“.
+- Geprüft wird wie beim Gewächshaus mit Kernblock in Ecliptic Seasons: Die Luft breitet sich vom Kopf des Spielers aus und darf nirgends ins Freie kommen.
+- Türen und Falltüren gelten auch offen als Wand, Glas und Scheiben sind dicht. Laub, Zäune und Leitern sind undicht (Block-Tag `kataklysmen:undicht`).
+- Grenzen: 32 Blöcke zur Seite, 20 nach oben und unten, 12.000 Blöcke Luft (`schutzraumWeite`, `schutzraumHoehe`, `schutzraumGroesse`). Offene Höhlen und lange Stollen zählen deshalb nicht.
+- Kosten: 3 bis 5 ms für eine Halle an der Obergrenze, höchstens alle 3 Sekunden je Spieler. Im Freien fast nichts.
+
+Nicht geprüft: echte Spieler, Bilder der neuen Anzeige, Simulation der Kampfstärke mit den Ebenenwechseln.
 
 ## Stand 0.4.2 (2026-12-26)
 

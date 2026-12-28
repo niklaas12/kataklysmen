@@ -72,7 +72,8 @@ neoForge {
                 sourceSet = sourceSets.gametest
                 if (lauf) gameDirectory = file("run-${lauf.toLowerCase()}")
                 jvmArgument '-Xmx2G'
-                systemProperty 'neoforge.enabledGameTestNamespaces', project.mod_id
+                // -Pnur=ebenen: nur diese Gruppe
+                systemProperty 'neoforge.enabledGameTestNamespaces', providers.gradleProperty('nur').map { project.mod_id + '_' + it }.getOrElse(project.mod_id + ',' + project.mod_id + '_ebenen')
             }
         }
         // Dieselben Tests und KompatGameTests mit den echten Jars der Mods, an die Kataklysmen andockt (test.sh kompat)
@@ -81,7 +82,7 @@ neoForge {
             sourceSet = sourceSets.gametest
             gameDirectory = file('run-kompat')
             jvmArgument '-Xmx3G'
-            systemProperty 'neoforge.enabledGameTestNamespaces', project.mod_id + ',' + project.mod_id + '_kompat'
+            systemProperty 'neoforge.enabledGameTestNamespaces', project.mod_id + ',' + project.mod_id + '_ebenen,' + project.mod_id + '_kompat'
         }
         // Kraftprobe: echte Spielerdateien gegen einen Boss (werkzeuge/kraft.sh <ordner>)
         ['', 'B', 'C'].each { lauf -> "gameTestServerKraft${lauf}" {

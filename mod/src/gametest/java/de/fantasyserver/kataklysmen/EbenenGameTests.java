@@ -14,7 +14,11 @@ import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.decoration.ArmorStand;
+import net.minecraft.world.entity.monster.Creeper;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
@@ -30,7 +34,7 @@ import static de.fantasyserver.kataklysmen.KataklysmenGameTests.mock;
 import static de.fantasyserver.kataklysmen.KataklysmenGameTests.reset;
 
 /** Ebenenwechsel und Pfeiler der vier Bosse, die auf dem Boden kaempfen, in ihren fertigen Arenen. */
-@GameTestHolder(Kataklysmen.MODID)
+@GameTestHolder(Kataklysmen.MODID + "_ebenen")
 @PrefixGameTestTemplate(false)
 public final class EbenenGameTests {
     private static final int ZEIT = 900 + KataklysmenGameTests.WARTEN;
@@ -79,7 +83,7 @@ public final class EbenenGameTests {
         Vec3 unten = a.orte("landung").stream().filter(q -> q.y == o.getY() + 1).min(Comparator.comparingDouble(q -> q.distanceTo(Vec3.atBottomCenterOf(o)))).orElseThrow();
         Vec3[] steht = {unten};
         List<Vec3> proben = new ArrayList<>();
-        Map<ArmorStand, PlanArena.Wurfwind> flug = new HashMap<>();
+        Map<LivingEntity, PlanArena.Wurfwind> flug = new HashMap<>();
         int[] uhr = {0};
         h.onEachTick(() -> {
             AufgabenBoss b = boss[0];
@@ -89,6 +93,11 @@ public final class EbenenGameTests {
             if (steht[0] != null) p.teleportTo(l, steht[0].x, steht[0].y, steht[0].z, 0f, 0f);
             f.tick(l);
             a.tick(l, f);
+            flug.forEach((x, w) -> {
+                if (x.onGround() && x.tickCount > 1) LANDUNG.putIfAbsent(x, x.position());
+            });
+            // Hier flutet nichts den Boden, also darf auch kein Wind aus einer Lavarinne wehen
+            for (PlanArena.Wurfwind w : a.wurfwinde()) check(h, !de.fantasyserver.kataklysmen.boss.Boden.lava(l, w.ort()), "Wind aus Lava bei " + w.ort().subtract(null0));
             if (t == 23) {
                 KataklysmenConfig.AUFTRITT_SEK.set(auftritt);
                 p.setHealth(p.getMaxHealth());
@@ -100,6 +109,7 @@ public final class EbenenGameTests {
                 check(h, p.getHealth() == p.getMaxHealth(), "Waehrend der Warnung kein Schaden, Leben " + p.getHealth());
                 check(h, a.wurfwinde().stream().anyMatch(w -> w.ort().distanceTo(p.position()) < Ebenen.WIND_NAH + 1 && !b.ebenen().meidet(w.ziel())), "Kein Wurfwind in der Naehe: " + a.wurfwinde());
                 werfen(l, a, flug);
+                vieleWuerfe(l, a, flug, z);
             }
             if (t == 200) landen(h, flug, null0);
             if (t == 224) {
@@ -138,7 +148,10 @@ public final class EbenenGameTests {
                 if (takt == 0) steht[0] = proben.get(nr);
                 if (takt == 31) check(h, a.wurfwinde().stream().anyMatch(w -> w.ort().distanceTo(p.position()) < Ebenen.WIND_NAH + 1 && !b.ebenen().meidet(w.ziel())), "Phase 3: kein Wind bei " + steht[0].subtract(null0) + ", Winde " + a.wurfwinde().size());
             }
-            if (t == 630) werfen(l, a, flug);
+            if (t == 630) {
+                werfen(l, a, flug);
+                vieleWuerfe(l, a, flug, z);
+            }
             if (t == 714) {
                 landen(h, flug, null0);
                 check(h, b.ebenen().geladen(Ebenen.Stock.BODEN) && b.ebenen().geladen(Ebenen.Stock.TIEF), "Der Boden bleibt in Phase 3 verdorben");
@@ -162,22 +175,74 @@ public final class EbenenGameTests {
         });
     }
 
-    /** Fliegt wie ein Spieler ohne Tasten. */
-    private static void werfen(ServerLevel l, PlanArena a, Map<ArmorStand, PlanArena.Wurfwind> flug) {
-        for (PlanArena.Wurfwind w : a.wurfwinde()) {
-            ArmorStand x = new ArmorStand(l, w.ort().x, w.ort().y, w.ort().z);
-            x.setOnGround(true);
-            x.setDeltaMovement(w.schwung());
-            l.addFreshEntity(x);
-            flug.put(x, w);
+    /**
+     * Fliegt wie ein Spieler ohne Tasten. Zwei Figuren decken seine Masse (0,6 breit, 1,8 hoch) ab: ein Creeper ohne Willen ist genauso breit,
+     * ein verkleinerter Ruestungsstaender genauso hoch.
+     */
+    private static void wirf(ServerLevel l, PlanArena.Wurfwind w, Map<LivingEntity, PlanArena.Wurfwind> flug) {
+        LivingEntity x;
+        if (flug.size() % 2 == 0) {
+            // Sie duerfen sich nicht gegenseitig schubsen
+            Creeper c = new Creeper(EntityType.CREEPER, l) {
+                @Override
+                public boolean isPushable() {
+                    return false;
+                }
+
+                @Override
+                protected void pushEntities() {}
+            };
+            c.removeAllGoals(g -> true);
+            c.setPersistenceRequired();
+            x = c;
+        } else {
+            x = new ArmorStand(EntityType.ARMOR_STAND, l);
+            x.getAttribute(Attributes.SCALE).setBaseValue(1.8 / 1.975);
+            x.refreshDimensions();
+        }
+        x.setInvulnerable(true);
+        x.setPos(w.ort());
+        x.setOnGround(true);
+        x.setDeltaMovement(w.schwung());
+        l.addFreshEntity(x);
+        flug.put(x, w);
+    }
+
+    private static void werfen(ServerLevel l, PlanArena a, Map<LivingEntity, PlanArena.Wurfwind> flug) {
+        for (PlanArena.Wurfwind w : a.wurfwinde()) wirf(l, w, flug);
+    }
+
+    /** Wo jede Figur zuerst aufsetzt. Auf Eis rutscht sie danach weiter, das zaehlt nicht. */
+    private static final Map<LivingEntity, Vec3> LANDUNG = new HashMap<>();
+
+    /** Viele zufaellige Bahnen auf einmal: Was die Rechnung frei nennt, muss auch treffen. */
+    private static void vieleWuerfe(ServerLevel l, PlanArena a, Map<LivingEntity, PlanArena.Wurfwind> flug, java.util.Random z) {
+        List<Vec3> orte = a.orte("landung");
+        for (int i = 0; i < 1500 && flug.size() < 200; i++) {
+            Vec3 q = orte.get(z.nextInt(orte.size())), ziel = orte.get(z.nextInt(orte.size()));
+            Vec3 von = new Vec3(q.x + z.nextDouble() * 6 - 3, q.y, q.z + z.nextDouble() * 6 - 3);
+            double y = de.fantasyserver.kataklysmen.boss.Boden.unter(l, von.x, von.y + 0.6, von.z, 2);
+            if (Double.isNaN(y) || Double.isNaN(de.fantasyserver.kataklysmen.boss.Boden.unter(l, ziel.x, ziel.y + 0.5, ziel.z, 1)) || Math.hypot(ziel.x - von.x, ziel.z - von.z) < 2.5 || Math.hypot(ziel.x - von.x, ziel.z - von.z) > 40) continue;
+            von = new Vec3(von.x, y, von.z);
+            if (de.fantasyserver.kataklysmen.boss.Boden.lava(l, von) || !l.noCollision(new net.minecraft.world.phys.AABB(von.x - 0.3, y + 0.1, von.z - 0.3, von.x + 0.3, y + 1.8, von.z + 0.3))) continue;
+            Vec3 v = PlanArena.wurfbahn(l, von, ziel, true);
+            if (v == null) continue;
+            wirf(l, new PlanArena.Wurfwind(von, ziel, v, 0), flug);
         }
     }
 
-    private static void landen(GameTestHelper h, Map<ArmorStand, PlanArena.Wurfwind> flug, Vec3 null0) {
+    private static void landen(GameTestHelper h, Map<LivingEntity, PlanArena.Wurfwind> flug, Vec3 null0) {
+        List<String> daneben = new ArrayList<>();
         flug.forEach((x, w) -> {
-            check(h, x.position().distanceTo(w.ziel()) < 2.5, "Der Wurf von " + w.ort().subtract(null0) + " geht daneben: " + x.position().subtract(null0) + " statt " + w.ziel().subtract(null0));
+            Vec3 da = LANDUNG.getOrDefault(x, x.position());
+            if (x.isRemoved() || da.distanceTo(w.ziel()) >= 2.5) daneben.add(x.getType().toShortString() + " von " + w.ort().subtract(null0) + " nach " + w.ziel().subtract(null0) + " mit " + w.schwung() + ", landet bei " + da.subtract(null0) + (x.isRemoved() ? " (weg)" : ""));
             x.discard();
         });
+        int n = flug.size();
+        LANDUNG.clear();
         flug.clear();
+        for (String d : daneben) Kataklysmen.LOGGER.warn("WURF daneben: {}", d);
+        Kataklysmen.LOGGER.info("WURF: {} von {} daneben", daneben.size(), n);
+        check(h, daneben.isEmpty(), daneben.size() + " von " + n + " Wuerfen gehen daneben: " + (daneben.isEmpty() ? "" : daneben.get(0)));
     }
 }

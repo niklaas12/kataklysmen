@@ -272,6 +272,9 @@ public final class Ebenen {
         plaetze.sort(Comparator.comparingDouble(q -> q.distanceTo(s)));
         von.addAll(plaetze.subList(0, Math.min(6, plaetze.size())));
         von.add(s);
+        // Aus Lava traegt kein Wind weit genug. Nur wenn ringsum alles ueberflutet ist, weht er auch dort
+        if (von.stream().anyMatch(q -> !Boden.lava(l, q))) von.removeIf(q -> Boden.lava(l, q));
+        else von.replaceAll(q -> new Vec3(q.x, Math.floor(q.y - 0.2) + 1.05, q.z));
         ziele.removeIf(q -> meidet(q) || Math.hypot(q.x - s.x, q.z - s.z) > WIND_WEIT);
         ziele.sort(Comparator.comparingDouble(q -> Math.hypot(q.x - s.x, q.z - s.z) + 0.7 * Math.hypot(q.x - er.x, q.z - er.z) + (stock(a, q.y) == dort ? 0 : 14)));
         // Bahnen zu pruefen kostet Zeit: je Aufruf nur einige, beim naechsten Mal geht es dort weiter

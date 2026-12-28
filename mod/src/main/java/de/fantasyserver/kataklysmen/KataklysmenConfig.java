@@ -60,6 +60,8 @@ public final class KataklysmenConfig {
     public static final ModConfigSpec.DoubleValue DEBUFF_ABBAU;
     public static final ModConfigSpec.DoubleValue DEBUFF_ABBAU_ANDERE_DIM;
     public static final ModConfigSpec.IntValue DEBUFF_GEBAEUDE_LICHT;
+    public static final ModConfigSpec.BooleanValue SCHUTZRAUM;
+    public static final ModConfigSpec.IntValue SCHUTZRAUM_WEITE, SCHUTZRAUM_HOEHE, SCHUTZRAUM_GROESSE;
 
     // ---- Pulsplan und Wetter
     public static final ModConfigSpec.IntValue PULS_NACHT_START;
@@ -394,6 +396,12 @@ public final class KataklysmenConfig {
         DEBUFF_ABBAU_ANDERE_DIM = b.comment("Langsamer Abbau im Nether und End, Stufen pro Minute. Platzhalter.").defineInRange("debuffAbbauAndereDim", 0.1, 0.0, 60.0);
         DEBUFF_GEBAEUDE_LICHT = b.comment("Kolonie-Gebaeude mit Waerme- oder Lichtquelle: kein freier Himmel und Blocklicht mindestens so hoch")
                 .defineInRange("debuffGebaeudeLicht", 10, 0, 15);
+        SCHUTZRAUM = b.comment("Geschlossene Raeume schuetzen auch ohne Kolonie: Debuffs steigen dort nicht, mit genug Licht (debuffGebaeudeLicht) bauen sie ab.",
+                "Dicht ist ein Raum, wenn die Luft nirgends ins Freie kommt. Tueren gelten auch offen als Wand, Laub und Zaeune sind undicht (Block-Tag kataklysmen:undicht).")
+                .define("schutzraum", true);
+        SCHUTZRAUM_WEITE = b.comment("So weit darf der Raum vom Spieler aus zu jeder Seite reichen (Bloecke)").defineInRange("schutzraumWeite", 32, 4, 64);
+        SCHUTZRAUM_HOEHE = b.comment("So weit darf der Raum vom Spieler aus nach oben und unten reichen (Bloecke)").defineInRange("schutzraumHoehe", 20, 3, 64);
+        SCHUTZRAUM_GROESSE = b.comment("So viel Luft darf der Raum hoechstens haben (Bloecke). Groesser gilt als Hoehle").defineInRange("schutzraumGroesse", 12000, 100, 60000);
         KEIN_HUNGER_ORIGINS = b.comment("Origins ohne Hunger: Hunger-Anteile der Debuffs werden durch Verlangsamung ersetzt (Automaton)")
                 .defineListAllowEmpty("keinHungerOrigins", List.of("neoorigins:automaton"), () -> "", o -> o instanceof String);
         STARKER_HUNGER_ORIGINS = b.comment("Origins mit starkem Hunger: der Hunger-Anteil der Debuffs wird mit hungerDeckel gedeckelt")

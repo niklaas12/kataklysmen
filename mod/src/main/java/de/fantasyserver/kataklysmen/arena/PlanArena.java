@@ -1,6 +1,7 @@
 package de.fantasyserver.kataklysmen.arena;
 
 import de.fantasyserver.kataklysmen.boss.AufgabenBoss;
+import de.fantasyserver.kataklysmen.boss.Boden;
 import de.fantasyserver.kataklysmen.boss.BossFight;
 import de.fantasyserver.kataklysmen.boss.EffektEntity;
 import net.minecraft.core.BlockPos;
@@ -12,6 +13,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.tags.BlockTags;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.RelativeMovement;
 import net.minecraft.world.level.block.Block;
@@ -186,7 +188,10 @@ public abstract class PlanArena implements ArenaLayout {
             }
             for (ServerPlayer p : Arena.spielerImSlot(l, f)) {
                 double dy = p.getY() - w.ort.y;
-                if (dy < -0.4 || dy > 1.3 || Math.hypot(p.getX() - w.ort.x, p.getZ() - w.ort.z) > WIND_R || p.isShiftKeyDown() || p.getAbilities().flying || tick - eben.getOrDefault(p.getUUID(), -100L) < 20) continue;
+                boolean lava = Boden.lava(l, p.position());
+                if (dy < (lava ? -1.2 : -0.4) || dy > 1.3 || Math.hypot(p.getX() - w.ort.x, p.getZ() - w.ort.z) > WIND_R || p.isShiftKeyDown() || p.getAbilities().flying || tick - eben.getOrDefault(p.getUUID(), -100L) < 20) continue;
+                // Lava bremst den ersten Schwung: erst heraus, dann fliegen
+                if (lava) p.teleportTo(l, p.getX(), w.ort.y, p.getZ(), RelativeMovement.ALL, p.getYRot(), p.getXRot());
                 // Er steht nicht genau in der Mitte: von dort aus gerechnet landet er trotzdem auf der Stelle
                 Vec3 v = wurfbahn(l, p.position(), w.ziel, p.onGround());
                 wirf(l, p, v == null ? w.schwung : v);
@@ -216,6 +221,7 @@ public abstract class PlanArena implements ArenaLayout {
      */
     @Nullable
     public static Vec3 wurfbahn(ServerLevel l, Vec3 von, Vec3 nach, boolean amBoden) {
+        if (bremst(l, von.x, von.y, von.z)) return null;
         double dy = nach.y - von.y, glatt = l.getBlockState(BlockPos.containing(von.x, von.y - 0.5, von.z)).getBlock().getFriction();
         for (double mehr : new double[]{2, 3.5, 5, 7, 9.5}) {
             double vy = abwurf(Math.max(0, dy) + mehr);
@@ -232,25 +238,35 @@ public abstract class PlanArena implements ArenaLayout {
             }
             double vx = (nach.x - von.x) / s, vz = (nach.z - von.z) / s;
             boolean frei = true;
-            for (int i = 0; i < bahn.size() - 1 && frei; i++) {
+            for (int i = 0; i < bahn.size() && frei; i++) {
                 double[] a = i == 0 ? new double[2] : bahn.get(i - 1), b = bahn.get(i);
                 // Wie Vanilla bewegt: erst hoch oder runter, dann die laengere Seite, dann die andere. Auch ein Pfosten dazwischen zaehlt
                 double x0 = von.x + vx * a[0], z0 = von.z + vz * a[0], dx = vx * (b[0] - a[0]), dz = vz * (b[0] - a[0]);
-                AABB k = new AABB(x0 - 0.3, von.y + a[1] + 0.05, z0 - 0.3, x0 + 0.3, von.y + a[1] + 1.8, z0 + 0.3);
+                AABB k = new AABB(x0 - 0.3, von.y + a[1] + 0.001, z0 - 0.3, x0 + 0.3, von.y + a[1] + 1.8, z0 + 0.3);
                 AABB oben = k.move(0, b[1] - a[1], 0);
-                // Kurz vor der Landung streift er die Kante nur: Der Boden des Ziels zaehlt nicht, eine Wand dahinter schon
-                if (von.y + b[1] < nach.y + 0.4 && i > bahn.size() - 4) {
-                    if (oben.maxY < nach.y + 0.2) continue;
-                    k = k.setMinY(Math.max(k.minY, nach.y + 0.05)).setMaxY(Math.max(k.maxY, nach.y + 0.2));
-                    oben = oben.setMinY(Math.max(oben.minY, nach.y + 0.05));
+                if (i == bahn.size() - 1) {
+                    // Hier setzt er auf: Der Boden muss schon unter ihm sein, sonst prallt er an die Kante davor
+                    frei = !l.noCollision(k.minmax(oben));
+                    break;
                 }
                 boolean erstX = Math.abs(dx) >= Math.abs(dz);
                 AABB seite = erstX ? oben.move(dx, 0, 0) : oben.move(0, 0, dz);
-                frei = l.noCollision(k.minmax(oben)) && l.noCollision(oben.minmax(seite)) && l.noCollision(seite.minmax(oben.move(dx, 0, dz)));
+                frei = l.noCollision(k.minmax(oben)) && l.noCollision(oben.minmax(seite)) && l.noCollision(seite.minmax(oben.move(dx, 0, dz)))
+                        && !bremst(l, von.x + vx * b[0], von.y + b[1], von.z + vz * b[0]);
             }
             if (frei) return new Vec3(vx, vy, vz);
         }
         return null;
+    }
+
+    /** Wer hier hindurchfliegt, verliert seinen Schwung: Ranken und Leitern (an den Fuessen), Spinnweben, Beeren, Pulverschnee und Fluessigkeit. */
+    private static boolean bremst(ServerLevel l, double x, double y, double z) {
+        if (l.getBlockState(BlockPos.containing(x, y, z)).is(BlockTags.CLIMBABLE)) return true;
+        for (BlockPos p : BlockPos.betweenClosed(BlockPos.containing(x - 0.3, y, z - 0.3), BlockPos.containing(x + 0.3, y + 1.8, z + 0.3))) {
+            BlockState s = l.getBlockState(p);
+            if (!s.getFluidState().isEmpty() || s.is(Blocks.COBWEB) || s.is(Blocks.SWEET_BERRY_BUSH) || s.is(Blocks.POWDER_SNOW)) return true;
+        }
+        return false;
     }
 
     // ------------------------------------------------------------------ Phase 3: Pfeiler brechen aus dem Boden

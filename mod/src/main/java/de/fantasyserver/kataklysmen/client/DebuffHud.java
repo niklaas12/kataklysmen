@@ -44,5 +44,7 @@ public final class DebuffHud {
             }
             y += 22;
         }
+        // Damit man sieht, dass der Raum dicht ist
+        if (ClientState.schutz() > 0) g.drawString(font, Component.translatable("kataklysmen.schutz." + ClientState.schutz()), 4, y, 0xFF9BE59B, true);
     }
 }

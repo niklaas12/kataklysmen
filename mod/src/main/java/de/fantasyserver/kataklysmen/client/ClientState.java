@@ -33,6 +33,7 @@ public final class ClientState {
     private static boolean storm;
     private static float boeen = 1f;
     private static float nachtsicht = 1f;
+    private static int schutz;
     private static float[] debuffs = new float[DebuffType.values().length];
     private static int maxStage = 4;
     /** Nur Vorschau: Texturvariante kommt vom Skript, nicht vom Server. */
@@ -81,6 +82,7 @@ public final class ClientState {
 
     public static void acceptDebuffs(DebuffPayload p) {
         debuffs = p.levels();
+        schutz = p.schutz();
         maxStage = p.maxStage();
     }
 
@@ -93,6 +95,7 @@ public final class ClientState {
         Fernfarben.reset();
         hintYaw = Float.NaN;
         debuffs = new float[DebuffType.values().length];
+        schutz = 0;
     }
 
     /** Jeden Client-Tick: Regler nachfuehren, Himmelssicht abschaetzen. */
@@ -168,6 +171,11 @@ public final class ClientState {
 
     public static float near() {
         return near;
+    }
+
+    /** 0 = ungeschuetzt, 1 = Debuffs steigen hier nicht, 2 = sie bauen ab. */
+    public static int schutz() {
+        return schutz;
     }
 
     public static float debuff(DebuffType t) {

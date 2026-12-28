@@ -27,6 +27,7 @@ import org.jetbrains.annotations.Nullable;
 
 import java.util.EnumMap;
 import java.util.Map;
+import java.util.WeakHashMap;
 import java.util.function.Predicate;
 import java.util.function.ToDoubleFunction;
 
@@ -35,6 +36,7 @@ import java.util.function.ToDoubleFunction;
  * solange die Bedingung seines Events gilt, und abbaut, wenn sie wegfaellt.
  * <ul>
  * <li>Kolonie-Gebiet plus Puffer: kein Anstieg; in Gebaeuden mit Waerme- oder Lichtquelle Abbau.</li>
+ * <li>Geschlossener Raum ({@link Schutzraum}): dasselbe wie in der Kolonie, ueberall in der Oberwelt.</li>
  * <li>Nether und End: langsamer Abbau.</li>
  * <li>Origin-Faktor wirkt auf die Anstiegsrate und kann die Hoechststufe deckeln.</li>
  * <li>Kein Tod durch den Debuff allein: {@link #hurt} stoppt bei debuffMinLeben.</li>
@@ -128,6 +130,7 @@ public final class Debuffs {
         EventType ev = cd.phase == Phase.ACTIVE ? cd.eventType : null;
         DebuffData d = get(p);
         if (ev == null && d.isEmpty()) return;
+        int schutz = schutz(p, ev);
 
         float perSec = 1f / 60f;
         float rise = KataklysmenConfig.DEBUFF_ANSTIEG.get().floatValue() * perSec;
@@ -142,8 +145,8 @@ public final class Debuffs {
             float v = d.get(t), before = v;
             int max = maxCfg;
             if (ev != null && ev.debuff == t && dim == Level.OVERWORLD && !exempt) {
-                if (Colonies.isProtected(p.level(), p.blockPosition())) {
-                    if (inWarmBuilding(p)) v -= decay;
+                if (schutz > 0) {
+                    if (schutz == 2) v -= decay;
                 } else if (CONDITIONS.getOrDefault(t, x -> true).test(p)) {
                     Origins.Factor f = Origins.factor(p, t);
                     max = Math.min(max, f.maxStage());
@@ -164,10 +167,20 @@ public final class Debuffs {
                 changed = true;
             }
         }
-        if (changed) {
+        if (changed || schutz != GESENDET.getOrDefault(p, 0)) {
             p.setData(ModRegistry.DEBUFFS, d);
             send(p, d);
         }
+    }
+
+    /** Was der Client zuletzt als Schutz angezeigt hat. */
+    private static final Map<ServerPlayer, Integer> GESENDET = new WeakHashMap<>();
+
+    /** 0 = ungeschuetzt, 1 = Debuffs steigen nicht (Kolonie oder geschlossener Raum), 2 = sie bauen dazu ab (genug Licht). */
+    public static int schutz(ServerPlayer p, @Nullable EventType ev) {
+        if (ev == null || p.level().dimension() != Level.OVERWORLD || p.isCreative() || p.isSpectator()) return 0;
+        if (!Colonies.isProtected(p.level(), p.blockPosition()) && !Schutzraum.in(p)) return 0;
+        return inWarmBuilding(p) ? 2 : 1;
     }
 
     /** Kolonie-Gebaeude mit Waerme- oder Lichtquelle: kein freier Himmel und genug Blocklicht. */
@@ -178,7 +191,10 @@ public final class Debuffs {
     }
 
     private static void send(ServerPlayer p, DebuffData d) {
-        DebuffPayload.send(p, new DebuffPayload(d.level.clone(), KataklysmenConfig.DEBUFF_MAX_STUFE.get()));
+        CataclysmData cd = CataclysmData.get(p.server);
+        int schutz = schutz(p, cd.phase == Phase.ACTIVE ? cd.eventType : null);
+        GESENDET.put(p, schutz);
+        DebuffPayload.send(p, new DebuffPayload(d.level.clone(), KataklysmenConfig.DEBUFF_MAX_STUFE.get(), schutz));
     }
 
     @SubscribeEvent

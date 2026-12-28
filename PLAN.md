@@ -1,6 +1,6 @@
 # Plan: Kataklysmen bis zur fertigen Version
 
-Stand 2026-12-25. Das Konzept steht in [kataklysmen-konzept.md](kataklysmen-konzept.md), was gebaut ist in [LIESMICH.md](LIESMICH.md).
+Stand 2026-12-28. Das Konzept steht in [kataklysmen-konzept.md](kataklysmen-konzept.md), was gebaut ist in [LIESMICH.md](LIESMICH.md).
 
 ## Stilregel (Entscheidung 2026-12-24)
 
@@ -18,8 +18,9 @@ Stand 2026-12-25. Das Konzept steht in [kataklysmen-konzept.md](kataklysmen-konz
 | 0c | Version 0.4.0 (2026-12-26): Kampfregeln gegen sehr starke Ausrüstung (Mindestdauer, Stehenbleiben, Mindesttreffer, Wunde, Grenze für Prozentschaden), abgestimmt mit den echten Spielerdaten des Servers | gebaut, automatisch getestet und am 2026-12-26 in dieser Instanz installiert, Spieltest offen |
 | 0d | Version 0.4.1 (2026-12-26, nach dem Test von 0.4.0): Executing wirkt nicht auf Bosse, Nachsetzen, kürzere Pausen, Treffer außerhalb der Zeichen beim Aschenschmied und beim Urwuchs behoben | gebaut, automatisch getestet und am 2026-12-26 in dieser Instanz installiert, Spieltest offen |
 | 0e | Version 0.4.2 (2026-12-26, nach dem Test von 0.4.1): Sturmauge mit Stockwerken, Spannungsfeld und einbrechendem Platz, Arena dazu umgebaut, Flugverbot in allen Arenen, ein paar passende Diener bei jedem Boss, verfehlte Aufgaben tun weh, weniger Heilung nach Treffern | gebaut, automatisch getestet und am 2026-12-26 in dieser Instanz installiert, Spieltest offen |
-| 1 | Wucherung als erstes Event ganz fertig: Modell für den Bruch, Chronik, Beute, Nachbesserungen aus dem Spieltest | nicht freigegeben |
-| 2 | Die anderen vier Events ebenso: Chronik, Beute, Nachbesserungen aus dem Spieltest | nicht freigegeben |
+| 0f | Version 0.5.0 (2026-12-28): Ebenenwechsel und Pfeiler für die anderen vier Bosse, Flugbahnen der Winde berichtigt, geschlossene Räume als Schutz | gebaut und automatisch getestet, nicht installiert (Freigabe offen) |
+| 1 | Wucherung als erstes Event ganz fertig: Modell für den Bruch, Chronik, Beute, Nachbesserungen aus dem Spieltest | freigegeben am 2026-12-28, als Nächstes |
+| 2 | Die anderen vier Events ebenso: Chronik, Beute, Nachbesserungen aus dem Spieltest | freigegeben am 2026-12-28 („Alle 5 sollen fertig sein“), nach Stufe 1 |
 | 3 | Balance mit echten Kämpfen (Kampfprotokoll). Ausgangspunkt sind seit 0.3.0 die Werte der Erstgeborenen, seit 0.4.0 dazu die Kampfregeln je Weltstufe | nicht freigegeben |
 | 4 | Verbindung mit „Wesen der Fremde“ und Veröffentlichung | nicht freigegeben |
 
@@ -33,13 +34,13 @@ Stufe 0 ist abgeschlossen, wenn alle fünf Events einmal im Spiel angesehen sind
 
 Erledigt am 2026-12-24: Urwuchs und Lichtschlinger haben ein Gesicht, das Sturmauge hat ein klares Auge und hebt sich vom Himmel ab, der Aschenschmied hat eine eigene Gestalt.
 
-## Offene Entscheidungen
+## Entscheidungen vom 2026-12-28
 
-| Thema | Vorschlag |
+| Thema | Entscheidung |
 |---|---|
 | Beute der Bosse | Trophäe plus ein Gegenstand zum Bauen oder Erkunden, keine stärkere Waffe |
-| Erstes fertiges Event | Wucherung |
-| Schutz ohne Kolonie | offen: Wo ist man während eines Events sicher, wenn man keine Kolonie hat? |
-| Arenen und Bosse | zweite Fassung (2026-12-24, Bilder in `bilder/arenen/`, Filme in `bilder/bosse/`). Nach dem ersten Spielen: größer, mehr Angriffe, stärker (umgesetzt in 0.3.0). Offen: Gefallen sie so? |
-| Klänge | offen: Vanilla-Klänge behalten oder eigene |
-| Tempo | offen: 2 bis 4 Wochen Pause und höchstens 1 Woche Event beibehalten? |
+| Reihenfolge | Alle fünf Events werden fertig, angefangen mit der Wucherung |
+| Schutz ohne Kolonie | Geschlossene Räume, umgesetzt in 0.5.0 |
+| Klänge | Vorerst bleiben die vorhandenen aus Vanilla |
+| Tempo | Bleibt (2 bis 4 Wochen Pause, höchstens 1 Woche Event). Erst auf dem Server erleben, dann neu entscheiden |
+| Arenen und Bosse | Gefallen „sehr gut“ |

@@ -940,7 +940,7 @@ public abstract class AufgabenBoss extends Monster implements GeoEntity, Katakly
             for (double r = 1; r <= weit; r++) {
                 double y = Boden.unter(l, da.x + v.x * r, (q == null ? da.y : q.y) + 1.2, da.z + v.z * r, 2);
                 q = Double.isNaN(y) ? null : new Vec3(da.x + v.x * r, y, da.z + v.z * r);
-                if (q == null || !l.noCollision(new AABB(q.x - 0.3, q.y + 0.1, q.z - 0.3, q.x + 0.3, q.y + 1.8, q.z + 0.3))) {
+                if (q == null || Boden.lava(l, q) || !l.noCollision(new AABB(q.x - 0.3, q.y + 0.1, q.z - 0.3, q.x + 0.3, q.y + 1.8, q.z + 0.3))) {
                     q = null;
                     break;
                 }

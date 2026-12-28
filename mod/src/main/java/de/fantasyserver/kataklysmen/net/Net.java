@@ -7,7 +7,7 @@ public final class Net {
     private Net() {}
 
     public static void register(RegisterPayloadHandlersEvent e) {
-        PayloadRegistrar r = e.registrar("1").optional();
+        PayloadRegistrar r = e.registrar("2").optional();
         // Die Handler laufen nur auf dem Client; ClientHandlers wird erst beim ersten Paket geladen.
         r.playToClient(StatePayload.TYPE, StatePayload.CODEC, (p, ctx) -> ctx.enqueueWork(() -> ClientHandlers.state(p)));
         r.playToClient(ConfigPayload.TYPE, ConfigPayload.CODEC, (p, ctx) -> ctx.enqueueWork(() -> ClientHandlers.config(p)));

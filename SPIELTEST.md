@@ -1,6 +1,6 @@
 # Spieltest-Liste
 
-Alles, was die GameTests nicht prüfen können. Gesammelt aus den Punkten „Im Spiel zu prüfen“ in `LIESMICH.md` (Stand 2026-12-26, Version 0.4.2). Abhaken und Auffälligkeiten mit `logs/latest.log` melden.
+Alles, was die GameTests nicht prüfen können. Gesammelt aus den Punkten „Im Spiel zu prüfen“ in `LIESMICH.md` (Stand 2026-12-28, Version 0.5.0). Abhaken und Auffälligkeiten mit `logs/latest.log` melden.
 
 ## Befehle (OP)
 
@@ -49,6 +49,9 @@ Je Event etwa 10 Minuten, am besten in einer Testwelt mit Kreativmodus:
 - [ ] Stockwerke (0.4.2, Sturmauge): Versteht man ohne Erklärung, dass man das Stockwerk wechseln muss? Reichen 5 Sekunden? Findet man den grünen Wind?
 - [ ] Platz bricht (0.4.2, Sturmauge Phase 3): Reicht die rote Warnung? Fährt man ruckelfrei mit der Scholle hinauf? Kommt man danach überall hin?
 - [ ] Nahkampf oben (0.4.2): Erreicht man das Auge auf jedem Stockwerk mit dem Schwert? Schweben Teile von ihm in Blöcken?
+- [ ] Ebenenwechsel (0.5.0, die anderen vier Bosse): Versteht man, dass man die Ebene verlassen muss? Findet man den grünen Wind, und landet man sicher?
+- [ ] Pfeiler (0.5.0, Phase 3): Hebt der Pfeiler ruckelfrei mit? Ist oben genug Platz zum Kämpfen?
+- [ ] Geschlossener Raum (0.5.0): Im eigenen Haus erscheint „Geschützt“, mit Licht sinkt der Debuff. In Höhlen und unter Bäumen nicht. Gilt ein Haus zu Unrecht als undicht? Bitte Ort notieren
 - [ ] Verfehlte Aufgabe (0.4.2): Tut sie spürbar weh, ohne unfair zu sein?
 - [ ] Flugverbot (0.4.2): Elytra, Flugzauber, Flugtrank, Origins-Flug und fliegendes Reittier je einmal in einer Arena versuchen, danach draußen: Geht das Fliegen dort wieder?
 - [ ] Diener (0.4.2, alle Bosse): Passen die Wesen zum Boss? Zu viele, zu wenige, zu stark, zu schwach? Fällt der weiße Ring vorher auf?
