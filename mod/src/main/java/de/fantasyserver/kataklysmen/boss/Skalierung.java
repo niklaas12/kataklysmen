@@ -47,6 +47,19 @@ public final class Skalierung {
         return stufenWert(KataklysmenConfig.STUFE_SCHUTZDURCHSCHLAG, stufe, 0);
     }
 
+    /** Aufschlag auf den Schaden (0.2 = 20 Prozent), bevor der Anteil des Bosses zaehlt. */
+    public static double schaerfeSchaden(int stufe) {
+        return stufenWert(KataklysmenConfig.SCHAERFE_SCHADEN, stufe, 0);
+    }
+
+    public static double schaerfeRuestung(int stufe) {
+        return stufenWert(KataklysmenConfig.SCHAERFE_RUESTUNG, stufe, 0);
+    }
+
+    public static double schaerfeSchutz(int stufe) {
+        return stufenWert(KataklysmenConfig.SCHAERFE_SCHUTZ, stufe, 0);
+    }
+
     public static double angriffPause(int stufe) {
         return stufenWert(KataklysmenConfig.STUFE_ANGRIFF_PAUSE_SEK, stufe, 1.5);
     }

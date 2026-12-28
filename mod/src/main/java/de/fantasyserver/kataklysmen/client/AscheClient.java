@@ -96,8 +96,7 @@ public final class AscheClient {
 
     /** Hinweis-Zug 0-1 (wie beim Winter): naeher = staerker. */
     private static float zug() {
-        if (Float.isNaN(ClientState.hintYaw())) return 0f;
-        return Mth.clamp(ClientState.hint() * (0.5f + 0.5f * ClientState.near()), 0f, 1f);
+        return ClientState.zug();
     }
 
     @SubscribeEvent
@@ -116,11 +115,9 @@ public final class AscheClient {
         boolean hitzewelle = ClientState.storm();
         welle += ((hitzewelle ? 1f : 0f) - welle) * 0.01f;
 
-        // Heisser Wind: wechselt langsam die Richtung, mit der Hinweisstaerke weht er vom Riss her
+        // Heisser Wind: wechselt langsam die Richtung, kommt aber immer vom Riss her
         windYaw += (RANDOM.nextFloat() - 0.5f) * 1.5f;
-        float hy = ClientState.hintYaw();
-        float z = zug();
-        float rollYaw = Float.isNaN(hy) ? windYaw : windYaw + Mth.wrapDegrees(hy + 180f - windYaw) * z;
+        float rollYaw = ClientState.vomRiss(mc.player.getX(), mc.player.getZ(), windYaw);
 
         partikel(mc.level, mc.player, s, aussen, hitzewelle);
         tumbleweeds(mc.level, mc.player, aussen, rollYaw);
@@ -145,12 +142,12 @@ public final class AscheClient {
         }
         // Ascheregen in der Hitzewelle (in der Ruhe nur vereinzelt)
         int asche = Math.round((hitzewelle ? 14 : 1) * s * pf);
-        Vec3 w = richtung(windYaw);
         for (int i = 0; i < asche; i++) {
             double x = p.getX() + (RANDOM.nextDouble() * 2 - 1) * 16, zz = p.getZ() + (RANDOM.nextDouble() * 2 - 1) * 16;
             double y = p.getY() + 4 + RANDOM.nextDouble() * 8;
             if (level.getHeight(Heightmap.Types.MOTION_BLOCKING, Mth.floor(x), Mth.floor(zz)) > y) continue;
-            level.addParticle(ModRegistry.ASCHE.get(), x, y, zz, w.x * 0.03, -0.03 - RANDOM.nextDouble() * 0.02, w.z * 0.03);
+            Vec3 w = ClientState.stroemung(x, zz, windYaw);
+            level.addParticle(ModRegistry.ASCHE.get(), x, y, zz, w.x * 0.05, -0.03 - RANDOM.nextDouble() * 0.02, w.z * 0.05);
         }
         // Dampf ueber Wasserflaechen
         if (tick % 2 == 0) {

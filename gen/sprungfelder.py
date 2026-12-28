@@ -10,7 +10,7 @@ WEG = 24                                # so viele Schritte sind es hoechstens
 JE_EBENE = 5                            # so viele kommen je Ebene hoechstens dazu
 VON_HAND = {'lichtschlinger': [(-31, 9, -24)]}  # entlegene Ecken, die die Suche auslaesst
 FEST = {'mitte': 5, 'auftritt': 5, 'start': 6, 'turm': 5, 'boden': 5, 'amboss': 6, 'gong': 3, 'erde': 4, 'knoten': 4, 'altar': 4, 'becken': 4,
-        'saeule': 4, 'schutz': 3, 'arm': 4, 'landung': 2.6, 'sonne': 4, 'licht': 3, 'lampe': 3, 'dorn': 3}
+        'saeule': 4, 'schutz': 3, 'arm': 4, 'landung': 2.6, 'sonne': 4, 'licht': 3, 'lampe': 3, 'dorn': 3, 'insel': 5}
 
 
 def stock(y, stufen):
@@ -38,7 +38,8 @@ def ergaenze(b):
     leer = [s.split('[')[0] in ('air', 'light') for s in b.palette]
     alt = [tuple(p) for p in b.punkte['duese']]
     feld = [[b.a[alt[0][0] + i + r, alt[0][1] - 1 - b.unten, alt[0][2] + j + r] for j in (-1, 0, 1)] for i in (-1, 0, 1)]
-    besetzt = [(q, w) for n, w in FEST.items() for q in b.punkte.get(n, [])]
+    besetzt = [(q, w) for n, w in FEST.items() for q in b.punkte.get(n, [])] + [((x, 1, z), 7) for x, z in getattr(b, 'pfeiler_zuerst', [])]
+    ruhe = [tuple(p) for p in b.punkte.get('ruhefeld', [])]          # liegen schon, werfen aber nur, wenn ihre Ebene gesperrt ist
     krater = b.zonen.get('krater')
 
     def hoch(x, y, z):
@@ -61,7 +62,7 @@ def ergaenze(b):
             h = hoch(x, y, z)
             if h >= 4:
                 platz[x, y, z] = h
-        felder = [p for p in alt + neu if stock(p[1], stufen) == s]
+        felder = [p for p in alt + neu + ruhe if stock(p[1], stufen) == s]
         aufgegeben = set()
         for _ in range(JE_EBENE):
             weit = wege(gut, felder)

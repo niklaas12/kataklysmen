@@ -104,6 +104,8 @@ public final class KampfprobeGameTests {
         /** Wann ein Diener (oder sein Geschoss) diesen Spieler zuletzt traf. */
         final Map<Integer, Long> gestossen = new HashMap<>();
         String angriff = "";
+        final Map<String, Integer> lagen = new java.util.TreeMap<>();
+        String warum = "";
         int pause, laengstePause, imBlock, schwebt, ticks;
         /** Seit dem letzten Ortswechsel des Spielers; -1 = der Boss hat ihn schon erreicht. */
         int seit = -1;
@@ -226,8 +228,15 @@ public final class KampfprobeGameTests {
         // Angriffe zaehlen, Pausen messen
         String n = b.angriffName();
         if (!n.equals(r.angriff) && !n.isEmpty()) r.angriffe.merge(n, 1, Integer::sum);
-        r.pause = n.isEmpty() ? r.pause + 1 : 0;
-        r.laengstePause = Math.max(r.laengstePause, r.pause);
+        // Solange die Spieler seine Splitter jagen, ruht das Winterherz mit Absicht
+        boolean jagd = b instanceof de.fantasyserver.kataklysmen.winter.WinterherzEntity w && w.splitterJagd();
+        r.pause = n.isEmpty() && !jagd ? r.pause + 1 : 0;
+        if (r.pause == 0) r.lagen.clear();
+        else r.lagen.merge(b.lage() + (b instanceof de.fantasyserver.kataklysmen.winter.WinterherzEntity ? "/" + b.phase() : ""), 1, Integer::sum);
+        if (r.pause > r.laengstePause) {
+            r.laengstePause = r.pause;
+            r.warum = r.lagen.toString();
+        }
         if (!n.isEmpty()) r.angriff = n;
         if (r.seit >= 0) r.seit++;
         for (ServerPlayer p : spieler) {
@@ -314,15 +323,15 @@ public final class KampfprobeGameTests {
         chunks(l, o, false);
         r.warten.sort(null);
         int n = r.warten.size();
-        Kataklysmen.LOGGER.info("Kampfprobe {}: Hoehen {}, Angriffe {}, Treffer {}, laengste Pause {}, im Block {} von {} {}, beim Spieler nach {} (Mitte) bis {} Ticks",
-                typ.boss, r.ebenen, r.angriffe, r.treffer, r.laengstePause, r.imBlock, r.ticks, r.fest, n == 0 ? "?" : r.warten.get(n / 2), n == 0 ? "?" : r.warten.get(n - 1));
+        Kataklysmen.LOGGER.info("Kampfprobe {}: Hoehen {}, Angriffe {}, Treffer {}, laengste Pause {} {}, im Block {} von {} {}, beim Spieler nach {} (Mitte) bis {} Ticks",
+                typ.boss, r.ebenen, r.angriffe, r.treffer, r.laengstePause, r.warum, r.imBlock, r.ticks, r.fest, n == 0 ? "?" : r.warten.get(n / 2), n == 0 ? "?" : r.warten.get(n - 1));
         Kataklysmen.LOGGER.info("Kampfprobe {}: {} Nahkampf- und {} Fernkampf-Aufgaben, nicht zu schaffen {}", typ.boss, r.nahkampf, r.fernkampf, r.unerreichbar);
         check(h, r.beispiele.isEmpty(), "Schaden ohne Zeichen: " + r.beispiele);
         check(h, r.unerreichbar.isEmpty(), "Aufgaben nicht zu schaffen: " + r.unerreichbar);
         check(h, r.ebenen.values().stream().filter(t -> t > r.ticks * 0.05).count() >= 2, "Der Boss nutzt die Ebenen nicht: " + r.ebenen);
         check(h, r.imBlock < r.ticks * 0.05, "Der Boss steckt zu oft in Bloecken: " + r.fest);
         check(h, r.schwebt < 8, "Der Boss steht in der Luft: " + r.schwebt + " Ticks");
-        check(h, r.laengstePause < 160, "So lange tat der Boss nichts: " + r.laengstePause);
+        check(h, r.laengstePause < 160, "So lange tat der Boss nichts: " + r.laengstePause + " " + r.warum);
         check(h, r.angriffe.size() >= 8 && r.angriffe.keySet().stream().filter(x -> !x.startsWith("einzeln") && !x.startsWith("koop")).count() >= 3, "Zu eintoenig: " + r.angriffe);
         check(h, r.angriffe.keySet().stream().anyMatch(x -> x.startsWith("koop")), "Mit fuenf Spielern kam kein Koop-Angriff: " + r.angriffe);
         h.succeed();

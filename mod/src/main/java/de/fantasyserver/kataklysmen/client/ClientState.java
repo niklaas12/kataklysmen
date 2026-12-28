@@ -31,6 +31,7 @@ public final class ClientState {
     private static volatile boolean arena;
     private static float hint, hintYaw = Float.NaN, near;
     private static boolean storm;
+    @Nullable private static de.fantasyserver.kataklysmen.arena.RissEntity riss;
     private static float boeen = 1f;
     private static float nachtsicht = 1f;
     private static int schutz;
@@ -94,6 +95,7 @@ public final class ClientState {
         texEvent = null;
         Fernfarben.reset();
         hintYaw = Float.NaN;
+        riss = null;
         debuffs = new float[DebuffType.values().length];
         schutz = 0;
     }
@@ -162,6 +164,41 @@ public final class ClientState {
 
     public static float hint() {
         return hint;
+    }
+
+    /** Laeuft der Ewige Winter sichtbar? Liest auch der Zeichen-Code des Wetters (mixin/SchneefallMixin). */
+    public static boolean winter() {
+        return event == EventType.EWIGER_WINTER && current > 0.05f;
+    }
+
+    /** Staerke des Hinweises 0-1: waechst mit der Dauer des Events und mit der Naehe zum Riss. */
+    static float zug() {
+        return Float.isNaN(hintYaw) ? 0f : Mth.clamp(hint * (0.5f + 0.5f * near), 0f, 1f);
+    }
+
+    /**
+     * Alles geht vom Riss aus: Gierwinkel, in den Wind, Schnee, Regen, Asche und Sporen an dieser Stelle ziehen, naemlich vom Riss
+     * weg. {@code wandern} = eigene, wandernde Richtung des Effekts: Sie laesst ihn um den wahren Winkel pendeln, frueh und weit
+     * weg um bis zu 40 Grad, spaet und nah kaum noch. Steht der Riss in Sichtweite, zaehlt seine echte Stelle.
+     */
+    static float vomRiss(double x, double z, float wandern) {
+        float pendel = 40f * (1f - zug()) * Mth.sin(wandern * Mth.DEG_TO_RAD);
+        if (riss != null && riss.isAlive() && riss.level() == Minecraft.getInstance().level) {
+            double dx = x - riss.getX(), dz = z - riss.getZ();
+            if (dx * dx + dz * dz > 1) return Mth.wrapDegrees((float) (Mth.atan2(dz, dx) * Mth.RAD_TO_DEG) - 90f + pendel * 0.4f);
+        }
+        return Float.isNaN(hintYaw) ? wandern : Mth.wrapDegrees(hintYaw + 180f + pendel);
+    }
+
+    /** Dieselbe Richtung als Vektor der Laenge 1. */
+    static net.minecraft.world.phys.Vec3 stroemung(double x, double z, float wandern) {
+        float y = vomRiss(x, z, wandern) * Mth.DEG_TO_RAD;
+        return new net.minecraft.world.phys.Vec3(-Mth.sin(y), 0, Mth.cos(y));
+    }
+
+    /** Der Riss in Sichtweite meldet sich jeden Tick (client/RissZeichner zeichnet ihn, arena/RissEntity tickt). */
+    public static void riss(de.fantasyserver.kataklysmen.arena.RissEntity r) {
+        riss = r;
     }
 
     /** Richtung zum Riss (Gierwinkel, verrauscht) oder NaN. */

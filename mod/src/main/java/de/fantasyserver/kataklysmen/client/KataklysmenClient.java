@@ -41,8 +41,7 @@ public final class KataklysmenClient {
     public static final class ModEvents {
         @SubscribeEvent
         public static void renderers(EntityRenderersEvent.RegisterRenderers e) {
-            // Platzhalter: Der Riss ist bis zum eigenen Modell nur Partikel (RissEntity#tick).
-            e.registerEntityRenderer(ModRegistry.RISS_EINGANG.get(), NoopRenderer::new);
+            e.registerEntityRenderer(ModRegistry.RISS_EINGANG.get(), RissZeichner::new);
             e.registerEntityRenderer(ModRegistry.EFFEKT.get(), EffektRenderer::new);
             e.registerEntityRenderer(ModRegistry.STURMAUGE.get(), SturmaugeRenderer::auge);
             e.registerEntityRenderer(ModRegistry.STURMAUGE_ARM.get(), SturmaugeRenderer::arm);

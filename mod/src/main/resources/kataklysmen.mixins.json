@@ -3,5 +3,6 @@
   "package": "de.fantasyserver.kataklysmen.mixin",
   "compatibilityLevel": "JAVA_21",
   "mixins": ["ArenaSpeicherMixin", "GleitenMixin"],
+  "client": ["SchneefallMixin"],
   "injectors": {"defaultRequire": 1}
 }

@@ -42,7 +42,7 @@ import java.util.Set;
  * <li>Wallende Nebelbaenke in Senken, gruenlich-graues Licht (Nebelfarbe), dichterer Nebel.</li>
  * <li>Blitze mit Nachleuchten (Bildschirm hellt kurz auf), Donner verzoegert nach Entfernung.</li>
  * <li>Wind (Geraeusch und Richtung), ferner Donner. Boeen schieben fliegende Spieler.</li>
- * <li>Hinweis (Abschnitt 7): Wolken in Richtung des Risses dunkler, Nebel und Wind ziehen dorthin, ferner Donner
+ * <li>Hinweis (Abschnitt 7): Wolken in Richtung des Risses dunkler, Wind, Regen und Nebel kommen von dort, ferner Donner
  * kommt oefter von dort.</li>
  * <li>Shader-Modus: Farbstimmung als Vollbild-Filter, Nebelfarbe nur als Zusatz.</li>
  * </ul>
@@ -89,15 +89,9 @@ public final class SturmClient {
         float aussen = ClientState.outdoorStrength();
         boolean sturm = ClientState.storm();
 
-        // Wind: wandernde Grundrichtung, mit der Hinweisstaerke zum Riss hingezogen
+        // Wind: pendelt, kommt aber immer aus der Richtung des Risses
         basisYaw += (RANDOM.nextFloat() - 0.5f) * (sturm ? 1.2f : 0.4f);
-        float hy = ClientState.hintYaw();
-        if (!Float.isNaN(hy)) {
-            float zug = Mth.clamp(ClientState.hint() * (0.5f + 0.5f * ClientState.near()), 0f, 1f);
-            windYaw = basisYaw + Mth.wrapDegrees(hy - basisYaw) * zug;
-        } else {
-            windYaw = basisYaw;
-        }
+        windYaw = ClientState.vomRiss(mc.player.getX(), mc.player.getZ(), basisYaw);
         // Boeen in Wellen
         float welle = Mth.sin(tick * 0.045f) * 0.5f + Mth.sin(tick * 0.11f + 1.3f) * 0.5f;
         boe = (sturm ? 0.35f : 0.12f) + (sturm ? 0.65f : 0.2f) * Math.max(0f, welle) * Math.max(0f, welle);

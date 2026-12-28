@@ -200,6 +200,16 @@ public abstract class PlanArena implements ArenaLayout {
         geprueft.clear();
     }
 
+    /** Werfen die Sprungfelder nicht alle zum Boss, sondern verteilt ueber die Arena? */
+    public boolean verteilt() {
+        return false;
+    }
+
+    /** Er steht jetzt woanders: Felder, die mitten zu ihm werfen wuerden, suchen sich ein neues Ziel. */
+    public void felderMeiden(Vec3 boss, double weit) {
+        geladene.removeIf(w -> w.ziel.distanceTo(boss) < weit);
+    }
+
     /** Die Arena hat sich veraendert: Ein Feld, dessen Bahn jetzt verstellt ist, sucht sich eine neue. */
     protected void bahnenPruefen(ServerLevel l) {
         for (Wurf w : List.copyOf(geladene)) {
@@ -210,9 +220,10 @@ public abstract class PlanArena implements ArenaLayout {
         }
     }
 
-    /** Alle Sprungfelder, auch die kleinen auf den Pfeilern: Die ruhen, bis jemand sie braucht. */
+    /** Alle Sprungfelder, auch die kleinen auf Inseln und Pfeilern: Die ruhen, bis jemand sie braucht. */
     public List<Vec3> sprungfelder() {
         List<Vec3> r = orte("duese");
+        r.addAll(orte("ruhefeld"));
         if (pfeiler != null) r.addAll(pfeiler.felderOben());
         return r;
     }

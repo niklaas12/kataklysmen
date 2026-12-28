@@ -7,6 +7,7 @@ import de.fantasyserver.kataklysmen.compat.Origins;
 import de.fantasyserver.kataklysmen.net.StatePayload;
 import de.fantasyserver.kataklysmen.season.SeasonBridge;
 import de.fantasyserver.kataklysmen.weather.PulsePlan;
+import de.fantasyserver.kataklysmen.weather.Schneedecke;
 import de.fantasyserver.kataklysmen.weather.WeatherControl;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
@@ -112,6 +113,7 @@ public final class CataclysmManager {
         reconcileCalendar(server, d);
         advance(server, d, online ? 20 : 0);
         if (tick % KataklysmenConfig.WETTER_ABGLEICH_TICKS.get() < 20) reconcileWeather(server, d, false);
+        Schneedecke.takt(server.overworld(), d.phase == Phase.ACTIVE && d.eventType == EventType.EWIGER_WINTER);
         if (online && d.phase == Phase.ACTIVE) Arena.tick(server, d);
         if (online && (syncNow || tick % 40 == 0)) {
             sync(server, d);

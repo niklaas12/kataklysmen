@@ -5,6 +5,7 @@ import de.fantasyserver.kataklysmen.Kataklysmen;
 import de.fantasyserver.kataklysmen.ModRegistry;
 import de.fantasyserver.kataklysmen.core.EventType;
 import de.fantasyserver.kataklysmen.debuff.DebuffType;
+import de.fantasyserver.kataklysmen.weather.Schneedecke;
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
@@ -72,8 +73,7 @@ public final class WinterClient {
 
     /** Hinweis-Zug 0-1: Wind kommt aus der Richtung des Risses, naeher = gleichmaessiger. */
     private static float zug() {
-        if (Float.isNaN(ClientState.hintYaw())) return 0f;
-        return Mth.clamp(ClientState.hint() * (0.5f + 0.5f * ClientState.near()), 0f, 1f);
+        return ClientState.zug();
     }
 
     @SubscribeEvent
@@ -93,6 +93,7 @@ public final class WinterClient {
         float ziel = mc.player == null ? 0f : Mth.clamp(ClientState.debuff(DebuffType.UNTERKUEHLUNG) / Math.max(1, ClientState.maxStage()), 0f, 1f);
         frost += (ziel - frost) * 0.03f;
         if (mc.level == null || mc.player == null || mc.isPaused()) return;
+        if (tick % 20 == 0) decke(mc);
         if (!aktiv()) {
             if (wind != null) wind.ziel = 0f;
             return;
@@ -101,18 +102,58 @@ public final class WinterClient {
         float aussen = ClientState.outdoorStrength();
         boolean sturm = ClientState.storm();
 
-        // Wind: wechselnde Richtung; mit der Hinweisstaerke kommt er aus der Richtung des Risses (weht von dort weg)
+        // Wind: pendelt, kommt aber immer aus der Richtung des Risses
         float z = zug();
         basisYaw += (RANDOM.nextFloat() - 0.5f) * (sturm ? 3f : 1.2f) * (1f - 0.7f * z);
         if (tick % 600 == 0 && RANDOM.nextFloat() < 0.5f) basisYaw += (RANDOM.nextFloat() - 0.5f) * 120f;
-        float hy = ClientState.hintYaw();
-        windYaw = Float.isNaN(hy) ? basisYaw : basisYaw + Mth.wrapDegrees(hy + 180f - basisYaw) * z;
+        windYaw = ClientState.vomRiss(mc.player.getX(), mc.player.getZ(), basisYaw);
         float welle = Mth.sin(tick * 0.05f) * 0.6f + Mth.sin(tick * 0.13f + 0.7f) * 0.4f;
         boe = (sturm ? 0.45f : 0.1f) + (sturm ? 0.55f : 0.15f) * Math.max(0f, welle) * (1f - 0.4f * z) + 0.2f * z;
 
         schnee(mc.level, mc.player, s, sturm);
         atem(mc.level, mc.player);
         windGeraeusch(mc, aussen * (0.3f + 0.7f * boe));
+    }
+
+    /** Mittlere Schneehoehe beim letzten Neuzeichnen und in der letzten Sekunde, dazu die Sekunden ohne Veraenderung. */
+    private static int gezeichnet = -1, zuletzt = -1, still;
+    private static boolean deckeWacht;
+
+    /**
+     * Die Schneedecke waechst und taut (weather/Schneedecke): Ecliptic Seasons zeichnet dabei nur die Abschnitte um den Spieler und
+     * zufaellige neu. Damit das Land gleichmaessig weiss wird, werden hier alle geladenen Abschnitte neu gebaut, in vier Schritten.
+     */
+    private static void decke(Minecraft mc) {
+        if (ClientState.winter() && !deckeWacht) {
+            deckeWacht = true;
+            gezeichnet = zuletzt = -1;
+        }
+        if (!deckeWacht) return;
+        int jetzt = Schneedecke.mittel(mc.level);
+        if (jetzt < 0) return;
+        if (gezeichnet < 0) gezeichnet = jetzt;
+        still = jetzt == zuletzt ? still + 1 : 0;
+        zuletzt = jetzt;
+        if (Math.abs(jetzt - gezeichnet) >= 25 || jetzt != gezeichnet && still == 8) {
+            gezeichnet = jetzt;
+            abschnitteErneuern(mc);
+        }
+        // Nach dem Event bleibt die Wache, bis alles getaut ist und sich nichts mehr aendert
+        if (!ClientState.winter() && still > 120) deckeWacht = false;
+    }
+
+    private static void abschnitteErneuern(Minecraft mc) {
+        int weit = mc.options.getEffectiveRenderDistance(), cx = mc.player.chunkPosition().x, cz = mc.player.chunkPosition().z;
+        for (int x = cx - weit; x <= cx + weit; x++)
+            for (int z = cz - weit; z <= cz + weit; z++) {
+                var c = mc.level.getChunkSource().getChunk(x, z, false);
+                if (c == null) continue;
+                // Schnee liegt nur unter freiem Himmel: Alles tief unter der Oberflaeche bleibt, wie es ist
+                int tief = Integer.MAX_VALUE;
+                for (int i = 0; i < 16; i += 5) for (int j = 0; j < 16; j += 5) tief = Math.min(tief, c.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, i, j));
+                for (int y = Math.max(mc.level.getMinSection(), (tief >> 4) - 1); y < mc.level.getMaxSection(); y++)
+                    if (!c.getSection(mc.level.getSectionIndexFromSectionY(y)).hasOnlyAir()) mc.levelRenderer.setSectionDirty(x, y, z);
+            }
     }
 
     private static void schnee(ClientLevel level, LocalPlayer p, float s, boolean sturm) {

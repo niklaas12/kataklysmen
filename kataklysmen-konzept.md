@@ -212,8 +212,8 @@ Jedes Event verrät die **Richtung** zum Riss durch seine eigenen Effekte, nie e
 |---|---|
 | Ewiger Winter | Wind und Schneeflocken kommen aus der Richtung des Risses, der Wind ist von dort hörbar. Je näher, desto gleichmäßiger und stärker. |
 | Aschesommer | Unter den Fata Morganas sind **Hinweis-Spiegelungen**, die nur in dieser Richtung erscheinen. Natürliche Spiegelungen (See, Oase) erscheinen in zufälliger Richtung. Die Tumbleweeds rollen von dort. Nahe am Riss zeigt die Spiegelung den Riss selbst, verschwommen (vorgefertigte Textur). Der Anteil der Hinweis-Spiegelungen steigt mit der Laufzeit. |
-| Sturmfront | Dichtere, dunklere Wolken und häufigere Blitze in dieser Richtung, Nebel und Wind ziehen dorthin. |
-| Wucherung | Alle Sporen strömen langsam in Richtung des Risses. Leuchtpartikel über Pflanzen sind in dieser Richtung dichter. Nahe am Riss ist eine große Blüte am Horizont sichtbar. |
+| Sturmfront | Dichtere, dunklere Wolken und häufigere Blitze in dieser Richtung, Nebel und Wind kommen von dort (seit 0.5.2). |
+| Wucherung | Alle Sporen strömen vom Riss weg (seit 0.5.2). Leuchtpartikel über Pflanzen sind in dieser Richtung dichter. Nahe am Riss ist eine große Blüte am Horizont sichtbar. |
 | Ewige Nacht | In dieser Richtung ist der einzige Lichtpunkt am Himmel, ein kaltes, pulsierendes Leuchten. Die Schatten am Bildschirmrand weichen dorthin zurück. |
 
 ## 8. MineColonies

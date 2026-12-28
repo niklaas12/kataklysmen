@@ -8,7 +8,7 @@ import arenabau
 
 HOEHEN = (6, 10, 14, 8)                 # so hoch steht man auf den Pfeilern ueber dem Boden, der Reihe nach
 STUFEN = ((4.6, 14, 6), (4.0, 12, 5), (3.4, 10, 4))   # Radius, Abstand der Mitten, Luft ueber dem Kopf
-MEIDEN = {'landung', 'schatten', 'erde', 'boden', 'mitte', 'auftritt', 'sonne', 'licht', 'lampe', 'decke', 'schwebe', 'ring', 'pfeiler', 'dorn'}
+MEIDEN = {'landung', 'schatten', 'erde', 'boden', 'mitte', 'auftritt', 'sonne', 'licht', 'lampe', 'decke', 'schwebe', 'ring', 'pfeiler', 'dorn', 'insel', 'ruhefeld'}
 
 
 def ergaenze(b, saat=5):
@@ -23,14 +23,17 @@ def ergaenze(b, saat=5):
     zellen = sorted(gut)
     rng.shuffle(zellen)
     land = []
-    for x, y, z in zellen:
+    for x, y, z in list(getattr(b, 'landung_zuerst', [])) + zellen:
         if math.hypot(x, z) > 42 or not all((x + i, y, z + j) in gut and frei(x + i, z + j, y, y + 3) for i in (-1, 0, 1) for j in (-1, 0, 1)):
             continue
         if all(math.dist((x, y, z), q) >= 6.5 for q in land):
             land.append((int(x), int(y), int(z)))
     land.sort(key=lambda p: (p[1], p[0], p[2]))
     feste = [q for n, l in b.punkte.items() if n not in MEIDEN for q in l if -2 < q[1] < 26]
-    boden = [(x, z) for x, y, z in zellen if y == 1 and math.hypot(x, z) < 34]
+    boden = list(getattr(b, 'pfeiler_zuerst', [])) + [(x, z) for x, y, z in zellen if y == 1 and math.hypot(x, z) < 34]
+    # Unruhiger Rand der Pfeiler, einmal fuer die ganze Flaeche
+    gx, gz = np.meshgrid(np.arange(-40.0, 41), np.arange(-40.0, 41), indexing='ij')
+    rand = arenabau.rausch2(gx, gz, 3.0, 7)
     pfeiler, zonen, offen = [], [], list(HOEHEN)
     for radius, abstand, luft in STUFEN:                              # erst grosse mit viel Abstand, in engen Arenen kleinere
         for hoch in list(offen):
@@ -38,7 +41,7 @@ def ergaenze(b, saat=5):
                 if any(math.hypot(x - p[0], z - p[2]) < abstand for p in pfeiler) or any(math.hypot(x - q[0], z - q[2]) < radius + 1 for q in feste):
                     continue
                 felder = [(x + i, z + j) for i in range(-6, 7) for j in range(-6, 7)
-                          if math.hypot(i, j) <= radius + 1.3 * (arenabau.rausch2(np.array([x + i * 1.0]), np.array([z + j * 1.0]), 3.0, 7)[0] - 0.5)]
+                          if math.hypot(i, j) <= radius + 1.3 * (rand[x + i + 40, z + j + 40] - 0.5)]
                 drin = sum((fx, 1, fz) in gut for fx, fz in felder)
                 if drin < 0.8 * len(felder) or not all(frei(fx, fz, 2, hoch + luft) for fx, fz in felder):
                     continue

@@ -83,7 +83,7 @@ public final class ModRegistry {
     /** Eingang in der Oberwelt. noSave(): wird nie gespeichert, die Position steht in CataclysmData. */
     public static final DeferredHolder<EntityType<?>, EntityType<RissEntity>> RISS_EINGANG = ENTITIES.register("riss_eingang",
             () -> EntityType.Builder.<RissEntity>of(RissEntity::new, MobCategory.MISC)
-                    .sized(1.5f, 3.0f).clientTrackingRange(16).updateInterval(20).noSave().fireImmune()
+                    .sized(3.0f, 7.0f).clientTrackingRange(16).updateInterval(20).noSave().fireImmune()
                     .build("kataklysmen:riss_eingang"));
 
     // ---------------------------------------------------------------- Sturmfront (M2)

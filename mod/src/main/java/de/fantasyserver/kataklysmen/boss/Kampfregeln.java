@@ -38,7 +38,10 @@ public final class Kampfregeln {
     public static void onSpielerSchaden(LivingIncomingDamageEvent e) {
         if (!(e.getEntity() instanceof ServerPlayer p) || e.getSource().is(DamageTypeTags.BYPASSES_INVULNERABILITY)) return;
         BossFight f = Arena.kampf(p.level());
-        if (f != null && f.istBesiegt()) e.setCanceled(true);
+        if (f == null) return;
+        if (f.istBesiegt()) e.setCanceled(true);
+        // Was seit dem letzten Tick an Schutzherzen nachwuchs, darf diesen Treffer nicht mehr abfangen
+        else if (f.bossEntity(p.serverLevel()) instanceof AufgabenBoss b) b.schutzHalten(p);
     }
 
     @SubscribeEvent
@@ -47,10 +50,11 @@ public final class Kampfregeln {
         BossFight f = Arena.kampf(p.level());
         if (f != null && f.bericht() != null) f.bericht().erlitten(p, e.getNewDamage(), e.getSource().getEntity() instanceof AufgabenBoss b ? b.ursache()
                 : e.getSource().getEntity() instanceof ServerPlayer ? "spieler" : Diener.ist(e.getSource().getEntity()) ? "diener" : e.getSource().getEntity() != null ? "helfer" : "umgebung_" + e.getSource().getMsgId());
-        if (e.getNewDamage() > 0 && e.getSource().getEntity() instanceof AufgabenBoss b) b.verwundet(p);
+        // Auch ein Treffer, den die Schutzherzen ganz schlucken, reisst eine Wunde
+        if (e.getNewDamage() + e.getReduction(net.neoforged.neoforge.common.damagesource.DamageContainer.Reduction.ABSORPTION) > 0 && e.getSource().getEntity() instanceof AufgabenBoss b) b.verwundet(p);
     }
 
-    /** Wunde ({@code stufeWundeHeilung}): Wer gerade getroffen wurde, heilt nur langsam. */
+    /** Wunde ({@code stufeWundeHeilung}): Wer gerade getroffen wurde, heilt nur langsam und bekommt keine Schutzherzen dazu. */
     @SubscribeEvent(priority = EventPriority.LOWEST)
     public static void onSpielerHeilt(net.neoforged.neoforge.event.entity.living.LivingHealEvent e) {
         if (!(e.getEntity() instanceof ServerPlayer p)) return;

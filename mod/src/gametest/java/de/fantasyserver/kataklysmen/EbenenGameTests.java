@@ -175,6 +175,7 @@ public final class EbenenGameTests {
             if (t == 121) {
                 check(h, p.getHealth() == p.getMaxHealth(), "Waehrend der Warnung kein Schaden, Leben " + p.getHealth());
                 check(h, a.geladeneFelder().stream().anyMatch(w -> w.ort().distanceTo(p.position()) < NAH && !b.ebenen().meidet(w.ziel())), "Kein geladenes Sprungfeld in der Naehe: " + a.geladeneFelder());
+                if (a.verteilt()) verteilt(h, a, b, null0);
                 werfen(l, a, flug);
                 vieleWuerfe(l, a, flug, z);
             }
@@ -226,6 +227,7 @@ public final class EbenenGameTests {
                 if (a instanceof de.fantasyserver.kataklysmen.asche.GlutfuerstArena g) check(h, g.geflutet() && !g.bautUm(), "Die Lava ist gestiegen");
             }
             if (t == 650) {
+                if (a.verteilt()) verteilt(h, a, b, null0);
                 werfen(l, a, flug);
                 vieleWuerfe(l, a, flug, z);
             }
@@ -312,7 +314,7 @@ public final class EbenenGameTests {
         List<String> daneben = new ArrayList<>();
         flug.forEach((x, w) -> {
             Vec3 da = LANDUNG.getOrDefault(x, x.position());
-            if (x.isRemoved() || da.distanceTo(w.ziel()) >= 2.5) daneben.add(x.getType().toShortString() + " von " + w.ort().subtract(null0) + " nach " + w.ziel().subtract(null0) + " mit " + w.schwung() + ", landet bei " + da.subtract(null0) + (x.isRemoved() ? " (weg)" : ""));
+            if (x.isRemoved() || da.distanceTo(w.ziel()) >= 2.5) daneben.add(x.getType().toShortString() + " von " + w.ort().subtract(null0) + " nach " + w.ziel().subtract(null0) + " mit " + w.schwung() + ", landet bei " + da.subtract(null0) + " auf " + x.level().getBlockState(BlockPos.containing(da.x, da.y - 0.2, da.z)) + (x.isRemoved() ? " (weg)" : ""));
             x.discard();
         });
         int n = flug.size();
@@ -321,6 +323,19 @@ public final class EbenenGameTests {
         for (String d : daneben) Kataklysmen.LOGGER.warn("WURF daneben: {}", d);
         Kataklysmen.LOGGER.info("WURF: {} von {} daneben", daneben.size(), n);
         check(h, daneben.isEmpty(), daneben.size() + " von " + n + " Wuerfen gehen daneben: " + (daneben.isEmpty() ? "" : daneben.get(0)));
+    }
+
+    /** Die Felder werfen auf viele verschiedene Plaetze und hoechstens eines, das nicht anders kann, mitten zum Boss. */
+    private static void verteilt(GameTestHelper h, PlanArena a, AufgabenBoss b, Vec3 null0) {
+        List<Vec3> plaetze = new ArrayList<>();
+        int beiIhm = 0;
+        for (PlanArena.Wurf w : a.geladeneFelder()) {
+            if (w.ziel().distanceTo(b.position()) < Ebenen.ABSTAND - 1) beiIhm++;
+            if (plaetze.stream().allMatch(q -> q.distanceTo(w.ziel()) > 6)) plaetze.add(w.ziel());
+            Kataklysmen.LOGGER.info("VERTEILT: {} nach {}, {} Bloecke vom Boss", w.ort().subtract(null0), w.ziel().subtract(null0), Math.round(w.ziel().distanceTo(b.position())));
+        }
+        check(h, beiIhm <= 1, beiIhm + " von " + a.geladeneFelder().size() + " Feldern werfen mitten zum Boss");
+        check(h, plaetze.size() >= Math.min(6, a.geladeneFelder().size() * 2 / 3), "Nur " + plaetze.size() + " verschiedene Landeplaetze fuer " + a.geladeneFelder().size() + " Felder");
     }
 
     /** So weit weg (Luftlinie) darf das naechste geladene Sprungfeld sein. */

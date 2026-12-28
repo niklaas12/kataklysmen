@@ -1,4 +1,4 @@
-# Kataklysmen 0.5.0
+# Kataklysmen 0.5.2
 
 Eigener NeoForge-Mod (1.21.1, NeoForge 21.1.268) für seltene Weltkatastrophen. Das Konzept steht in [kataklysmen-konzept.md](kataklysmen-konzept.md), der Weg zur fertigen Version in [PLAN.md](PLAN.md). Alle fünf Events sind gebaut (Meilensteine M1 bis M6), das Fundament ist mit 0.2.0 überarbeitet, 0.3.0 bringt größere Arenen, mehr Angriffe und stärkere Bosse, 0.4.0 und 0.4.1 Kampfregeln gegen sehr starke Ausrüstung. Dazu gehören seit dem 2026-12-24 fünf neue Arenen mit mehreren Ebenen und fünf neu gebaute Bosse, siehe „Arenen“ und „Bosse“.
 
@@ -192,6 +192,37 @@ Fellkleidung, Wohlbehagen, warme Mahlzeiten (Tag-Inhalte aus Meadow und Farmer's
 
 Optional: `arena` (Slots, N ohne Doppelzählung, Tod ohne Drop mit Rückgabe am selben Platz, Rückkehr, Kampf ohne Sieg). Der Vanilla-GameTest-Server lädt keine Datapack-Dimensionen, deshalb schlägt er dort mit Hinweis fehl. Im Dev-Server (`gradlew.bat runServer`, Konsoleneingabe ist durchgereicht) mit `test runall` in der Konsole: alle 10 Tests grün (Stand 2026-12-12). Am 2026-12-13 lief `arena` mit allen 44 Tests bis zum letzten Schritt durch. Das Ergebnis meldet `test runall` im Dev-Server nur im Chat an Spieler, nicht in der Konsole. Fehlgeschlagene Prüfungen schreiben die Tests dort zusätzlich als Warnung „GameTest fehlgeschlagen“ ins Log. Nach dem letzten Test bleibt der Server einfach stehen: mit `stop` beenden. Danach den Dev-Server neu starten, weil die Tests den normalen Sekundentakt abschalten.
 
+## Stand 0.5.2 (2026-12-28)
+
+**Urwuchs, mehr Plattformen** (`gen/arena_urwuchs.py`, `INSELN`): 15 neue Inseln im Palmenhaus, Riesenblätter und Pilzhüte auf 7 bis 8 Blöcken, Hängebeete auf 11 bis 16. Jede hat einen Landeplatz und ein Sprungfeld am Rand, das ruht, bis ihre Ebene gesperrt wird (Orte `ruhefeld`).
+
+**Sprungfelder verteilen beim Urwuchs** (`PlanArena.verteilt`, `boss/Ebenen`): Bisher zielten alle möglichst nah zum Boss. Jetzt landet man mindestens 9 Blöcke von ihm entfernt, die Felder nehmen verschiedene Plätze, und jedes dritte führt in seine Nähe. Die anderen Arenen werfen wie bisher.
+
+**Schärfe: alle Bosse etwas stärker**
+
+| Regel | Haven | Frontier | Ascent | Summit | Pinnacle | Schlüssel in `[bosse]` |
+|---|---|---|---|---|---|---|
+| Mehr Schaden | 5 % | 6 % | 7 % | 8 % | 10 % | `schaerfeSchaden` |
+| Übergeht diesen Anteil der Rüstung (`armor_shred`) | 3 % | 5 % | 8 % | 10 % | 12 % | `schaerfeRuestungAnteil` |
+| Übergeht diesen Anteil der Schutz-Verzauberungen (`prot_shred`) | – | 3 % | 5 % | 8 % | 10 % | `schaerfeSchutzAnteil` |
+
+Jeder Boss nimmt davon seinen Anteil (`schaerfe` bei seinen Werten): das Winterherz ein Viertel, die anderen vier alles. Mit doppelt so hohen Werten gewann der stärkste simulierte Spieler gegen Lichtschlinger, Urwuchs und Sturmauge nur noch 2 von 12 Kämpfen (0.5.1: 12 von 12), das war zu viel. Der feste Durchschlag (`stufeRuestungsdurchschlag`, `stufeSchutzdurchschlag`) kommt wie bisher dazu.
+
+**Wunde:** Schutzherzen (Absorption) wachsen vier Sekunden nach einem Treffer gar nicht mehr nach, vorhandene bleiben. Die Wunde beginnt jetzt auch, wenn Schutzherzen den Treffer ganz geschluckt haben. Vorher begann sie dann nicht, und sie wuchsen ungebremst nach.
+
+**Der Riss (Bruch) ist kein Partikelhaufen mehr** (`client/RissZeichner`, `gen/riss.py`): Eine Öffnung im Pixelraster der Blöcke, rund 9 Blöcke hoch, mit glühendem Rand, Tiefe in drei Ebenen und aufgebrochenem Boden. Jeder Kataklysmus hat seinen eigenen: Eisstern mit Splittern (Winter), aufgeplatzte Naht mit Schlacke (Asche), Sturmauge mit Trümmern und Lichtbögen (Sturm), von Wurzeln gehaltenes Tor (Wucherung), klaffender Spalt mit Kristallen, einem Auge und Händen am Rand (Nacht). Alles eigene Formen und Texturen. Größe: `GROSS`. Zum Ansehen: `/summon kataklysmen:riss_eingang ~ ~ ~ {event:"wucherung"}`, Bilder mit `gen/sicht_risse_kurz.txt`.
+
+**Alles geht vom Riss aus** (`ClientState.vomRiss`): Schnee, Regen, Wind, Asche, Sporen und Schatten strömen immer vom Riss weg. Früh und weit entfernt pendelt die Richtung um bis zu 40 Grad, spät und nah stimmt sie fast genau. Ist der Riss in Sichtweite, zählt seine echte Stelle. Sturm und Wucherung zogen vorher zu ihm hin. Die Böen der Sturmfront drücken Fliegende deshalb jetzt vom Riss weg.
+
+**Ewiger Winter, Schnee in jedem Biom** (`weather/Schneedecke`, `mixin/SchneefallMixin`): Auch Wüste, Dschungel und Savanne werden in knapp einer Minute weiß, nah und in der Fernsicht. Ecliptic Seasons führt je Biom eine Schneehöhe, die wird angehoben. Es fällt dort auch Schnee statt Regen. Nur Anzeige: Es wird kein Block gesetzt, kein Wasser friert zu. Nach dem Event taut alles wieder. Schalter: `schneedeckeUeberall`.
+
+## Stand 0.5.1 (2026-12-28)
+
+- **Umbau in Phase 2 und 3** (`PlanArena.umbau`): Die Lava steigt, die Kathedrale zerfällt, Dornen und Ranken überwuchern das Palmenhaus, schwarzer Nebel steht im Tempel. Dazu ein Sturm im Stil des Pulssturms.
+- **Sprungfelder statt grüner Winde:** Sperrt ein Boss eine Ebene, laden sich ihre Sprungfelder auf und werfen auf eine sichere.
+- **Harter Panzer statt Schaden** bei verfehltem Debuffen (`panzerHartFaktor`, `panzerHartLeben`), jede Aufgabe verhindert einen sichtbaren Großangriff.
+- **Lava** wirft Spieler wieder aus. Die Arenenwelt wird nicht mehr gespeichert.
+
 ## Stand 0.5.0 (2026-12-28)
 
 **Ebenenwechsel für die anderen vier Bosse** (`boss/Ebenen`), nach dem Vorbild des Sturmauges:
@@ -378,7 +409,7 @@ Jede Arena ist eine Vorlage aus Vanilla-Blöcken, mit Kulisse 117 bis 133 Blöck
 | Winterherz | Gletscherdom: Kreuzkirche, vom Gletscher aufgerissen (117 × 59 × 117) | Höhlen, Herzkammer und Krypta −7, Schiff 0, Chor 2, Emporen, Lettner und Steg im Ostarm 6, Orgelempore, Laufgang, Turmstube und Radleuchter 11 | Phase 2: Der Boden über Höhle und Herzkammer bricht ein. Phase 3: Die Fenster bersten, der Leuchter stürzt | Polarlicht |
 | Aschenschmied | Riesengießerei im Lavasee (129 × 59 × 129) | Hallenboden 0, Barrenstapel 1 und 2, Ladebühnen 3, Amboss 5, Türme, Laufstege und Bogenbrücke 7, Kranbahnen 14 | Lava flutet den Boden, ab Phase 2 ganz. Phase 3: Die Brücke stürzt ein | Rauch, Glut und Funken |
 | Sturmauge | Wrackfeld im Auge des Sturms (133 × 81 × 133) | Unterscholle −6, Hafenplatz 0, Schiffsdeck 6, Brücken 8, Achterdeck 10, Bug, Trittscholle, Dachboden und Balkon 14, Baumscholle 17, Mühle 20, Turmgalerie 21 | Phase 2: Das Dach fliegt weg. Phase 3: Die Steinbrücke und die Mitte des Platzes brechen, vier Schollen steigen auf (0.4.2) | Wolkenwirbel mit Wetterleuchten |
-| Urwuchs | Verwildertes Palmenhaus aus Kupfer und Glas mit zwei Flügeln (129 × 59 × 129) | Graben −4, Halle 0, Terrasse 4, Eisengalerie 8, Pilzhut, Ast, Hängebeet und Baumdeck 13, Firststeg 18 | Phase 2: Das Glas birst, Dornen überwuchern Zonen. Phase 3: Laufsteg und Galerie brechen | Frühlingsmorgen mit ziehenden Wolken |
+| Urwuchs | Verwildertes Palmenhaus aus Kupfer und Glas mit zwei Flügeln (129 × 59 × 129) | Graben −4, Halle 0, Terrasse 4, Blätter und Pilzhüte 7 bis 8, Eisengalerie 8, Hängebeete 11 bis 16, Pilzhut, Ast, Hängebeet und Baumdeck 13, Firststeg 18 | Phase 2: Das Glas birst, Dornen überwuchern Zonen. Phase 3: Laufsteg und Galerie brechen | Frühlingsmorgen mit ziehenden Wolken |
 | Lichtschlinger | Tempel der erloschenen Sonne (129 × 57 × 129) | Grube −5, Hof 0, erste Stufe 4, Galerie, Hallendach und zweite Stufe 8, dritte Stufe 12, Gipfel 16 | Phase 2: Die Brücke bricht, die Lampen gehen aus. Phase 3: Der Sonnenring erlischt und bricht | schwarze Sonne |
 
 - **Regeln für alle:** Keine Arena ist rund. Zu jeder Ebene führen mehrere Wege, dazu Aufwinde (Eisgeysire, Dampfdüsen, Springpilze, Lichtschächte), die eine Ebene höher werfen. Säulen, Mauern und Möbel im Kampfraum geben Deckung. Spieler kommen im Norden an und sehen hinter dem Boss einen großen Blickfang.

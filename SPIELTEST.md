@@ -1,6 +1,6 @@
 # Spieltest-Liste
 
-Alles, was die GameTests nicht prüfen können. Gesammelt aus den Punkten „Im Spiel zu prüfen“ in `LIESMICH.md` (Stand 2026-12-28, Version 0.5.0). Abhaken und Auffälligkeiten mit `logs/latest.log` melden.
+Alles, was die GameTests nicht prüfen können. Gesammelt aus den Punkten „Im Spiel zu prüfen“ in `LIESMICH.md` (Stand 2026-12-28, Version 0.5.2). Abhaken und Auffälligkeiten mit `logs/latest.log` melden.
 
 ## Befehle (OP)
 
@@ -51,6 +51,12 @@ Je Event etwa 10 Minuten, am besten in einer Testwelt mit Kreativmodus:
 - [ ] Nahkampf oben (0.4.2): Erreicht man das Auge auf jedem Stockwerk mit dem Schwert? Schweben Teile von ihm in Blöcken?
 - [ ] Ebenenwechsel (0.5.0, die anderen vier Bosse): Versteht man, dass man die Ebene verlassen muss? Findet man den grünen Wind, und landet man sicher?
 - [ ] Pfeiler (0.5.0, Phase 3): Hebt der Pfeiler ruckelfrei mit? Ist oben genug Platz zum Kämpfen?
+- [ ] Urwuchs (0.5.2): Reichen die neuen Plattformen? Landet man abseits von ihm, und kommt man danach noch gut an ihn heran?
+- [ ] Stärke (0.5.2): Sind die Bosse jetzt fordernd, aber noch fair? Beim Winterherz sollte man kaum einen Unterschied merken
+- [ ] Absorption (0.5.2): Nach einem Treffer wachsen gelbe Herzen 4 Sekunden lang nicht nach. Fühlt es sich gerecht an?
+- [ ] Risse (0.5.2): Passt jeder zu seinem Boss? Ist er groß genug und schon von weitem zu erkennen? Lässt er sich gut anklicken?
+- [ ] Richtung (0.5.2): Kommen Schnee, Regen, Asche und Sporen erkennbar vom Riss? Findet man ihn, ohne dass es zu leicht ist?
+- [ ] Ewiger Winter (0.5.2): Wüste und Dschungel werden weiß, auch in der Fernsicht und mit Shader. Ruckelt es in der ersten Minute? Taut es nach dem Event?
 - [ ] Geschlossener Raum (0.5.0): Im eigenen Haus erscheint „Geschützt“, mit Licht sinkt der Debuff. In Höhlen und unter Bäumen nicht. Gilt ein Haus zu Unrecht als undicht? Bitte Ort notieren
 - [ ] Verfehlte Aufgabe (0.4.2): Tut sie spürbar weh, ohne unfair zu sein?
 - [ ] Flugverbot (0.4.2): Elytra, Flugzauber, Flugtrank, Origins-Flug und fliegendes Reittier je einmal in einer Arena versuchen, danach draußen: Geht das Fliegen dort wieder?

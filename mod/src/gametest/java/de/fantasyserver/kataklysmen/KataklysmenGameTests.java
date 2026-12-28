@@ -843,6 +843,7 @@ public final class KataklysmenGameTests {
         KataklysmenConfig.AUFTRITT_SEK.set(1.0);
         KataklysmenConfig.STUFE_WUNDE.set(java.util.List.of(0.2));
         KataklysmenConfig.STUFE_MINDEST_TREFFER.set(java.util.List.of(0.1));
+        KataklysmenConfig.SCHAERFE_SCHADEN.set(java.util.List.of(0.0));
         BlockPos o = h.absolutePos(new BlockPos(2, 1, 2));
         var a = de.fantasyserver.kataklysmen.sturm.SturmaugeArena.klein(6);
         a.planen(o);
@@ -887,20 +888,33 @@ public final class KataklysmenGameTests {
             p.setHealth(20f);
             b.stehenTesten = true;
         });
-        // Wunde: Lebensraub heilt jeden Tick voll und legt Schutzherzen an, durch kommen 20 % je Sekunde
+        // Wunde: Lebensraub heilt jeden Tick voll und legt Schutzherzen an, durch kommen 20 % je Sekunde und keine Schutzherzen
         for (int i = 32; i <= 51; i++) h.runAfterDelay(i, () -> {
             q.heal(1000f);
             q.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MAX_ABSORPTION).setBaseValue(500);
             q.setAbsorptionAmount(q.getAbsorptionAmount() + 500);
         });
         h.runAfterDelay(53, () -> {
-            float mehr = q.getHealth() + q.getAbsorptionAmount() - 900;
-            check(h, mehr > 100 && mehr < 260, "Wunde: hoechstens rund 200 Heilung in einer Sekunde, waren " + mehr);
+            float mehr = q.getHealth() - 900;
+            check(h, mehr > 60 && mehr <= 100, "Wunde: ein Teil der Heilung kommt an, waren " + mehr);
+            // Der letzte Stoss kam nach dem letzten Tick des Bosses; schon der naechste Treffer darf ihn nicht mehr finden
+            b.schutzHalten(q);
+            check(h, q.getAbsorptionAmount() == 0, "Wunde: keine neuen Schutzherzen, waren " + q.getAbsorptionAmount());
             q.setAbsorptionAmount(0);
         });
         h.runAfterDelay(130, () -> {
             q.heal(1000f);
             check(h, q.getHealth() == 1000f, "Nach vier Sekunden heilt die Wunde wieder normal, Leben " + q.getHealth());
+            // Ein Treffer, den die Schutzherzen ganz schlucken, reisst trotzdem eine Wunde: Der Rest bleibt, neue kommen nicht dazu
+            q.setAbsorptionAmount(400f);
+            q.invulnerableTime = 0;
+            b.treffe(q, b.schaden());
+            float rest = q.getAbsorptionAmount();
+            check(h, q.getHealth() == 1000f && rest < 400f && rest > 0, "Die Schutzherzen schlucken den Treffer, Rest " + rest + ", Leben " + q.getHealth());
+            q.setAbsorptionAmount(500f);
+            b.treffe(q, 1f);
+            check(h, q.getAbsorptionAmount() <= rest, "Nach einem geschluckten Treffer wachsen keine Schutzherzen nach, waren " + q.getAbsorptionAmount() + " statt " + rest);
+            q.setAbsorptionAmount(0);
         });
         h.runAfterDelay(31, () -> {
             float vor = b.getHealth();
@@ -921,6 +935,7 @@ public final class KataklysmenGameTests {
             KataklysmenConfig.AUFTRITT_SEK.set(auftritt);
             KataklysmenConfig.STUFE_WUNDE.set(java.util.List.copyOf(KataklysmenConfig.STUFE_WUNDE.getDefault()));
             KataklysmenConfig.STUFE_MINDEST_TREFFER.set(java.util.List.copyOf(KataklysmenConfig.STUFE_MINDEST_TREFFER.getDefault()));
+            KataklysmenConfig.SCHAERFE_SCHADEN.set(java.util.List.copyOf(KataklysmenConfig.SCHAERFE_SCHADEN.getDefault()));
             f.beenden(l);
             b.discard();
             Arena.testKampf = null;

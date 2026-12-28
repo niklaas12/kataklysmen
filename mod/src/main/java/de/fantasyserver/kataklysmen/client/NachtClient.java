@@ -101,8 +101,7 @@ public final class NachtClient {
 
     /** Hinweis-Zug 0-1 (wie bei den anderen Events): naeher = staerker. */
     static float zug() {
-        if (Float.isNaN(ClientState.hintYaw())) return 0f;
-        return Mth.clamp(ClientState.hint() * (0.5f + 0.5f * ClientState.near()), 0f, 1f);
+        return ClientState.zug();
     }
 
     static Vec3 richtung(float yaw) {
@@ -134,7 +133,8 @@ public final class NachtClient {
             double x = p.getX() + (RANDOM.nextDouble() * 2 - 1) * 14, z = p.getZ() + (RANDOM.nextDouble() * 2 - 1) * 14;
             int y = level.getHeight(Heightmap.Types.MOTION_BLOCKING, Mth.floor(x), Mth.floor(z));
             if (Math.abs(y - p.getY()) > 10) continue;
-            Vec3 v = richtung(RANDOM.nextFloat() * 360f).scale(0.015 + RANDOM.nextDouble() * 0.02);
+            // Sie kriechen vom Riss weg, jeder ein wenig anders
+            Vec3 v = richtung(ClientState.vomRiss(x, z, 0) + (RANDOM.nextFloat() - 0.5f) * 50f).scale(0.02 + RANDOM.nextDouble() * 0.025);
             level.addParticle(ModRegistry.SCHATTEN.get(), x, y + 0.05, z, v.x, 0, v.z);
         }
     }

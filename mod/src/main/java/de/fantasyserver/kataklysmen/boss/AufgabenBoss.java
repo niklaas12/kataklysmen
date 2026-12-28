@@ -136,7 +136,7 @@ public abstract class AufgabenBoss extends Monster implements GeoEntity, Katakly
     private static final int STEHEN_WARNUNG = 24, WUNDE_TICKS = 80;
     /** So oft hat ihn der Einschlag schon hintereinander getroffen; einmal ausgewichen, faengt es von vorn an. */
     private final Map<UUID, Integer> stehenGetroffen = new HashMap<>();
-    /** Verwundete Spieler: bis wann, wie viel Heilung gerade noch durchgeht und die Schutzherzen vom letzten Tick. */
+    /** Verwundete Spieler: bis wann, wie viel Heilung gerade noch durchgeht und die Schutzherzen, die noch uebrig sind. */
     private static final class Wunde {
         long bis;
         double frei;
@@ -416,6 +416,11 @@ public abstract class AufgabenBoss extends Monster implements GeoEntity, Katakly
         return null;
     }
 
+    /** Fuer GameTests: Was haelt ihn gerade davon ab, anzugreifen? */
+    public String lage() {
+        return ablauf() != Ablauf.KAMPF ? ablauf().name() : jetzt < pauseBis ? "pause" : laufend != null ? "laufend" : jetzt < naechsteAuswahl ? "warten" : !auswahlErlaubt() ? "nicht bereit" : "keine Wahl";
+    }
+
     /** Angriffe, mit denen er Ort und Ebene wechselt: Je laenger der letzte her ist, desto eher kommt der naechste. */
     protected Set<String> wandert() {
         return Set.of();
@@ -517,11 +522,18 @@ public abstract class AufgabenBoss extends Monster implements GeoEntity, Katakly
         setHealth(getMaxHealth() * anteil);
         AttributeInstance a = getAttribute(Attributes.ATTACK_DAMAGE);
         a.setBaseValue(w.schaden().get());
-        a.addOrReplacePermanentModifier(new AttributeModifier(SKALIERUNG, Skalierung.schadenFaktor(n) * Skalierung.stufeSchaden(stufe) - 1.0, AttributeModifier.Operation.ADD_MULTIPLIED_BASE));
+        a.addOrReplacePermanentModifier(new AttributeModifier(SKALIERUNG, Skalierung.schadenFaktor(n) * Skalierung.stufeSchaden(stufe) * mehrSchaden() - 1.0, AttributeModifier.Operation.ADD_MULTIPLIED_BASE));
         getAttribute(Attributes.ARMOR).setBaseValue(w.ruestung().get());
         getAttribute(Attributes.ARMOR_TOUGHNESS).setBaseValue(w.haerte().get());
         durchschlag("armor_pierce", Skalierung.stufeRuestungsdurchschlag(stufe));
         durchschlag("prot_pierce", Skalierung.stufeSchutzdurchschlag(stufe));
+        durchschlag("armor_shred", Skalierung.schaerfeRuestung(stufe) * w.schaerfe().get());
+        durchschlag("prot_shred", Skalierung.schaerfeSchutz(stufe) * w.schaerfe().get());
+    }
+
+    /** Faktor auf allen Schaden dieses Bosses aus seiner Schaerfe. */
+    private double mehrSchaden() {
+        return 1 + Skalierung.schaerfeSchaden(stufe) * werte().schaerfe().get();
     }
 
     /** Durchschlag aus Apothic Attributes; ohne den Mod gibt es ihn nicht. */
@@ -539,7 +551,7 @@ public abstract class AufgabenBoss extends Monster implements GeoEntity, Katakly
 
     /** Schaden, der nicht aus einem Schlag des Bosses kommt (Zonen, Dornen, Setzlinge), auf der Weltstufe des Kampfes. */
     public float nebenSchaden(ModConfigSpec.DoubleValue grund) {
-        return (float) (grund.get() * Skalierung.stufeSchaden(stufe));
+        return (float) (grund.get() * Skalierung.stufeSchaden(stufe) * mehrSchaden());
     }
 
     /** Eine Regel des Kampfes schlaegt auf den Boss zurueck: Schaden als Anteil an seinem Leben, ohne die Grenze je Treffer. */
@@ -1593,18 +1605,22 @@ public abstract class AufgabenBoss extends Monster implements GeoEntity, Katakly
 
     /** So viel von dieser Heilung geht durch. Bei vollem Leben verbraucht sie nichts. */
     float heilt(ServerPlayer p, float menge) {
-        return freigeben(p, menge, p.getMaxHealth() - p.getHealth());
-    }
-
-    private float freigeben(ServerPlayer p, float menge, float platz) {
         Wunde w = wunden.get(p.getUUID());
         if (w == null || menge <= 0) return menge;
         float m = (float) Math.min(menge, w.frei);
-        w.frei = Math.max(0, w.frei - Math.min(m, platz));
+        w.frei = Math.max(0, w.frei - Math.min(m, p.getMaxHealth() - p.getHealth()));
         return m;
     }
 
-    /** Jeden Tick: Grenze auffuellen (hoechstens eine Sekunde voraus), neue Schutzherzen zaehlen als Heilung. */
+    /** Solange die Wunde offen ist, wachsen Schutzherzen nicht nach: Was dazukam, verfaellt, was noch da war, bleibt. */
+    public void schutzHalten(ServerPlayer p) {
+        Wunde w = wunden.get(p.getUUID());
+        if (w == null) return;
+        if (p.getAbsorptionAmount() > w.schutz) p.setAbsorptionAmount(w.schutz);
+        w.schutz = p.getAbsorptionAmount();
+    }
+
+    /** Jeden Tick: Grenze der Heilung auffuellen (hoechstens eine Sekunde voraus), neue Schutzherzen wegnehmen. */
     private void wundenTicken(ServerLevel l) {
         if (wunden.isEmpty()) return;
         List<ServerPlayer> alle = lebende(l);
@@ -1613,8 +1629,7 @@ public abstract class AufgabenBoss extends Monster implements GeoEntity, Katakly
         for (ServerPlayer p : alle) {
             Wunde w = wunden.get(p.getUUID());
             if (w == null) continue;
-            if (p.getAbsorptionAmount() > w.schutz) p.setAbsorptionAmount(w.schutz + freigeben(p, p.getAbsorptionAmount() - w.schutz, Float.MAX_VALUE));
-            w.schutz = p.getAbsorptionAmount();
+            schutzHalten(p);
             w.frei = Math.min(p.getMaxHealth() * je, w.frei + p.getMaxHealth() * je / 20);
         }
     }
@@ -1664,7 +1679,7 @@ public abstract class AufgabenBoss extends Monster implements GeoEntity, Katakly
         p.invulnerableTime = 0;
         if (menge * m > 0) p.hurt(damageSources().indirectMagic(this, this), menge * m);
         // Kam etwas an, dann wenigstens so viel, dass man es merkt
-        double verlust = vorher - p.getHealth() - p.getAbsorptionAmount(), soll = Skalierung.mindestTreffer(stufe) * Math.min(1.2, menge / Math.max(1f, schaden()));
+        double verlust = vorher - p.getHealth() - p.getAbsorptionAmount(), soll = Skalierung.mindestTreffer(stufe) * mehrSchaden() * Math.min(1.2, menge / Math.max(1f, schaden()));
         if (verlust > 0 && p.isAlive() && verlust < soll * p.getMaxHealth()) ohneSchutz(p, soll - verlust / p.getMaxHealth(), ZERMALMT);
     }
 

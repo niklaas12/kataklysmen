@@ -16,9 +16,16 @@ final class Testhilfe {
     static void staerke(GameTestHelper h, AufgabenBoss b, KataklysmenConfig.BossWerte w, int n, int stufe) {
         String wo = b.getType().getDescriptionId() + " mit N = " + n + " auf Weltstufe " + stufe;
         nahe(h, b.getMaxHealth() * b.lebenFaktor(), w.leben().get() * Skalierung.lebenFaktor(n) * Skalierung.stufeLeben(stufe), "Leben: " + wo);
-        nahe(h, b.getAttributeValue(Attributes.ATTACK_DAMAGE), w.schaden().get() * Skalierung.schadenFaktor(n) * Skalierung.stufeSchaden(stufe), "Schaden: " + wo);
+        nahe(h, b.getAttributeValue(Attributes.ATTACK_DAMAGE), w.schaden().get() * Skalierung.schadenFaktor(n) * Skalierung.stufeSchaden(stufe) * (1 + Skalierung.schaerfeSchaden(stufe) * w.schaerfe().get()), "Schaden: " + wo);
         nahe(h, b.getAttributeValue(Attributes.ARMOR), w.ruestung().get(), "Ruestung: " + wo);
         nahe(h, b.getAttributeValue(Attributes.ARMOR_TOUGHNESS), w.haerte().get(), "Ruestungshaerte: " + wo);
+        durchschlag(h, b, "armor_shred", Skalierung.schaerfeRuestung(stufe) * w.schaerfe().get(), wo);
+        durchschlag(h, b, "prot_shred", Skalierung.schaerfeSchutz(stufe) * w.schaerfe().get(), wo);
+    }
+
+    /** Nur mit Apothic Attributes (Lauf kompat) gibt es diese Werte. */
+    private static void durchschlag(GameTestHelper h, AufgabenBoss b, String name, double soll, String wo) {
+        net.minecraft.core.registries.BuiltInRegistries.ATTRIBUTE.getHolder(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("apothic_attributes", name)).ifPresent(a -> nahe(h, b.getAttributeValue(a), soll, name + ": " + wo));
     }
 
     static void nahe(GameTestHelper h, double ist, double soll, String was) {

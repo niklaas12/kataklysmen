@@ -518,4 +518,34 @@ public final class WinterGameTests {
             });
         });
     }
+
+    /** Schneedecke in allen Biomen: waechst im Ewigen Winter auch in der Wueste und taut danach wieder. */
+    @GameTest(template = "leer", batch = "schneedecke", timeoutTicks = 100)
+    public static void schneedecke(GameTestHelper h) {
+        MinecraftServer s = h.getLevel().getServer();
+        CataclysmData d = reset(s);
+        ServerLevel ow = s.overworld();
+        var biome = ow.registryAccess().registryOrThrow(Registries.BIOME);
+        var wueste = biome.getHolderOrThrow(net.minecraft.world.level.biome.Biomes.DESERT);
+        var dschungel = biome.getHolderOrThrow(net.minecraft.world.level.biome.Biomes.JUNGLE);
+        for (int i = 0; i < 110; i++) de.fantasyserver.kataklysmen.weather.Schneedecke.takt(ow, false);
+        check(h, hoehe(ow, wueste) == 0, "Ohne Event liegt in der Wueste kein Schnee, ist " + hoehe(ow, wueste));
+        d.eventType = de.fantasyserver.kataklysmen.core.EventType.STURMFRONT;
+        CataclysmManager.activate(s, d);
+        for (int i = 0; i < 10; i++) CataclysmManager.step(s, true);
+        check(h, hoehe(ow, wueste) == 0, "Andere Events bringen keinen Schnee");
+        d = reset(s);
+        d.eventType = EventType.EWIGER_WINTER;
+        CataclysmManager.activate(s, d);
+        for (int i = 0; i < 60; i++) CataclysmManager.step(s, true);
+        check(h, hoehe(ow, wueste) == 100 && hoehe(ow, dschungel) == 100, "Volle Decke erwartet, Wueste " + hoehe(ow, wueste) + ", Dschungel " + hoehe(ow, dschungel));
+        reset(s);
+        for (int i = 0; i < 100; i++) de.fantasyserver.kataklysmen.weather.Schneedecke.takt(ow, false);
+        check(h, hoehe(ow, wueste) == 0, "Nach dem Event muss die Wueste tauen, ist " + hoehe(ow, wueste));
+        h.succeed();
+    }
+
+    private static int hoehe(ServerLevel l, net.minecraft.core.Holder<net.minecraft.world.level.biome.Biome> b) {
+        return de.fantasyserver.kataklysmen.weather.Schneedecke.hoehe(l, b);
+    }
 }

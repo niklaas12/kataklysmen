@@ -494,6 +494,8 @@ def ranken(b):
                     b.block(x, y - n, z, 'cave_vines[berries=true,age=25]', 'luft')
                 break
     for x, z in ((-8, -27), (8, -27), (12, -12), (-9, -2), (9, 2), (-10, 9), (12, 11), (-9, 31), (15, 32), (-30, 0), (30, 7), (28, -19)):   # Laternen an Ketten
+        if any(math.hypot(x - i[0], z - i[2]) <= i[3] + 0.5 for i in INSELN):
+            continue                                              # haenge sonst mitten im Weg
         oben = next((y for y in range(FIRST + 1, 8, -1) if b.da(x, y, z) != 'air'), FIRST - 2)
         unten = 13 if abs(x) < HX else 8
         if b.da(x, oben, z) == 'air':
@@ -532,6 +534,62 @@ def blickfang(b):
     for x0, z0, x1, z1 in ((5, -30, 7, -28), (-15, -23, -13, -20), (14, -24, 15, -20), (-7, -12, -5, -11), (4, 15, 6, 17), (-7, 16, -5, 18), (26, 10, 29, 11), (24, -6, 24, -4)):
         b.quader(x0, 1, z0, x1, 1, z1, ZIEGEL)
         b.quader(x0, 2, z0, x1, 2 + (x0 + z0) % 2, z1, 'flowering_azalea_leaves[persistent=true,distance=1]', 'luft')
+
+
+# Inseln, die in Halle und Fluegeln verteilt sind (Mitte x, Standhoehe, z, Radius, Art): Sperrt der Urwuchs den Boden, landet man nicht
+# immer bei ihm auf der Terrasse. Die Orte lassen seine Beete, die Sprungfelder und die Pfeiler aus Phase 3 frei.
+INSELN = [(-12, 8, -2, 3.5, 'blatt'), (12, 9, 6, 3.4, 'pilz'), (12, 8, -17, 3.5, 'blatt'), (-12, 9, -21, 3.4, 'pilz'), (-13, 9, 6, 3.4, 'blatt'), (12, 8, 15, 3.4, 'blatt'),
+          (-34, 8, 1, 3.4, 'blatt'), (-24, 8, 1, 3.3, 'pilz'), (34, 8, 7, 3.4, 'pilz'), (31, 8, -15, 3.0, 'blatt'),
+          (-6, 14, 1, 3.4, 'beet'), (6, 14, 2, 3.4, 'beet'), (7, 17, -19, 3.4, 'beet'), (12, 13, -10, 3.4, 'beet'), (-12, 12, 15, 3.4, 'beet')]
+FELD_WINKEL = (180, 0, 0, 200, 180, 0, 180, 90, 0, 270, 180, 0, 0, 270, 180)   # hier liegt auf der Insel ihr Sprungfeld, meist aussen
+PFEILER = [(0, -8), (0, 10), (2, -24)]                            # hier sollen in Phase 3 die Pfeiler stehen
+
+
+def inselfelder():
+    return [(x + 2 * runde(math.cos(math.radians(w))), y, z + 2 * runde(math.sin(math.radians(w)))) for (x, y, z, _, _), w in zip(INSELN, FELD_WINKEL)]
+
+
+def inseln(b):
+    X, Z = b.X, b.Z
+    for n, (cx, y, cz, r, art) in enumerate(INSELN):
+        d = np.hypot(X - cx, Z - cz)
+        m = (d <= r) & b.innen
+        b.raum(y, y + 3, lambda h: m, 'air')
+        if art == 'beet':                                         # wie das Haengebeet: Schale aus Kupfer an drei Ketten
+            b.schicht(y - 1, m, KUPFER)
+            b.schicht(y - 1, d <= r - 0.9, BEET)
+            b.schicht(y - 2, d <= r - 1.1, KUPFER, 'luft')
+            for w in (30, 150, 270):
+                x, z = runde(cx + (r - 0.5) * math.cos(math.radians(w + n * 40))), runde(cz + (r - 0.5) * math.sin(math.radians(w + n * 40)))
+                oben = next((h for h in range(y + 3, FIRST + 2) if b.da(x, h, z) != 'air'), None)
+                if oben is None:
+                    continue
+                b.quader(x, y, z, x, oben - 1, z, 'chain[axis=y]', 'luft')
+            continue
+        unten = int(b.H[runde(cx) + b.r, runde(cz) + b.r]) - 1
+        s = 1 if n % 2 else -1
+        if art == 'pilz':
+            b.ast([(cx + s, unten, cz), (cx + s * 1.3, y * 0.5, cz + 0.4), (cx, y - 2, cz)], [1.3, 0.9, 1.1], 'mushroom_stem', 'luft')
+            hut, tupfen = ('red_mushroom_block', 'white_wool') if n % 4 == 1 else ('brown_mushroom_block', 'mushroom_stem')
+            b.schicht(y - 1, m, hut)
+            b.schicht(y - 1, m & (rausch(X, 0, Z, 1.9, 80 + n) > 0.7), tupfen)
+            b.schicht(y - 2, (d <= r + 0.9) & (d > r - 0.6) & b.innen, hut, 'luft')
+            b.schicht(y - 2, d <= r - 0.6, 'shroomlight', 'luft')
+        else:                                                     # Riesenblatt auf geschwungenem Stiel, mit Mittelrippe und Spitze
+            w = math.radians(35 + 77 * n)
+            c, t = math.cos(w), math.sin(w)
+            laengs, quer = (X - cx) * c + (Z - cz) * t, -(X - cx) * t + (Z - cz) * c
+            b.ast([(cx - c * 1.5, unten, cz - t * 1.5), (cx - c * 2.4, y * 0.55, cz - t * 2.4), (cx - c * 0.8, y - 2, cz - t * 0.8)], [0.9, 0.7, 0.7], 'lime_terracotta', 'luft')
+            blatt = m | (np.abs(quer) <= 1.1 - 0.5 * (laengs - r)) & (laengs > 0) & (laengs <= r + 1.4) & b.innen
+            b.schicht(y - 1, blatt, 'lime_terracotta')
+            b.schicht(y - 1, m & (d <= r - 0.9), 'moss_block')
+            b.schicht(y - 1, blatt & (np.abs(quer) <= 0.5), 'green_terracotta')
+            b.schicht(y - 2, (d <= r - 1) & (np.abs(quer) <= 1.2), 'lime_terracotta', 'luft')
+    for x, y, z in inselfelder():
+        for i in (-1, 0, 1):
+            for k in (-1, 0, 1):
+                b.block(x + i, y - 1, z + k, 'red_mushroom_block' if (i + k) % 2 or (i == k == 0) else 'white_wool')
+        b.block(x, y - 1, z, 'slime_block')
 
 
 def aufgewuehlt(b):
@@ -593,6 +651,7 @@ def baue():
     firststeg(b)
     wurzeln(b)
     blickfang(b)
+    inseln(b)
     ranken(b)
     aufgewuehlt(b)
     knotenplatz(b)
@@ -605,16 +664,19 @@ def baue():
     b.punkte = {
         'start': [START], 'mitte': [(0, 1, -7)], 'auftritt': [(0, 5, 27)],
         'erde': ERDE,
-        'knoten': KNOTEN, 'duese': DUESEN,
+        'knoten': KNOTEN, 'duese': DUESEN, 'ruhefeld': inselfelder(), 'insel': [p[:3] for p in INSELN],
     }
     zonen(b)
     b.kaesten['glas'] = [(-40, 3, -40, 40, 27, 34)]
+    b.pfeiler_zuerst = PFEILER
+    # Auf jeder Insel landet man gegenueber von ihrem Sprungfeld
+    b.landung_zuerst = [(x + (x > fx) - (x < fx), y, z + (z > fz) - (z < fz)) for (x, y, z, _, _), (fx, _, fz) in zip(INSELN, inselfelder())]
     return b
 
 
 def pruefe(b):
     ziele = {k: b.punkte[k] for k in ('erde', 'knoten', 'duese')}
-    ziele.update(pilzhut=[(-30, 14, 9)], baumdeck=[(31, 14, 0)], ast=[(2, 14, 27)], westgalerie=[(-19, 9, 14)], ostgalerie=[(19, 9, 14), (19, 9, -22)], laufsteg=[(0, 9, -30)], becken=[(-31, -3, 9)], first=[(0, 19, -8), (0, 19, -22)], haengebeet=[(-8, 14, -23)])
+    ziele.update(pilzhut=[(-30, 14, 9)], baumdeck=[(31, 14, 0)], ast=[(2, 14, 27)], westgalerie=[(-19, 9, 14)], ostgalerie=[(19, 9, 14), (19, 9, -22)], laufsteg=[(0, 9, -30)], becken=[(-31, -3, 9)], first=[(0, 19, -8), (0, 19, -22)], haengebeet=[(-8, 14, -23)], insel=[(x, y, z) for x, y, z, _, _ in INSELN])
     f = b.pruefe_wege(START, b.flaeche, ziele, [(x, z, y + 9) for x, y, z in DUESEN], fall=24)
     for x, y, z in b.punkte['erde']:
         zu = [(x + i, y + j, z + k) for i in (-1, 0, 1) for k in (-1, 0, 1) for j in range(0, 7) if b.da(x + i, y + j, z + k).split('[')[0] not in FLACH | {'air', 'water'}]
@@ -630,6 +692,9 @@ def pruefe(b):
         n = int(b.zonen['dorn%d' % i].sum())
         if n < 18:
             f.append('Zone dorn%d hat nur %d Zellen' % (i, n))
+    for x, y, z in b.landung_zuerst:
+        if any((x + i, y, z + k) not in b.gut for i in (-1, 0, 1) for k in (-1, 0, 1)):
+            f.append('kein Landeplatz auf der Insel bei %s' % ((x, y, z),))
     if len(b.zaehle('bell')) != 1:
         f.append('nicht genau eine Glocke')
     return f

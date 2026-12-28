@@ -1,0 +1,36 @@
+# Die fuenf Risse einzeln: bash werkzeuge/sicht.sh ../gen/sicht_risse_kurz.txt
+welt vorschau 4242
+befehl kataklysmen phase cooldown
+befehl time set 6000
+befehl weather clear
+befehl effect clear @a
+befehl kill @e[type=!player]
+anker 200 200
+buehne 34
+befehl execute positioned $x $y $z run summon kataklysmen:riss_eingang ~-26 ~ ~ {event:"ewiger_winter"}
+befehl execute positioned $x $y $z run summon kataklysmen:riss_eingang ~-13 ~ ~ {event:"aschesommer"}
+befehl execute positioned $x $y $z run summon kataklysmen:riss_eingang ~0 ~ ~ {event:"sturmfront"}
+befehl execute positioned $x $y $z run summon kataklysmen:riss_eingang ~13 ~ ~ {event:"wucherung"}
+befehl execute positioned $x $y $z run summon kataklysmen:riss_eingang ~26 ~ ~ {event:"ewige_nacht"}
+kamera 0 5 30 180 0
+warte 60
+bild r0_alle
+kamera -26 3 10.5 180 -8
+warte 40
+bild r1_ewiger_winter
+kamera -13 3 10.5 180 -8
+warte 40
+bild r2_aschesommer
+kamera 0 3 10.5 180 -8
+warte 40
+bild r3_sturmfront
+kamera 13 3 10.5 180 -8
+warte 40
+bild r4_wucherung
+kamera 26 3 10.5 180 -8
+warte 40
+bild r5_ewige_nacht
+befehl time set 18000
+warte 20
+bild r6_nacht_dunkel
+ende

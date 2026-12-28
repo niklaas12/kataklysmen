@@ -252,6 +252,11 @@ public class UrwuchsArena extends PlanArena {
     // ------------------------------------------------------------------ Springpilze
 
     @Override
+    public boolean verteilt() {
+        return true;
+    }
+
+    @Override
     protected ParticleOptions aufwindPartikel() {
         return ParticleTypes.TOTEM_OF_UNDYING;
     }

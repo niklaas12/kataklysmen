@@ -47,6 +47,8 @@ public final class Ebenen {
     /** So lange bleibt er danach auf einer Ebene (Phase 1 bis 3). */
     private static final int[] BLEIBT = {560, 460, 340};
     private static final double FELD_R = 12;
+    /** So weit von ihm landet man, wenn die Felder verteilen ({@link PlanArena#verteilt}). */
+    public static final double ABSTAND = 9;
 
     /** Eine Flaeche mit Zeichen: Nur wer lange genug auf einer stand, nimmt Schaden. */
     private record Feld(Vec3 mitte, long seit, long bis) {
@@ -62,7 +64,7 @@ public final class Ebenen {
     private final List<Feld> felder = new ArrayList<>();
     private long geladenAb, geladenBis, wechselAb = -1, folgtAb;
     private int verzug;
-    @Nullable private Vec3 ziel;
+    @Nullable private Vec3 ziel, gemieden;
 
     public Ebenen(AufgabenBoss b, ParticleOptions funken, SoundEvent ton) {
         this.b = b;
@@ -281,7 +283,18 @@ public final class Ebenen {
     private void felder(ServerLevel l, PlanArena a) {
         Vec3 er = ziel == null ? b.position() : ziel;
         Stock dort = stock(a, er.y);
-        a.felderLaden(l, this::meidet, (von, q) -> Math.hypot(q.x - von.x, q.z - von.z) + 0.7 * Math.hypot(q.x - er.x, q.z - er.z) + (stock(a, q.y) == dort ? 0 : 14));
+        if (a.verteilt()) {
+            if (!er.equals(gemieden)) a.felderMeiden(er, ABSTAND);
+            gemieden = er;
+            List<Vec3> alle = a.sprungfelder();
+            a.felderLaden(l, this::meidet, (von, q) -> {
+                double weit = Math.hypot(q.x - von.x, q.z - von.z), bei = q.distanceTo(er);
+                // Mitten zu ihm nur, wenn es nicht anders geht, und nicht viele Felder auf dieselbe Stelle
+                double r = weit + (bei < ABSTAND ? 60 : 0) + 18 * a.geladeneFelder().stream().filter(w -> !w.ort().equals(von) && w.ziel().distanceTo(q) < 6).count();
+                // Jedes dritte Feld fuehrt in seine Naehe, damit man auch wieder an ihn herankommt
+                return alle.indexOf(von) % 3 == 0 ? r + 0.9 * bei + (stock(a, q.y) == dort ? 0 : 8) : r;
+            });
+        } else a.felderLaden(l, this::meidet, (von, q) -> Math.hypot(q.x - von.x, q.z - von.z) + 0.7 * Math.hypot(q.x - er.x, q.z - er.z) + (stock(a, q.y) == dort ? 0 : 14));
         if (b.jetzt % 20 == 0) for (PlanArena.Wurf w : a.geladeneFelder()) b.zeichen(KampfEffekt.Art.RING, Telegraph.GRUEN, w.ort(), PlanArena.FELD_R + 0.4, 0.9, 0, 20);
     }
 }

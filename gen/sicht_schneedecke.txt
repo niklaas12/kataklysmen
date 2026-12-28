@@ -1,0 +1,27 @@
+# Schneedecke in warmen Biomen: vorher, nach einer Minute Ewigem Winter: bash werkzeuge/sicht.sh ../gen/sicht_schneedecke.txt
+welt vorschau 4242
+befehl kataklysmen phase cooldown
+befehl time set 6000
+befehl weather clear
+biom minecraft:desert
+kamera 0 12 0 0 25
+warte 100
+bild s1_wueste_vorher
+befehl kataklysmen start ewiger_winter
+befehl kataklysmen phase active
+befehl kataklysmen puls ruhe
+warte 1250
+bild s2_wueste
+befehl kataklysmen puls sturm
+warte 200
+bild s3_wueste_sturm
+befehl kataklysmen puls ruhe
+biom minecraft:jungle
+kamera 0 14 0 0 25
+warte 200
+bild s4_dschungel
+befehl kataklysmen puls sturm
+warte 160
+bild s5_dschungel_sturm
+befehl kataklysmen phase cooldown
+ende

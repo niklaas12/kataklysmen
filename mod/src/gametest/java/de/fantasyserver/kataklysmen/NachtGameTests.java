@@ -415,7 +415,7 @@ public final class NachtGameTests {
         check(h, Math.abs(b.hunger() - soll) < 1e-4f, "Gefressenes Licht " + soll + ", ist " + b.hunger());
         double wachstum = 1 + KataklysmenConfig.HUNGER_WACHSTUM.get() * soll;
         check(h, Math.abs(b.getAttributeValue(Attributes.SCALE) - wachstum) < 1e-4, "Er waechst mit dem Licht, scale " + b.getAttributeValue(Attributes.SCALE));
-        double schaden = KataklysmenConfig.LICHTSCHLINGER_WERTE.schaden().get() * (1 + KataklysmenConfig.HUNGER_STAERKE.get() * soll);
+        double schaden = KataklysmenConfig.LICHTSCHLINGER_WERTE.schaden().get() * (1 + de.fantasyserver.kataklysmen.boss.Skalierung.schaerfeSchaden(0)) * (1 + KataklysmenConfig.HUNGER_STAERKE.get() * soll);
         check(h, Math.abs(b.getAttributeValue(Attributes.ATTACK_DAMAGE) - schaden) < 1e-3, "Er wird staerker, Schaden " + b.getAttributeValue(Attributes.ATTACK_DAMAGE));
         float ohne = treffer(b, p, 4f);
         check(h, ohne > 0 && Math.abs(mit / ohne - (1 + n * schwaeche)) < 0.01f, "Altar-Schwaeche: x" + (1 + n * schwaeche) + ", ist " + (mit / ohne));

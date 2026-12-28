@@ -12,7 +12,7 @@ public final class KataklysmenConfig {
     public static final ModConfigSpec SPEC;
 
     /** Werte eines Bosses auf der ersten Weltstufe mit einem Spieler. Weltstufe und Teilnehmer vervielfachen Leben und Schaden (boss/Skalierung). */
-    public record BossWerte(ModConfigSpec.DoubleValue leben, ModConfigSpec.DoubleValue schaden, ModConfigSpec.DoubleValue ruestung, ModConfigSpec.DoubleValue haerte) {}
+    public record BossWerte(ModConfigSpec.DoubleValue leben, ModConfigSpec.DoubleValue schaden, ModConfigSpec.DoubleValue ruestung, ModConfigSpec.DoubleValue haerte, ModConfigSpec.DoubleValue schaerfe) {}
 
     // ---- Ablauf
     public static final ModConfigSpec.BooleanValue ENABLED;
@@ -73,6 +73,7 @@ public final class KataklysmenConfig {
     public static final ModConfigSpec.IntValue WETTER_ABGLEICH_TICKS;
     public static final ModConfigSpec.BooleanValue KALENDER_FESTHALTEN;
     public static final ModConfigSpec.BooleanValue WETTER_STEUERN;
+    public static final ModConfigSpec.BooleanValue SCHNEEDECKE_UEBERALL;
 
     // ---- Kolonien
     public static final ModConfigSpec.DoubleValue KOLONIEWACHSTUM_WINTER;
@@ -102,6 +103,7 @@ public final class KataklysmenConfig {
     public static final ModConfigSpec.ConfigValue<List<? extends Number>> STUFE_SCHADEN;
     public static final ModConfigSpec.ConfigValue<List<? extends Number>> STUFE_RUESTUNGSDURCHSCHLAG;
     public static final ModConfigSpec.ConfigValue<List<? extends Number>> STUFE_SCHUTZDURCHSCHLAG;
+    public static final ModConfigSpec.ConfigValue<List<? extends Number>> SCHAERFE_SCHADEN, SCHAERFE_RUESTUNG, SCHAERFE_SCHUTZ;
     public static final ModConfigSpec.IntValue BOSS_ERFAHRUNG;
     public static final ModConfigSpec.BooleanValue KAMPFPROTOKOLL;
     public static final ModConfigSpec.IntValue SETZLINGE_MAX;
@@ -424,6 +426,7 @@ public final class KataklysmenConfig {
         WETTER_ABGLEICH_TICKS = b.comment("Abstand des Wetter-Abgleichs Soll/Ist in Ticks").defineInRange("wetterAbgleichTicks", 100, 20, 6000);
         KALENDER_FESTHALTEN = b.comment("Jahreszeit waehrend saisongebundener Events festhalten (Ecliptic Seasons)").define("kalenderFesthalten", true);
         WETTER_STEUERN = b.comment("Event-Wetter setzen und halten").define("wetterSteuern", true);
+        SCHNEEDECKE_UEBERALL = b.comment("Im Ewigen Winter liegt auch in warmen Biomen Schnee (nur Anzeige ueber Ecliptic Seasons, es werden keine Bloecke gesetzt)").define("schneedeckeUeberall", true);
         b.pop();
 
         b.comment("MineColonies (Abschnitt 8)").push("kolonien");
@@ -460,6 +463,12 @@ public final class KataklysmenConfig {
         STUFE_SCHADEN = b.comment("Vielfaches des Grundschadens je Weltstufe").defineList("stufeSchaden", List.of(1.0, 1.36, 2.07, 3.14, 5.29), () -> 1.0, o -> o instanceof Number);
         STUFE_RUESTUNGSDURCHSCHLAG = b.comment("Zusaetzlicher Ruestungsdurchschlag je Weltstufe (Apothic Attributes, armor_pierce)").defineList("stufeRuestungsdurchschlag", List.of(0.0, 0.0, 5.0, 10.0, 15.0), () -> 0.0, o -> o instanceof Number);
         STUFE_SCHUTZDURCHSCHLAG = b.comment("Zusaetzlicher Durchschlag gegen Schutz-Verzauberungen je Weltstufe (Apothic Attributes, prot_pierce)").defineList("stufeSchutzdurchschlag", List.of(0.0, 0.0, 0.0, 5.0, 10.0), () -> 0.0, o -> o instanceof Number);
+        SCHAERFE_SCHADEN = b.comment("Schaerfe: so viel mehr Schaden machen die Bosse je Weltstufe (0.2 = 20 Prozent), auch mindestens (stufeTrefferMinAnteil) und in Zonen. Jeder Boss nimmt davon nur seinen Anteil, siehe schaerfe bei seinen Werten.")
+                .defineList("schaerfeSchaden", List.of(0.05, 0.06, 0.07, 0.08, 0.1), () -> 0.0, o -> o instanceof Number);
+        SCHAERFE_RUESTUNG = b.comment("Schaerfe: diesen Anteil der Ruestung uebergehen die Bosse je Weltstufe (Apothic Attributes, armor_shred), zusaetzlich zu stufeRuestungsdurchschlag. Ruestungshaerte bremst das.")
+                .defineList("schaerfeRuestungAnteil", List.of(0.03, 0.05, 0.08, 0.1, 0.12), () -> 0.0, o -> o instanceof Number);
+        SCHAERFE_SCHUTZ = b.comment("Schaerfe: diesen Anteil der Schutz-Verzauberungen uebergehen die Bosse je Weltstufe (Apothic Attributes, prot_shred), zusaetzlich zu stufeSchutzdurchschlag")
+                .defineList("schaerfeSchutzAnteil", List.of(0.0, 0.03, 0.05, 0.08, 0.1), () -> 0.0, o -> o instanceof Number);
         BOSS_ERFAHRUNG = b.comment("Erfahrungspunkte fuer jeden Teilnehmer nach dem Sieg. Startwert.").defineInRange("erfahrung", 300, 0, 100000);
         KAMPFPROTOKOLL = b.comment("Jeden Bosskampf fuer die Balance in logs/kataklysmen-kaempfe.log festhalten (Dauer je Phase, Schaden, Tode, Aufgaben)").define("kampfprotokoll", true);
         SETZLINGE_MAX = b.comment("Gleichzeitige Setzlinge des Urwuchses. Platzhalter.").defineInRange("setzlingeMax", 6, 0, 64);
@@ -483,7 +492,7 @@ public final class KataklysmenConfig {
                 .defineList("stufeTrefferMinAnteil", List.of(0.0, 0.03, 0.06, 0.1, 0.15), () -> 0.0, o -> o instanceof Number);
         STUFE_NACHSETZEN_SEK = b.comment("Nachsetzen: So oft schlaegt der Boss je Weltstufe zusaetzlich zum laufenden Angriff bei den Spielern ein, drei weisse Kreise kurz nacheinander, vor allem dort, wohin sie laufen (Sekunden). 0 = nie. Waehrend Aufgaben und des Finales ruht es.")
                 .defineList("stufeNachsetzenSek", List.of(0.0, 10.0, 8.0, 7.0, 6.0), () -> 0.0, o -> o instanceof Number);
-        STUFE_WUNDE = b.comment("Wunde: Nach einem Treffer des Bosses kommen vier Sekunden lang je Sekunde hoechstens so viel Leben und Schutzherzen zurueck, als Anteil am Leben des Spielers, je Weltstufe. 1 = praktisch ohne Grenze. Bremst Lebensraub mit sehr starken Waffen.").defineList("stufeWundeHeilungAnteil", List.of(1.0, 0.4, 0.15, 0.06, 0.03), () -> 1.0, o -> o instanceof Number);
+        STUFE_WUNDE = b.comment("Wunde: Nach einem Treffer des Bosses kommt vier Sekunden lang je Sekunde hoechstens so viel Leben zurueck, als Anteil am Leben des Spielers, je Weltstufe. Schutzherzen (Absorption) wachsen in dieser Zeit gar nicht nach. 1 = keine Wunde. Bremst Lebensraub mit sehr starken Waffen.").defineList("stufeWundeHeilungAnteil", List.of(1.0, 0.4, 0.15, 0.06, 0.03), () -> 1.0, o -> o instanceof Number);
         STUFE_FEHLSCHLAG = b.comment("Eine verfehlte Aufgabe nimmt je Weltstufe mindestens diesen Anteil am Leben der Betroffenen, Ruestung und Schutz helfen nicht dagegen. Sie toetet nie (debuffMinLeben). Bei Koop-Angriffen teilen sich die Aufgaben den Anteil zum groessten Teil.")
                 .defineList("stufeFehlschlagAnteil", List.of(0.08, 0.14, 0.2, 0.28, 0.35), () -> 0.0, o -> o instanceof Number);
         STUFE_SPANNUNG = b.comment("Alle Bosse: Auf einer aufgeladenen Ebene verliert man je Sekunde diesen Anteil am Leben, je Weltstufe. Ruestung und Schutz helfen nicht dagegen, wer in der Luft ist, bleibt verschont.")
@@ -531,7 +540,7 @@ public final class KataklysmenConfig {
         b.pop();
 
         b.comment("Das Sturmauge (Abschnitt 17.3). Boss-Werte sind Platzhalter, beim Testen abstimmen.").push("sturmauge");
-        STURMAUGE_WERTE = bossWerte(b, 2200.0, 36.0, 10.0, 2.0);
+        STURMAUGE_WERTE = bossWerte(b, 2200.0, 36.0, 10.0, 2.0, 1.0);
         STURMAUGE_PHASE2_AB = b.comment("Phase 2 ab diesem Lebensanteil").defineInRange("phase2Ab", 0.66, 0.0, 1.0);
         STURMAUGE_PHASE3_AB = b.comment("Phase 3 ab diesem Lebensanteil").defineInRange("phase3Ab", 0.33, 0.0, 1.0);
         STURZ_SCHADEN = b.comment("Wer ins Leere oder in den Sturm faellt, landet mit diesem Schaden wieder am Eingang").defineInRange("absturzSchaden", 9.0, 0.0, 1000.0);
@@ -564,7 +573,7 @@ public final class KataklysmenConfig {
         b.pop();
 
         b.comment("Das Winterherz (Abschnitt 17.1). Boss-Werte sind Platzhalter, beim Testen abstimmen.").push("winterherz");
-        WINTERHERZ_WERTE = bossWerte(b, 2400.0, 38.0, 12.0, 4.0);
+        WINTERHERZ_WERTE = bossWerte(b, 2400.0, 38.0, 12.0, 4.0, 0.25);
         WINTERHERZ_PHASE2_AB = b.comment("Phase 2 ab diesem Lebensanteil (die Huelle bricht)").defineInRange("phase2Ab", 0.66, 0.0, 1.0);
         WINTERHERZ_PHASE3_AB = b.comment("Phase 3 ab diesem Lebensanteil (der Kern zerbricht in Splitter)").defineInRange("phase3Ab", 0.33, 0.0, 1.0);
         SAEULEN_LEBEN = b.comment("Leben einer Frostsaeule (Phase 1). Sie schmilzt nur durch Feuer. Waechst mit der Weltstufe.").defineInRange("frostsaeuleLeben", 60.0, 1.0, 100000.0);
@@ -604,7 +613,7 @@ public final class KataklysmenConfig {
         b.pop();
 
         b.comment("Der Glutfuerst (Abschnitt 17.2). Boss-Werte sind Platzhalter, beim Testen abstimmen.").push("glutfuerst");
-        GLUTFUERST_WERTE = bossWerte(b, 2600.0, 42.0, 14.0, 6.0);
+        GLUTFUERST_WERTE = bossWerte(b, 2600.0, 42.0, 14.0, 6.0, 1.0);
         GLUTFUERST_PHASE2_AB = b.comment("Phase 2 ab diesem Lebensanteil (schnellere Lavaschuebe, Hitzezone)").defineInRange("phase2Ab", 0.66, 0.0, 1.0);
         GLUTFUERST_PHASE3_AB = b.comment("Phase 3 ab diesem Lebensanteil (die Kranbruecke stuerzt ein, er springt oefter)").defineInRange("phase3Ab", 0.33, 0.0, 1.0);
         MAGIE_ANTEIL = b.comment("Anteil des Boss-Schadens, der magisch ist (Feuerimmunitaet der Origins hilft dagegen nicht)").defineInRange("magieAnteil", 0.5, 0.0, 1.0);
@@ -647,7 +656,7 @@ public final class KataklysmenConfig {
         b.pop();
 
         b.comment("Der Urwuchs (Abschnitt 17.4). Boss-Werte sind Platzhalter, beim Testen abstimmen.").push("urwuchs");
-        URWUCHS_WERTE = bossWerte(b, 2700.0, 40.0, 14.0, 4.0);
+        URWUCHS_WERTE = bossWerte(b, 2700.0, 40.0, 14.0, 4.0, 1.0);
         URWUCHS_PHASE2_AB = b.comment("Phase 2 ab diesem Lebensanteil (das Glas birst, der Boss waechst, Dornen ueberwuchern Zonen, Setzlinge)").defineInRange("phase2Ab", 0.66, 0.0, 1.0);
         URWUCHS_PHASE3_AB = b.comment("Phase 3 ab diesem Lebensanteil (die Bluete ist offen, Sporenstoesse)").defineInRange("phase3Ab", 0.33, 0.0, 1.0);
         KNOTEN_ANZAHL = b.comment("Phase 1: Wurzelknoten im Wurzelnetz").defineInRange("knoten", 6, 0, 6);
@@ -694,7 +703,7 @@ public final class KataklysmenConfig {
         b.pop();
 
         b.comment("Der Lichtschlinger (Abschnitt 17.5). Boss-Werte sind Platzhalter, beim Testen abstimmen.").push("lichtschlinger");
-        LICHTSCHLINGER_WERTE = bossWerte(b, 2500.0, 38.0, 10.0, 2.0);
+        LICHTSCHLINGER_WERTE = bossWerte(b, 2500.0, 38.0, 10.0, 2.0, 1.0);
         LICHTSCHLINGER_PHASE2_AB = b.comment("Phase 2 ab diesem Lebensanteil (die Fackeln gehen aus)").defineInRange("phase2Ab", 0.66, 0.0, 1.0);
         LICHTSCHLINGER_PHASE3_AB = b.comment("Phase 3 ab diesem Lebensanteil (alle Altaere erloeschen, der Kern liegt frei)").defineInRange("phase3Ab", 0.33, 0.0, 1.0);
         ALTAR_ANZAHL = b.comment("Altaere des Tempels").defineInRange("altaere", 4, 0, 16);
@@ -742,11 +751,12 @@ public final class KataklysmenConfig {
     }
 
     /** Grundwerte eines Bosses. Massstab sind die Erstgeborenen aus Wesen der Fremde (auf Haven 2520 Leben, 44,8 Schaden). */
-    private static BossWerte bossWerte(ModConfigSpec.Builder b, double leben, double schaden, double ruestung, double haerte) {
+    private static BossWerte bossWerte(ModConfigSpec.Builder b, double leben, double schaden, double ruestung, double haerte, double schaerfe) {
         return new BossWerte(
                 b.comment("Leben auf der ersten Weltstufe (Haven) mit einem Spieler. Weltstufe und Teilnehmer vervielfachen es (bosse.stufeLeben, bosse.bossLebenProSpieler).").defineInRange("grundLeben", leben, 1.0, 1000000.0),
                 b.comment("Schaden auf der ersten Weltstufe mit einem Spieler, jeder Angriff macht einen Teil oder ein Vielfaches davon").defineInRange("grundSchaden", schaden, 0.0, 100000.0),
                 b.comment("Ruestung").defineInRange("ruestung", ruestung, 0.0, 1000.0),
-                b.comment("Ruestungshaerte").defineInRange("ruestungshaerte", haerte, 0.0, 1000.0));
+                b.comment("Ruestungshaerte").defineInRange("ruestungshaerte", haerte, 0.0, 1000.0),
+                b.comment("Diesen Anteil der Schaerfe (bosse.schaerfeSchaden, schaerfeRuestungAnteil, schaerfeSchutzAnteil) bekommt dieser Boss: 1 = ganz, 0 = keine").defineInRange("schaerfe", schaerfe, 0.0, 5.0));
     }
 }

@@ -55,7 +55,7 @@ import java.util.List;
  * <li>Leicht gruenliches, warmes Licht und feuchter Dunst (Nebelfarbe, kuerzere Sicht, DH-Fernnebel), gelbe
  * Pollenwolken, bei starker Pollen-Belastung ein Schleier auf dem Bildschirm (ab {@code sichtAb}).</li>
  * <li>Summen, Rascheln, leises Knacken nahe Ranken (Platzhalter-Sounds).</li>
- * <li>Hinweis (Abschnitt 7): Alle Sporen stroemen langsam zum Riss, Leuchtpartikel ueber Pflanzen sind in dieser
+ * <li>Hinweis (Abschnitt 7): Alle Sporen stroemen vom Riss weg, Leuchtpartikel ueber Pflanzen sind in dieser
  * Richtung dichter, nahe am Riss steht eine grosse Bluete am Horizont.</li>
  * </ul>
  */
@@ -87,8 +87,7 @@ public final class WucherungClient {
 
     /** Hinweis-Zug 0-1 (wie bei Winter und Asche): naeher = staerker. */
     private static float zug() {
-        if (Float.isNaN(ClientState.hintYaw())) return 0f;
-        return Mth.clamp(ClientState.hint() * (0.5f + 0.5f * ClientState.near()), 0f, 1f);
+        return ClientState.zug();
     }
 
     /** Sporendichte des Bioms: Wald 1, ohne Niederschlag (Wueste, Tafelberge, Savanne) fast keine, sonst mittel. */
@@ -117,8 +116,7 @@ public final class WucherungClient {
         boolean sturm = ClientState.storm();
         bluete += ((sturm ? 1f : 0f) - bluete) * 0.01f;
         wanderYaw += (RANDOM.nextFloat() - 0.5f) * 2f;
-        float hy = ClientState.hintYaw(), z = zug();
-        float driftYaw = Float.isNaN(hy) ? wanderYaw : wanderYaw + Mth.wrapDegrees(hy - wanderYaw) * z;
+        float hy = ClientState.hintYaw(), z = zug(), driftYaw = ClientState.vomRiss(mc.player.getX(), mc.player.getZ(), wanderYaw);
 
         partikel(mc.level, mc.player, aussen, driftYaw, z);
         float zielAlpha = !Float.isNaN(hy) && ClientState.near() > 0.9f ? 0.6f * Mth.clamp(aussen * 1.5f, 0f, 1f) : 0f;
@@ -129,8 +127,8 @@ public final class WucherungClient {
     private static void partikel(ClientLevel level, LocalPlayer p, float aussen, float driftYaw, float zug) {
         float pf = ClientState.particleFactor();
         float dichte = bewuchs(level.getBiome(p.blockPosition()));
-        // Leuchtende Sporen: steigen vom Boden auf und stroemen langsam zum Riss
-        Vec3 drift = richtung(driftYaw).scale(0.01 + 0.015 * zug);
+        // Leuchtende Sporen: steigen vom Boden auf, der Riss blaest sie vor sich her
+        Vec3 drift = richtung(driftYaw).scale(0.015 + 0.02 * zug);
         int n = Math.round(Mth.lerp(bluete, 3f, 12f) * aussen * pf * dichte);
         for (int i = 0; i < n; i++) {
             double x = p.getX() + (RANDOM.nextDouble() * 2 - 1) * 16, zz = p.getZ() + (RANDOM.nextDouble() * 2 - 1) * 16;
