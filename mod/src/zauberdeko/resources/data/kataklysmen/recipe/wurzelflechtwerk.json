@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "###",
+    "#x#",
+    "###"
+  ],
+  "key": {
+    "#": {
+      "item": "minecraft:mangrove_roots"
+    },
+    "x": {
+      "item": "kataklysmen:wuchersporen"
+    }
+  },
+  "result": {
+    "id": "kataklysmen:wurzelflechtwerk",
+    "count": 8
+  }
+}

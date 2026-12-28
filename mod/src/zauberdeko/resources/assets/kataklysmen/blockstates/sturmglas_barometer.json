@@ -1,0 +1,49 @@
+{
+  "variants": {
+    "facing=north,wetter=0": {
+      "model": "kataklysmen:block/sturmglas_barometer_0"
+    },
+    "facing=east,wetter=0": {
+      "model": "kataklysmen:block/sturmglas_barometer_0",
+      "y": 90
+    },
+    "facing=south,wetter=0": {
+      "model": "kataklysmen:block/sturmglas_barometer_0",
+      "y": 180
+    },
+    "facing=west,wetter=0": {
+      "model": "kataklysmen:block/sturmglas_barometer_0",
+      "y": 270
+    },
+    "facing=north,wetter=1": {
+      "model": "kataklysmen:block/sturmglas_barometer_1"
+    },
+    "facing=east,wetter=1": {
+      "model": "kataklysmen:block/sturmglas_barometer_1",
+      "y": 90
+    },
+    "facing=south,wetter=1": {
+      "model": "kataklysmen:block/sturmglas_barometer_1",
+      "y": 180
+    },
+    "facing=west,wetter=1": {
+      "model": "kataklysmen:block/sturmglas_barometer_1",
+      "y": 270
+    },
+    "facing=north,wetter=2": {
+      "model": "kataklysmen:block/sturmglas_barometer_2"
+    },
+    "facing=east,wetter=2": {
+      "model": "kataklysmen:block/sturmglas_barometer_2",
+      "y": 90
+    },
+    "facing=south,wetter=2": {
+      "model": "kataklysmen:block/sturmglas_barometer_2",
+      "y": 180
+    },
+    "facing=west,wetter=2": {
+      "model": "kataklysmen:block/sturmglas_barometer_2",
+      "y": 270
+    }
+  }
+}

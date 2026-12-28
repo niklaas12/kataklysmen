@@ -1,0 +1,99 @@
+# Diener der Bosse (0.4.2): Ring und eine Welle bei jedem Boss
+# Aufruf: GRENZE=400 bash werkzeuge/sicht.sh ../gen/sicht_diener.txt
+welt vorschau 4242
+befehl gamemode spectator @a
+befehl kataklysmen phase cooldown
+befehl time set 6000
+befehl weather clear
+befehl effect clear @a
+anker 0 0
+befehl gamemode creative @a
+befehl difficulty normal
+befehl kataklysmen start sturmfront
+befehl kataklysmen phase active
+befehl kataklysmen arena
+warte 30
+befehl kataklysmen boss 100
+angriff -
+warte 105
+ort 0 0 -12 0 10
+warte 8
+diener
+warte 12
+bild di_0_ring
+warte 18
+diener zaehlen
+bild di_0_da
+befehl kataklysmen phase cooldown
+warte 10
+befehl kataklysmen start ewiger_winter
+befehl kataklysmen phase active
+befehl kataklysmen arena
+warte 30
+befehl kataklysmen boss 100
+angriff -
+warte 105
+ort 0 0 -16 0 8
+warte 8
+diener
+warte 12
+bild di_1_ring
+warte 18
+diener zaehlen
+bild di_1_da
+befehl kataklysmen phase cooldown
+warte 10
+befehl kataklysmen start aschesommer
+befehl kataklysmen phase active
+befehl kataklysmen arena
+warte 30
+befehl kataklysmen boss 100
+angriff -
+warte 105
+blick 14 0 25
+warte 8
+diener
+warte 12
+bild di_2_ring
+warte 18
+diener zaehlen
+bild di_2_da
+befehl kataklysmen phase cooldown
+warte 10
+befehl kataklysmen start wucherung
+befehl kataklysmen phase active
+befehl kataklysmen arena
+warte 30
+befehl kataklysmen boss 100
+angriff -
+warte 105
+blick 14 0 25
+warte 8
+diener
+warte 12
+bild di_3_ring
+warte 18
+diener zaehlen
+bild di_3_da
+befehl kataklysmen phase cooldown
+warte 10
+befehl kataklysmen start ewige_nacht
+befehl kataklysmen phase active
+befehl kataklysmen arena
+warte 30
+befehl kataklysmen boss 100
+angriff -
+warte 105
+blick 14 0 25
+warte 8
+diener
+warte 12
+bild di_4_ring
+warte 18
+diener zaehlen
+bild di_4_da
+befehl kataklysmen phase cooldown
+warte 10
+befehl difficulty peaceful
+warte 4
+ende

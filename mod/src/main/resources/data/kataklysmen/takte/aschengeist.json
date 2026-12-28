@@ -1,0 +1,26 @@
+{
+ "ruhe": {
+  "dauer": 50,
+  "schleife": true,
+  "marken": {},
+  "orte": {},
+  "werte": {}
+ },
+ "gehen": {
+  "dauer": 24,
+  "schleife": true,
+  "marken": {},
+  "orte": {},
+  "werte": {}
+ },
+ "sturz": {
+  "dauer": 34,
+  "schleife": false,
+  "marken": {
+   "treffer": 14,
+   "ende": 24
+  },
+  "orte": {},
+  "werte": {}
+ }
+}

@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "kataklysmen:block/trophaee_winterherz"
+    },
+    "facing=east": {
+      "model": "kataklysmen:block/trophaee_winterherz",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "kataklysmen:block/trophaee_winterherz",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "kataklysmen:block/trophaee_winterherz",
+      "y": 270
+    }
+  }
+}

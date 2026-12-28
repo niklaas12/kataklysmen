@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "kataklysmen:block/trophaee_urwuchs"
+    },
+    "facing=east": {
+      "model": "kataklysmen:block/trophaee_urwuchs",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "kataklysmen:block/trophaee_urwuchs",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "kataklysmen:block/trophaee_urwuchs",
+      "y": 270
+    }
+  }
+}

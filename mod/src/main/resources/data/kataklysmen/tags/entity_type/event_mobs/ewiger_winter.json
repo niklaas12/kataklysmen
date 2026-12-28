@@ -1,5 +1,7 @@
 {
   "values": [
+    "kataklysmen:frostling",
+    "kataklysmen:eiskoloss",
     "minecraft:stray",
     { "id": "friendsandfoes:iceologer", "required": false },
     { "id": "yungscavebiomes:ice_cube", "required": false },

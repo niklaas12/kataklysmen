@@ -1,0 +1,60 @@
+# Die fuenf Risse nebeneinander: bash werkzeuge/sicht.sh ../gen/sicht_risse.txt
+welt vorschau 4242
+befehl time set 6000
+befehl weather clear
+befehl effect clear @a
+befehl kill @e[type=!player]
+anker 200 200
+buehne 26
+befehl execute positioned $x $y $z run summon kataklysmen:riss_eingang ~-18 ~ ~ {event:"ewiger_winter"}
+befehl execute positioned $x $y $z run summon kataklysmen:riss_eingang ~-9 ~ ~ {event:"aschesommer"}
+befehl execute positioned $x $y $z run summon kataklysmen:riss_eingang ~0 ~ ~ {event:"sturmfront"}
+befehl execute positioned $x $y $z run summon kataklysmen:riss_eingang ~9 ~ ~ {event:"wucherung"}
+befehl execute positioned $x $y $z run summon kataklysmen:riss_eingang ~18 ~ ~ {event:"ewige_nacht"}
+kamera 0 3 22 180 2
+warte 60
+bild risse_tag
+kamera -18 1 6.5 180 -6
+warte 50
+bild riss_ewiger_winter
+kamera -9 1 6.5 180 -6
+warte 50
+bild riss_aschesommer
+kamera 0 1 6.5 180 -6
+warte 50
+bild riss_sturmfront
+kamera 9 1 6.5 180 -6
+warte 50
+bild riss_wucherung
+kamera 18 1 6.5 180 -6
+warte 50
+bild riss_ewige_nacht
+kamera -12 2 7 150 -2
+warte 60
+bild riss_seite
+befehl time set 18000
+kamera -16 1 5 160 -8
+warte 40
+bild riss_nacht_ewiger_winter
+kamera -7 1 5 160 -8
+warte 40
+bild riss_nacht_aschesommer
+kamera 2 1 5 160 -8
+warte 40
+bild riss_nacht_sturmfront
+kamera 11 1 5 160 -8
+warte 40
+bild riss_nacht_wucherung
+kamera 20 1 5 160 -8
+warte 40
+bild riss_nacht_ewige_nacht
+befehl kill @e[type=kataklysmen:riss_eingang]
+befehl time set 13000
+kamera 0 1 7 180 -4
+warte 30
+befehl execute positioned $x $y $z run summon kataklysmen:riss_eingang ~ ~ ~ {event:"ewiger_winter"}
+warte 4
+bild oeffnet_1
+warte 4
+bild oeffnet_2
+ende

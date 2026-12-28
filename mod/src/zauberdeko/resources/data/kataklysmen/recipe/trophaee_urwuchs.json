@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "xxx",
+    "xgx",
+    "bbb"
+  ],
+  "key": {
+    "x": {
+      "item": "kataklysmen:wuchersporen"
+    },
+    "g": {
+      "item": "minecraft:gold_block"
+    },
+    "b": {
+      "item": "kataklysmen:wurzelflechtwerk"
+    }
+  },
+  "result": {
+    "id": "kataklysmen:trophaee_urwuchs",
+    "count": 1
+  }
+}

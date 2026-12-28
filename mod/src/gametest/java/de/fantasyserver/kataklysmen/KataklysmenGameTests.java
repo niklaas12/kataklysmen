@@ -388,10 +388,12 @@ public final class KataklysmenGameTests {
         var winter = de.fantasyserver.kataklysmen.core.EventMobs.auswahl(EventType.EWIGER_WINTER);
         java.util.Map<String, Integer> gewichte = new java.util.TreeMap<>();
         for (var w : winter) gewichte.put(net.minecraft.world.entity.EntityType.getKey(w.getKey()).toString(), w.getValue());
-        java.util.Map<String, Integer> erwartet = new java.util.TreeMap<>(java.util.Map.of("minecraft:stray", 6));
+        java.util.Map<String, Integer> erwartet = new java.util.TreeMap<>(java.util.Map.of("minecraft:stray", 6, "kataklysmen:frostling", 2, "kataklysmen:eiskoloss", 1));
         if (net.neoforged.fml.ModList.get().isLoaded("irons_spellbooks")) erwartet.put("irons_spellbooks:ice_spider", 1);
         check(h, gewichte.equals(erwartet), "Winter: " + erwartet + " erwartet, ist " + gewichte);
-        check(h, de.fantasyserver.kataklysmen.core.EventMobs.auswahl(EventType.WUCHERUNG).isEmpty(), "Wucherung: leerer Tag");
+        // Jeder Kataklysmus hat zwei eigene Kreaturen
+        for (EventType t : EventType.values())
+            check(h, de.fantasyserver.kataklysmen.core.EventMobs.auswahl(t).stream().filter(w -> w.getKey() != null && net.minecraft.world.entity.EntityType.getKey(w.getKey()).getNamespace().equals("kataklysmen")).count() == 2, t.id() + ": zwei eigene Kreaturen erwartet");
         check(h, net.minecraft.world.entity.EntityType.STRAY.is(de.fantasyserver.kataklysmen.api.KataklysmenApi.eventMobTag(EventType.EWIGER_WINTER)), "Tag ueber die Schnittstelle");
 
         // Spawnregeln: geschlossene dunkle Zelle aus Stein

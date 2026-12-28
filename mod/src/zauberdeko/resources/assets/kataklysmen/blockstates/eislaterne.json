@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "hanging=false": {
+      "model": "kataklysmen:block/eislaterne"
+    },
+    "hanging=true": {
+      "model": "kataklysmen:block/eislaterne_haengend"
+    }
+  }
+}

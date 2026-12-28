@@ -26,6 +26,8 @@ import net.minecraft.world.entity.SpawnGroupData;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.ai.memory.MemoryModuleType;
+import net.minecraft.world.entity.ai.memory.MemoryStatus;
 import net.minecraft.world.entity.monster.Slime;
 import net.minecraft.world.entity.monster.Zombie;
 import net.minecraft.world.level.ClipContext;
@@ -112,10 +114,12 @@ public final class Diener {
     public int welle(ServerLevel l) {
         BossFight f = boss.kampf();
         List<ServerPlayer> spieler = boss.lebende(l);
-        if (f == null || spieler.isEmpty()) return 0;
+        // Auf Friedlich loescht das Spiel Monster sofort wieder
+        if (f == null || spieler.isEmpty() || l.getDifficulty() == net.minecraft.world.Difficulty.PEACEFUL) return 0;
         List<EntityType<?>> arten = new ArrayList<>();
         for (Holder<EntityType<?>> h : BuiltInRegistries.ENTITY_TYPE.getTagOrEmpty(tag(f.type))) arten.add(h.value());
         if (arten.isEmpty()) return 0;
+        alle.keySet().removeIf(id -> !(l.getEntity(id) instanceof Mob m) || !m.isAlive());
         RandomSource z = boss.getRandom();
         int n = 0;
         for (int fehlt = anzahl(boss.stufe(), spieler.size()) - alle.size(); fehlt > 0; fehlt--) {
@@ -180,7 +184,7 @@ public final class Diener {
         if (weite != null) weite.setBaseValue(Math.max(40, weite.getBaseValue()));
         if (!l.addFreshEntity(m)) return null;
         alle.put(m.getUUID(), 0);
-        m.setTarget(naechster(l, m));
+        hetze(m, naechster(l, m));
         double h = m.getBbHeight() / 2, b = m.getBbWidth() / 2;
         l.sendParticles(boss.abschnittPartikel(), ort.x, ort.y + h, ort.z, 24, b, h / 2, b, 0.05);
         l.sendParticles(ParticleTypes.POOF, ort.x, ort.y + h, ort.z, 10, b, h / 2, b, 0.03);
@@ -195,6 +199,12 @@ public final class Diener {
         return r;
     }
 
+    /** Wesen mit Gedaechtnis (Boee) lesen ihr Ziel nur dort. */
+    private static void hetze(Mob m, @Nullable ServerPlayer p) {
+        m.setTarget(p);
+        if (p != null && m.getBrain().checkMemory(MemoryModuleType.ATTACK_TARGET, MemoryStatus.REGISTERED)) m.getBrain().setMemory(MemoryModuleType.ATTACK_TARGET, p);
+    }
+
     private void fuehren(ServerLevel l) {
         for (Iterator<Map.Entry<UUID, Integer>> it = alle.entrySet().iterator(); it.hasNext(); ) {
             Map.Entry<UUID, Integer> e = it.next();
@@ -203,7 +213,7 @@ public final class Diener {
                 continue;
             }
             ServerPlayer p = naechster(l, m);
-            if (p != null && !(m.getTarget() instanceof ServerPlayer t && t.isAlive() && m.distanceToSqr(t) < 24 * 24)) m.setTarget(p);
+            if (p != null && !(m.getTarget() instanceof ServerPlayer t && t.isAlive() && m.distanceToSqr(t) < 24 * 24)) hetze(m, p);
             boolean weit = p == null || Math.abs(p.getY() - m.getY()) > 6 || m.distanceToSqr(p) > 20 * 20;
             e.setValue(weit ? e.getValue() + TAKT : 0);
             if (e.getValue() < GEDULD && m.getY() > boss.kampf().origin.getY() - 13) continue;

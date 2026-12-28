@@ -1,0 +1,157 @@
+# Deko der anderen Mods: NACHBARN=-zd bash werkzeuge/sicht.sh ../gen/sicht_deko_alle.txt
+welt vorschau 4242
+befehl time set 6000
+befehl weather clear
+befehl effect clear @a
+befehl kill @e[type=!player]
+anker 300 300
+befehl execute positioned $x $y $z run fill ~-9 ~-1 ~-4 ~9 ~-1 ~5 minecraft:spruce_planks
+befehl execute positioned $x $y $z run fill ~-9 ~0 ~-4 ~9 ~6 ~5 minecraft:air
+befehl execute positioned $x $y $z run fill ~-8 ~0 ~-4 ~-7 ~4 ~-4 fremde:feuerschuppen
+befehl execute positioned $x $y $z run fill ~-6 ~0 ~-4 ~-5 ~4 ~-4 fremde:wasserschuppen
+befehl execute positioned $x $y $z run fill ~-4 ~0 ~-4 ~-2 ~4 ~-4 fremde:luftschuppen
+befehl execute positioned $x $y $z run fill ~-1 ~0 ~-4 ~0 ~4 ~-4 fremde:erdschuppen
+befehl execute positioned $x $y $z run fill ~1 ~0 ~-4 ~3 ~4 ~-4 fremde:lichtschuppen
+befehl execute positioned $x $y $z run fill ~4 ~0 ~-4 ~5 ~4 ~-4 fremde:schattenschuppen
+befehl execute positioned $x $y $z run fill ~6 ~0 ~-4 ~8 ~4 ~-4 fremde:perlmuttziegel
+befehl execute positioned $x $y $z run setblock ~-7 ~2 ~-3 fremde:drachenschild[facing=south]
+befehl execute positioned $x $y $z run setblock ~-5 ~2 ~-3 fremde:drachenschild[facing=south]
+befehl execute positioned $x $y $z run setblock ~-8 ~0 ~0 fremde:bernsteinlampe[facing=south]
+befehl execute positioned $x $y $z run setblock ~-6 ~0 ~-1 fremde:baerenteppich[facing=south]
+befehl execute positioned $x $y $z run setblock ~-4 ~0 ~0 fremde:wolkenkissen[facing=south]
+befehl execute positioned $x $y $z run setblock ~-2 ~0 ~-1 fremde:mondlaterne
+befehl execute positioned $x $y $z run setblock ~0 ~0 ~0 fremde:feuerschuppen_treppe[facing=north]
+befehl execute positioned $x $y $z run setblock ~2 ~0 ~-1 fremde:glimmpilzlaterne
+befehl execute positioned $x $y $z run setblock ~4 ~0 ~0 fremde:perlmuttziegel_mauer
+befehl execute positioned $x $y $z run setblock ~6 ~0 ~-1 fremde:bernsteinlampe[lit=false]
+befehl execute positioned $x $y $z run fill ~-8 ~4 ~-2 ~8 ~4 ~-2 minecraft:stripped_spruce_log[axis=x]
+befehl execute positioned $x $y $z run setblock ~-7 ~3 ~-2 fremde:geweihleuchter
+befehl execute positioned $x $y $z run setblock ~-4 ~3 ~-2 fremde:knochenspiel
+befehl execute positioned $x $y $z run setblock ~-1 ~3 ~-2 fremde:mondlaterne[hanging=true]
+befehl execute positioned $x $y $z run setblock ~2 ~3 ~-2 fremde:glimmpilzlaterne[hanging=true]
+kamera -3 1.2 5 180 -2
+warte 50
+bild deko_fremde_1
+kamera 4 1.2 5 180 -2
+warte 30
+bild deko_fremde_2
+befehl execute positioned $x $y $z run fill ~-9 ~-1 ~-4 ~9 ~-1 ~5 minecraft:spruce_planks
+befehl execute positioned $x $y $z run fill ~-9 ~0 ~-4 ~9 ~6 ~5 minecraft:air
+befehl execute positioned $x $y $z run fill ~-8 ~0 ~-4 ~-4 ~4 ~-4 nachhall:grabziegel
+befehl execute positioned $x $y $z run fill ~-3 ~0 ~-4 ~2 ~4 ~-4 nachhall:werkstattblech
+befehl execute positioned $x $y $z run fill ~3 ~0 ~-4 ~8 ~4 ~-4 minecraft:deepslate_tiles
+befehl execute positioned $x $y $z run setblock ~-7 ~2 ~-3 nachhall:zahnradschmuck[facing=south]
+befehl execute positioned $x $y $z run setblock ~-5 ~2 ~-3 nachhall:zahnraduhr[facing=south]
+befehl execute positioned $x $y $z run setblock ~-3 ~2 ~-3 nachhall:geweihkranz[facing=south]
+befehl execute positioned $x $y $z run setblock ~-8 ~0 ~0 nachhall:kanopenkrug_schakal[facing=south]
+befehl execute positioned $x $y $z run setblock ~-6 ~0 ~-1 nachhall:kanopenkrug_falke[facing=south]
+befehl execute positioned $x $y $z run setblock ~-4 ~0 ~0 nachhall:kanopenkrug_katze[facing=south]
+befehl execute positioned $x $y $z run setblock ~-2 ~0 ~-1 nachhall:grabkerzen[facing=south]
+befehl execute positioned $x $y $z run setblock ~0 ~0 ~0 nachhall:grabziegel_mauer
+befehl execute positioned $x $y $z run setblock ~2 ~0 ~-1 nachhall:grabkerzen[lit=false]
+befehl execute positioned $x $y $z run fill ~-8 ~4 ~-2 ~8 ~4 ~-2 minecraft:stripped_spruce_log[axis=x]
+befehl execute positioned $x $y $z run setblock ~-7 ~3 ~-2 nachhall:totenglocke
+befehl execute positioned $x $y $z run setblock ~2 ~0 ~-1 nachhall:motivfenster_sonne[east=true,west=true]
+befehl execute positioned $x $y $z run setblock ~3 ~0 ~-1 nachhall:motivfenster_schwinge[east=true,west=true]
+befehl execute positioned $x $y $z run setblock ~4 ~0 ~-1 nachhall:motivfenster_glocke[east=true,west=true]
+befehl execute positioned $x $y $z run setblock ~2 ~1 ~-1 nachhall:motivfenster_zahnrad[east=true,west=true]
+befehl execute positioned $x $y $z run setblock ~3 ~1 ~-1 nachhall:motivfenster_hirsch[east=true,west=true]
+kamera -3 1.2 5 180 -2
+warte 50
+bild deko_nachhall_1
+kamera 4 1.2 5 180 -2
+warte 30
+bild deko_nachhall_2
+befehl execute positioned $x $y $z run fill ~-9 ~-1 ~-4 ~9 ~-1 ~5 minecraft:spruce_planks
+befehl execute positioned $x $y $z run fill ~-9 ~0 ~-4 ~9 ~6 ~5 minecraft:air
+befehl execute positioned $x $y $z run fill ~-8 ~0 ~-4 ~-4 ~4 ~-4 botanik:gewaechshausglas
+befehl execute positioned $x $y $z run fill ~-3 ~0 ~-4 ~2 ~4 ~-4 minecraft:stone_bricks
+befehl execute positioned $x $y $z run fill ~3 ~0 ~-4 ~8 ~4 ~-4 botanik:gewaechshausglas
+befehl execute positioned $x $y $z run setblock ~-7 ~2 ~-3 botanik:rankgitter[facing=south]
+befehl execute positioned $x $y $z run setblock ~-5 ~2 ~-3 botanik:rankgitter[facing=south]
+befehl execute positioned $x $y $z run setblock ~-3 ~2 ~-3 botanik:pflanzregal[facing=south]
+befehl execute positioned $x $y $z run setblock ~-8 ~0 ~0 botanik:saatgutkiste[facing=south]
+befehl execute positioned $x $y $z run setblock ~-6 ~0 ~-1 botanik:giesskanne[facing=south]
+befehl execute positioned $x $y $z run setblock ~-4 ~0 ~0 botanik:terrarium[facing=south]
+befehl execute positioned $x $y $z run setblock ~-2 ~0 ~-1 botanik:pflanzkuebel_lavendel[facing=south]
+befehl execute positioned $x $y $z run setblock ~0 ~0 ~0 botanik:pflanzkuebel_farn[facing=south]
+befehl execute positioned $x $y $z run setblock ~2 ~0 ~-1 botanik:pflanzkuebel_sonnenblume[facing=south]
+befehl execute positioned $x $y $z run setblock ~4 ~0 ~0 botanik:vogelscheuche[facing=south]
+befehl execute positioned $x $y $z run setblock ~6 ~0 ~-1 botanik:terrarium[lit=false]
+befehl execute positioned $x $y $z run fill ~-8 ~4 ~-2 ~8 ~4 ~-2 minecraft:stripped_spruce_log[axis=x]
+befehl execute positioned $x $y $z run setblock ~-7 ~3 ~-2 botanik:blumenampel
+befehl execute positioned $x $y $z run setblock ~-4 ~3 ~-2 botanik:kraeuterbuendel[facing=south]
+kamera -3 1.2 5 180 -2
+warte 50
+bild deko_botanik_1
+kamera 4 1.2 5 180 -2
+warte 30
+bild deko_botanik_2
+befehl execute positioned $x $y $z run fill ~-9 ~-1 ~-4 ~9 ~-1 ~5 minecraft:spruce_planks
+befehl execute positioned $x $y $z run fill ~-9 ~0 ~-4 ~9 ~6 ~5 minecraft:air
+befehl execute positioned $x $y $z run fill ~-8 ~0 ~-4 ~-1 ~4 ~-4 minecraft:bricks
+befehl execute positioned $x $y $z run fill ~0 ~0 ~-4 ~8 ~4 ~-4 minecraft:spruce_planks
+befehl execute positioned $x $y $z run setblock ~-7 ~2 ~-3 brewmaster:krugbord[facing=south]
+befehl execute positioned $x $y $z run setblock ~-5 ~2 ~-3 brewmaster:wirtshausschild[facing=south]
+befehl execute positioned $x $y $z run setblock ~-3 ~2 ~-3 brewmaster:kreidetafel[facing=south]
+befehl execute positioned $x $y $z run setblock ~-1 ~2 ~-3 brewmaster:hopfengirlande[facing=south]
+befehl execute positioned $x $y $z run setblock ~1 ~2 ~-3 brewmaster:hopfengirlande[facing=south]
+befehl execute positioned $x $y $z run setblock ~-8 ~0 ~0 brewmaster:bierkrug[facing=south]
+befehl execute positioned $x $y $z run setblock ~-6 ~0 ~-1 brewmaster:flaschenregal[facing=south]
+befehl execute positioned $x $y $z run setblock ~-4 ~0 ~0 brewmaster:fassstapel[facing=south]
+befehl execute positioned $x $y $z run setblock ~-2 ~0 ~-1 brewmaster:fasstisch[facing=south]
+befehl execute positioned $x $y $z run setblock ~0 ~0 ~0 brewmaster:zapfanlage[facing=south]
+befehl execute positioned $x $y $z run setblock ~2 ~0 ~-1 brewmaster:malzsack[facing=south]
+befehl execute positioned $x $y $z run fill ~-8 ~4 ~-2 ~8 ~4 ~-2 minecraft:stripped_spruce_log[axis=x]
+befehl execute positioned $x $y $z run setblock ~-7 ~3 ~-2 brewmaster:fasslampe
+befehl execute positioned $x $y $z run setblock ~-4 ~3 ~-2 brewmaster:fasslampe[lit=false]
+kamera -3 1.2 5 180 -2
+warte 50
+bild deko_brewmaster_1
+kamera 4 1.2 5 180 -2
+warte 30
+bild deko_brewmaster_2
+befehl execute positioned $x $y $z run fill ~-9 ~-1 ~-4 ~9 ~-1 ~5 minecraft:spruce_planks
+befehl execute positioned $x $y $z run fill ~-9 ~0 ~-4 ~9 ~6 ~5 minecraft:air
+befehl execute positioned $x $y $z run fill ~-8 ~0 ~-4 ~-1 ~4 ~-4 minecraft:stone_bricks
+befehl execute positioned $x $y $z run fill ~0 ~0 ~-4 ~8 ~4 ~-4 minecraft:dark_oak_planks
+befehl execute positioned $x $y $z run setblock ~-7 ~2 ~-3 legenden:wandhalter[facing=south]{Items:[{Slot:0b,id:"legenden:kusanagi",count:1}]}
+befehl execute positioned $x $y $z run setblock ~-5 ~2 ~-3 legenden:wandhalter[facing=south]{Items:[{Slot:0b,id:"legenden:muramasa",count:1},{Slot:1b,id:"legenden:joyeuse",count:1}]}
+befehl execute positioned $x $y $z run setblock ~-3 ~2 ~-3 legenden:wandhalter[facing=south]{Items:[{Slot:0b,id:"legenden:gungnir",count:1}]}
+befehl execute positioned $x $y $z run setblock ~-1 ~2 ~-3 legenden:wandhalter[facing=south]
+befehl execute positioned $x $y $z run setblock ~-8 ~0 ~0 legenden:schwertstein[facing=south]{Items:[{Slot:0b,id:"legenden:excalibur",count:1}]}
+befehl execute positioned $x $y $z run setblock ~-6 ~0 ~-1 legenden:vitrine[facing=south]{Items:[{Slot:0b,id:"legenden:gram",count:1}]}
+befehl execute positioned $x $y $z run setblock ~-4 ~0 ~0 legenden:waffenstaender[facing=south]{Items:[{Slot:0b,id:"legenden:durendal",count:1},{Slot:1b,id:"legenden:gungnir",count:1},{Slot:2b,id:"minecraft:iron_sword",count:1}]}
+befehl execute positioned $x $y $z run setblock ~-2 ~0 ~-1 legenden:runenstein[facing=south]
+befehl execute positioned $x $y $z run setblock ~0 ~0 ~0 legenden:schwertstein[facing=south]
+befehl execute positioned $x $y $z run setblock ~2 ~0 ~-1 legenden:runenstein[lit=false]
+befehl execute positioned $x $y $z run setblock ~4 ~0 ~0 legenden:vitrine[facing=south]{Items:[{Slot:0b,id:"legenden:mjolnir",count:1}]}
+befehl execute positioned $x $y $z run setblock ~6 ~0 ~-1 legenden:waffenstaender[facing=south]{Items:[{Slot:0b,id:"minecraft:diamond_axe",count:1},{Slot:1b,id:"legenden:qinglong",count:1},{Slot:2b,id:"legenden:pangu",count:1}]}
+befehl execute positioned $x $y $z run fill ~-8 ~4 ~-2 ~8 ~4 ~-2 minecraft:stripped_spruce_log[axis=x]
+kamera -3 1.2 5 180 -2
+warte 50
+bild deko_legenden_1
+kamera 4 1.2 5 180 -2
+warte 30
+bild deko_legenden_2
+befehl execute positioned $x $y $z run fill ~-9 ~-1 ~-4 ~9 ~-1 ~5 minecraft:spruce_planks
+befehl execute positioned $x $y $z run fill ~-9 ~0 ~-4 ~9 ~6 ~5 minecraft:air
+befehl execute positioned $x $y $z run fill ~-8 ~0 ~-4 ~-1 ~4 ~-4 fremde_zaratan:hornziegel
+befehl execute positioned $x $y $z run fill ~0 ~0 ~-4 ~8 ~4 ~-4 fremde_zaratan:panzer
+befehl execute positioned $x $y $z run setblock ~-8 ~0 ~0 fremde_zaratan:hornsaeule
+befehl execute positioned $x $y $z run setblock ~-6 ~0 ~-1 fremde_zaratan:schildkroetenfigur[facing=south]
+befehl execute positioned $x $y $z run setblock ~-4 ~0 ~0 fremde_zaratan:panzerschale[facing=south]
+befehl execute positioned $x $y $z run setblock ~-2 ~0 ~-1 fremde_zaratan:panzerlaterne
+befehl execute positioned $x $y $z run setblock ~0 ~0 ~0 fremde_zaratan:hornziegel_mauer
+befehl execute positioned $x $y $z run setblock ~2 ~0 ~-1 fremde_zaratan:panzerschale[lit=false]
+befehl execute positioned $x $y $z run fill ~-8 ~4 ~-2 ~8 ~4 ~-2 minecraft:stripped_spruce_log[axis=x]
+befehl execute positioned $x $y $z run setblock ~-7 ~3 ~-2 fremde_zaratan:moosampel
+befehl execute positioned $x $y $z run setblock ~-4 ~3 ~-2 fremde_zaratan:panzerlaterne[hanging=true]
+befehl execute positioned $x $y $z run setblock ~-1 ~3 ~-2 fremde_zaratan:moosampel[lit=false]
+kamera -3 1.2 5 180 -2
+warte 50
+bild deko_zaratan_1
+kamera 4 1.2 5 180 -2
+warte 30
+bild deko_zaratan_2
+ende

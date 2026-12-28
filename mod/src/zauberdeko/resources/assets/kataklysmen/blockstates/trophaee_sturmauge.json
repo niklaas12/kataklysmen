@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "kataklysmen:block/trophaee_sturmauge"
+    },
+    "facing=east": {
+      "model": "kataklysmen:block/trophaee_sturmauge",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "kataklysmen:block/trophaee_sturmauge",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "kataklysmen:block/trophaee_sturmauge",
+      "y": 270
+    }
+  }
+}

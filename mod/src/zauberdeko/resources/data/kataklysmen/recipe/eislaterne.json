@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "nnn",
+    "nxn",
+    "nnn"
+  ],
+  "key": {
+    "n": {
+      "item": "minecraft:iron_nugget"
+    },
+    "x": {
+      "item": "kataklysmen:frostkristall"
+    }
+  },
+  "result": {
+    "id": "kataklysmen:eislaterne",
+    "count": 2
+  }
+}

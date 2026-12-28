@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "hanging=false": {
+      "model": "kataklysmen:block/bluetenlaterne"
+    },
+    "hanging=true": {
+      "model": "kataklysmen:block/bluetenlaterne_haengend"
+    }
+  }
+}

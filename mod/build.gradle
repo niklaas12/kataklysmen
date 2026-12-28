@@ -83,6 +83,14 @@ neoForge {
             jvmArgument '-Xmx3G'
             systemProperty 'neoforge.enabledGameTestNamespaces', project.mod_id + ',' + project.mod_id + '_kompat'
         }
+        // Zauber und Deko aller eigenen Mods zusammen mit Iron's Spells (test.sh zauber)
+        gameTestServerZauber {
+            type = "gameTestServer"
+            sourceSet = sourceSets.gametest
+            gameDirectory = file('run-zauber')
+            jvmArgument '-Xmx3G'
+            systemProperty 'neoforge.enabledGameTestNamespaces', project.mod_id + '_zauber'
+        }
         // Kraftprobe: echte Spielerdateien gegen einen Boss (werkzeuge/kraft.sh <ordner>)
         ['', 'B', 'C'].each { lauf -> "gameTestServerKraft${lauf}" {
             type = "gameTestServer"
@@ -159,6 +167,8 @@ tasks.withType(JavaCompile).configureEach {
         // Weitere Mods zum Ansehen: -Pzusatzmods=name1,name2 (Dateinamen ohne .jar)
         from(file('../../../mods')) { (['DistantHorizons-*', 'sodium-neoforge-*'] + providers.gradleProperty('zusatzmods').getOrElse('').tokenize(',')).each { include it + '.jar' } }
         into "run-sicht${lauf ? '-' + lauf.toLowerCase() : ''}/mods"
+        // Mit -Pnachbarn auch die anderen eigenen Mods und Iron's: dieselben Jars wie im Lauf Zauber
+        if (project.hasProperty('nachbarn') && project.property('nachbarn') != 'keine') { dependsOn 'jarsZauber'; from 'run-zauber/mods' }
     }
     tasks.matching { it.name == "runSicht${lauf}" }.configureEach { dependsOn jars }
 }
@@ -175,6 +185,24 @@ var jarsKompat = tasks.register("jarsKompat", Sync) {
     into "run-kompat/mods"
 }
 tasks.matching { it.name == "runGameTestServerKompat" }.configureEach { dependsOn jarsKompat }
+
+// Die eigenen Mods frisch aus ihren Ordnern neben diesem (build/libs), alles andere aus dem Pack. -Pnachbarn=<Endung> waehlt
+// Arbeitskopien wie _tools/fremde-zd
+var jarsZauber = tasks.register("jarsZauber", Sync) {
+    var endung = providers.gradleProperty('nachbarn').getOrElse('')
+    ['fremde', 'nachhall', 'botanik', 'brewmaster', 'legenden', 'zaratan'].each { m ->
+        var ordner = file("../../${m}${endung}/mod")
+        var v = new Properties()
+        file("${ordner}/gradle.properties").withInputStream { v.load(it) }
+        from("${ordner}/build/libs") { include "*-${v.mod_version}.jar" }
+    }
+    from(file('../../../mods')) {
+        ['irons_spellbooks-*', 'irons_lib-*', 'player-animation-lib-*', 'architectury-*', 'letsdo-foundation-*', 'letsdo-farm_and_charm-*', 'letsdo-brewery-*', 'letsdo-vinery-*',
+         'sable-neoforge-*'].each { include it + '.jar' }
+    }
+    into "run-zauber/mods"
+}
+tasks.matching { it.name == "runGameTestServerZauber" }.configureEach { dependsOn jarsZauber }
 
 // Kraftprobe: dazu alles, was Spieler staerker macht, und die Config des Packs
 ['', 'B', 'C'].each { lauf ->
@@ -196,4 +224,27 @@ tasks.matching { it.name == "runGameTestServerKraft${lauf}" }.configureEach { de
 // Konsoleneingabe an den Dev-Server weiterreichen (Befehle wie /test runall, stop)
 tasks.matching { it.name == 'runServer' }.configureEach {
     standardInput = System.in
+}
+
+// Zauber fuer Iron's Spells und Deko: eigener Quell- und Ressourcenordner (werkzeuge/zauberdeko erzeugt die Ressourcen).
+// Iron's ist eine weiche Abhaengigkeit, nur zum Kompilieren; ohne den Mod gibt es nur die Deko.
+sourceSets.main.java.srcDir 'src/zauberdeko/java'
+sourceSets.main.resources.srcDir 'src/zauberdeko/resources'
+dependencies {
+    compileOnly fileTree(file('../../../mods')) { include 'irons_spellbooks-*.jar', 'irons_lib-*.jar' }
+}
+
+// Eintraege fuer Tags aus src/zauberdeko/ergaenzt an die Dateien aus src/main anfuegen (dort teils von Generatoren geschrieben)
+tasks.named('processResources') {
+    var ergaenzt = file('src/zauberdeko/ergaenzt'), ziel = destinationDir
+    inputs.dir(ergaenzt)
+    doLast {
+        ergaenzt.eachFileRecurse(groovy.io.FileType.FILES) { f ->
+            var z = new File(ziel, ergaenzt.toPath().relativize(f.toPath()).toString())
+            var alt = z.exists() ? new groovy.json.JsonSlurper().parse(z, 'UTF-8') : [values: []]
+            alt.values = (alt.values + new groovy.json.JsonSlurper().parse(f, 'UTF-8').values).unique()
+            z.parentFile.mkdirs()
+            z.setText(groovy.json.JsonOutput.prettyPrint(groovy.json.JsonOutput.toJson(alt)), 'UTF-8')
+        }
+    }
 }

@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "bxb",
+    " b ",
+    "bbb"
+  ],
+  "key": {
+    "b": {
+      "item": "minecraft:polished_blackstone"
+    },
+    "x": {
+      "item": "kataklysmen:glutasche"
+    }
+  },
+  "result": {
+    "id": "kataklysmen:glutschale",
+    "count": 1
+  }
+}

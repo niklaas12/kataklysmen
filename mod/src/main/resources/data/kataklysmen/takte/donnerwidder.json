@@ -1,0 +1,46 @@
+{
+ "ruhe": {
+  "dauer": 60,
+  "schleife": true,
+  "marken": {},
+  "orte": {},
+  "werte": {}
+ },
+ "gehen": {
+  "dauer": 20,
+  "schleife": true,
+  "marken": {},
+  "orte": {},
+  "werte": {}
+ },
+ "scharrt": {
+  "dauer": 24,
+  "schleife": false,
+  "marken": {},
+  "orte": {},
+  "werte": {}
+ },
+ "anlauf": {
+  "dauer": 8,
+  "schleife": true,
+  "marken": {},
+  "orte": {},
+  "werte": {}
+ },
+ "stoss": {
+  "dauer": 14,
+  "schleife": false,
+  "marken": {
+   "treffer": 5
+  },
+  "orte": {},
+  "werte": {}
+ },
+ "benommen": {
+  "dauer": 40,
+  "schleife": true,
+  "marken": {},
+  "orte": {},
+  "werte": {}
+ }
+}

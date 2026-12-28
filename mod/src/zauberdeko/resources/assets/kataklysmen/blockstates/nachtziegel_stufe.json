@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "type=bottom": {
+      "model": "kataklysmen:block/nachtziegel_stufe"
+    },
+    "type=top": {
+      "model": "kataklysmen:block/nachtziegel_stufe_oben"
+    },
+    "type=double": {
+      "model": "kataklysmen:block/nachtziegel"
+    }
+  }
+}

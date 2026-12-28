@@ -223,7 +223,7 @@ Ein paar passende Wesen stehen jedem Boss bei (`boss/Diener`). Sie erscheinen 5 
 | Vielfaches ihres Lebens | 1 | 1,5 | 2,5 | 4 | 6 | `stufeDienerLeben` |
 | Ein Treffer nimmt wenigstens | – | 1 % | 2 % | 3 % | 4 % | `stufeDienerTrefferAnteil` |
 
-Sie lassen weder Beute noch Erfahrung fallen und schaden dem Boss nicht. Wer sieben Sekunden keinen Spieler erreicht, verschwindet und kommt bald näher wieder. Mit dem Boss verschwinden alle.
+Sie lassen weder Beute noch Erfahrung fallen und schaden dem Boss nicht. Wer sieben Sekunden keinen Spieler erreicht, verschwindet und kommt bald näher wieder. Mit dem Boss verschwinden alle. Auf der Schwierigkeit „Friedlich“ kommen keine.
 
 **Alle Bosse**
 
@@ -237,7 +237,18 @@ Sie lassen weder Beute noch Erfahrung fallen und schaden dem Boss nicht. Wer sie
 - **Flugverbot in allen fünf Arenen** (`arena/Flugverbot`, `mixin/GleitenMixin`): Gleiten, Flugzauber, Flugtränke und fliegende Reittiere. Kreativmodus und Zuschauer sind ausgenommen. Aufwinde tragen weiter.
 - **Kampfbericht:** dazu „Erlitten durch …“ je Quelle und „Spieler auf Ebene: …“.
 
-**Simulation gegen das Sturmauge auf Pinnacle** (Spielerdateien wie bei 0.4.0): @SIM@
+**Simulation auf Pinnacle, allein** (`werkzeuge/kraft.sh kampf`):
+
+| Boss | stärkster Spieler (29 Leben) | Testfigur (90 Leben) |
+|---|---|---|
+| Sturmauge | 4 von 6 gewonnen, 2:53 bis 3:26 | 3 von 6 gewonnen, 2:38 bis 2:46 |
+| Aschenschmied | 2 von 2, 4:09 und 4:26 | 2 von 2, 3:13 und 3:27 |
+| Urwuchs | 2 von 2, 3:34 und 3:38 | 2 von 2, 3:17 und 3:25 |
+| Winterherz | 0 von 2 (1 Tod, 1 nach 6:00 offen) | 1 von 2, 4:12 |
+| Lichtschlinger | 1 von 2, 2:56 | 2 von 2, 2:37 und 2:50 |
+
+Alle Kämpfe mit Dienern, die Figur weicht 80 % der Zeichen aus. Sie springt nicht in Echtzeit wie ein Mensch, echte Kämpfe waren bisher leichter als die Simulation. Der Anteil der Diener am Schaden blieb klein.
+
 
 Nicht geprüft: echte Spieler, Gruppen, Fliegen mit den echten Flug-Mods im Spiel.
 

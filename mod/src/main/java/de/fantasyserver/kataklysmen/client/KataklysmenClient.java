@@ -7,7 +7,6 @@ import de.fantasyserver.kataklysmen.ModRegistry;
 import de.fantasyserver.kataklysmen.core.EventType;
 import de.fantasyserver.kataklysmen.debuff.DebuffType;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.entity.NoopRenderer;
 import net.minecraft.client.resources.model.BakedModel;
 import net.minecraft.client.resources.model.ModelResourceLocation;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -41,8 +40,7 @@ public final class KataklysmenClient {
     public static final class ModEvents {
         @SubscribeEvent
         public static void renderers(EntityRenderersEvent.RegisterRenderers e) {
-            // Platzhalter: Der Riss ist bis zum eigenen Modell nur Partikel (RissEntity#tick).
-            e.registerEntityRenderer(ModRegistry.RISS_EINGANG.get(), NoopRenderer::new);
+            e.registerEntityRenderer(ModRegistry.RISS_EINGANG.get(), RissZeichner::new);
             e.registerEntityRenderer(ModRegistry.EFFEKT.get(), EffektRenderer::new);
             e.registerEntityRenderer(ModRegistry.STURMAUGE.get(), SturmaugeRenderer::auge);
             e.registerEntityRenderer(ModRegistry.STURMAUGE_ARM.get(), SturmaugeRenderer::arm);

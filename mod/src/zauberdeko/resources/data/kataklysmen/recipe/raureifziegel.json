@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "###",
+    "#x#",
+    "###"
+  ],
+  "key": {
+    "#": {
+      "item": "minecraft:stone_bricks"
+    },
+    "x": {
+      "item": "kataklysmen:frostkristall"
+    }
+  },
+  "result": {
+    "id": "kataklysmen:raureifziegel",
+    "count": 8
+  }
+}

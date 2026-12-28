@@ -1,0 +1,79 @@
+# Kreaturen und Deko: bash werkzeuge/sicht.sh ../gen/sicht_kreaturen.txt
+welt vorschau 4242
+befehl time set 6000
+befehl weather clear
+befehl effect clear @a
+befehl kill @e[type=!player]
+anker 200 200
+buehne 26
+modell kataklysmen:frostling - -11.7 0 25
+modell kataklysmen:eiskoloss - -9.1 0 25
+modell kataklysmen:schlackenkrabbler - -6.5 0 25
+modell kataklysmen:aschengeist - -3.9 0 25
+modell kataklysmen:boeenwicht - -1.3 0 25
+modell kataklysmen:donnerwidder - 1.3 0 25
+modell kataklysmen:dornenlauerer - 3.9 0 25
+modell kataklysmen:sporenspeier - 6.5 0 25
+modell kataklysmen:lichtfresser - 9.1 0 25
+modell kataklysmen:finsterling - 11.7 0 25
+kamera -7 1.4 7 180 6
+warte 40
+bild kreaturen_1
+kamera 6 1.4 7 180 6
+warte 40
+bild kreaturen_2
+weg
+befehl execute positioned $x $y $z run fill ~-9 ~ ~-3 ~-7 ~3 ~-3 kataklysmen:raureifziegel
+befehl execute positioned $x $y $z run setblock ~-9 ~0 ~-2 kataklysmen:raureifziegel_treppe[facing=north]
+befehl execute positioned $x $y $z run setblock ~-8 ~0 ~-2 kataklysmen:raureifziegel_stufe
+befehl execute positioned $x $y $z run setblock ~-7 ~0 ~-2 kataklysmen:raureifziegel_mauer
+befehl execute positioned $x $y $z run setblock ~-9 ~3 ~-2 kataklysmen:raureifziegel
+befehl execute positioned $x $y $z run setblock ~-9 ~2 ~-2 kataklysmen:eislaterne[hanging=true]
+befehl execute positioned $x $y $z run setblock ~-8 ~0 ~0 kataklysmen:trophaee_winterherz[facing=south]
+befehl execute positioned $x $y $z run fill ~-5 ~ ~-3 ~-3 ~3 ~-3 kataklysmen:schlackenziegel
+befehl execute positioned $x $y $z run setblock ~-5 ~0 ~-2 kataklysmen:schlackenziegel_treppe[facing=north]
+befehl execute positioned $x $y $z run setblock ~-4 ~0 ~-2 kataklysmen:schlackenziegel_stufe
+befehl execute positioned $x $y $z run setblock ~-3 ~0 ~-2 kataklysmen:schlackenziegel_mauer
+befehl execute positioned $x $y $z run setblock ~-5 ~3 ~-2 kataklysmen:schlackenziegel
+befehl execute positioned $x $y $z run setblock ~-5 ~2 ~-2 kataklysmen:glutlaterne[hanging=true]
+befehl execute positioned $x $y $z run setblock ~-4 ~0 ~0 kataklysmen:trophaee_glutfuerst[facing=south]
+befehl execute positioned $x $y $z run fill ~-1 ~ ~-3 ~1 ~3 ~-3 kataklysmen:gewitterziegel
+befehl execute positioned $x $y $z run setblock ~-1 ~0 ~-2 kataklysmen:gewitterziegel_treppe[facing=north]
+befehl execute positioned $x $y $z run setblock ~0 ~0 ~-2 kataklysmen:gewitterziegel_stufe
+befehl execute positioned $x $y $z run setblock ~1 ~0 ~-2 kataklysmen:gewitterziegel_mauer
+befehl execute positioned $x $y $z run setblock ~-1 ~3 ~-2 kataklysmen:gewitterziegel
+befehl execute positioned $x $y $z run setblock ~-1 ~2 ~-2 kataklysmen:sturmlaterne[hanging=true]
+befehl execute positioned $x $y $z run setblock ~0 ~0 ~0 kataklysmen:trophaee_sturmauge[facing=south]
+befehl execute positioned $x $y $z run fill ~3 ~ ~-3 ~5 ~3 ~-3 kataklysmen:wurzelflechtwerk
+befehl execute positioned $x $y $z run setblock ~3 ~0 ~-2 kataklysmen:wurzelflechtwerk_treppe[facing=north]
+befehl execute positioned $x $y $z run setblock ~4 ~0 ~-2 kataklysmen:wurzelflechtwerk_stufe
+befehl execute positioned $x $y $z run setblock ~3 ~3 ~-2 kataklysmen:wurzelflechtwerk
+befehl execute positioned $x $y $z run setblock ~3 ~2 ~-2 kataklysmen:bluetenlaterne[hanging=true]
+befehl execute positioned $x $y $z run setblock ~4 ~0 ~0 kataklysmen:trophaee_urwuchs[facing=south]
+befehl execute positioned $x $y $z run fill ~7 ~ ~-3 ~9 ~3 ~-3 kataklysmen:nachtziegel
+befehl execute positioned $x $y $z run setblock ~7 ~0 ~-2 kataklysmen:nachtziegel_treppe[facing=north]
+befehl execute positioned $x $y $z run setblock ~8 ~0 ~-2 kataklysmen:nachtziegel_stufe
+befehl execute positioned $x $y $z run setblock ~9 ~0 ~-2 kataklysmen:nachtziegel_mauer
+befehl execute positioned $x $y $z run setblock ~7 ~3 ~-2 kataklysmen:nachtziegel
+befehl execute positioned $x $y $z run setblock ~7 ~2 ~-2 kataklysmen:schattenlaterne[hanging=true]
+befehl execute positioned $x $y $z run setblock ~8 ~0 ~0 kataklysmen:trophaee_lichtschlinger[facing=south]
+befehl execute positioned $x $y $z run setblock ~-5 ~0 ~1 kataklysmen:glutschale
+befehl execute positioned $x $y $z run setblock ~-3 ~0 ~1 kataklysmen:glutschale[lit=false]
+befehl execute positioned $x $y $z run setblock ~1 ~0 ~1 kataklysmen:sturmglas_barometer[wetter=0,facing=south]
+befehl execute positioned $x $y $z run setblock ~3 ~0 ~1 kataklysmen:sturmglas_barometer[wetter=1,facing=south]
+befehl execute positioned $x $y $z run setblock ~5 ~0 ~1 kataklysmen:sturmglas_barometer[wetter=2,facing=south]
+befehl execute positioned $x $y $z run fill ~6 ~3 ~1 ~8 ~3 ~1 kataklysmen:raureifziegel
+befehl execute positioned $x $y $z run setblock ~6 ~2 ~1 kataklysmen:eiszapfen
+befehl execute positioned $x $y $z run setblock ~7 ~2 ~1 kataklysmen:eiszapfen
+befehl execute positioned $x $y $z run setblock ~8 ~2 ~1 kataklysmen:wucherampel
+befehl execute positioned $x $y $z run setblock ~8 ~1 ~-2 kataklysmen:schwarze_sonne[facing=south]
+kamera -4 1.6 5 180 8
+warte 60
+bild deko_1
+kamera 5 1.6 5 180 8
+warte 40
+bild deko_2
+kamera 0 1 3 180 14
+warte 30
+bild deko_3
+ende

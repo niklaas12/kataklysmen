@@ -1,0 +1,10 @@
+{
+  "type": "minecraft:stonecutting",
+  "ingredient": {
+    "item": "kataklysmen:raureifziegel"
+  },
+  "result": {
+    "id": "kataklysmen:raureifziegel_mauer",
+    "count": 1
+  }
+}

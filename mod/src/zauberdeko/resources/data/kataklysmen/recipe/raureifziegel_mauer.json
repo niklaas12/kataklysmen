@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "###",
+    "###"
+  ],
+  "key": {
+    "#": {
+      "item": "kataklysmen:raureifziegel"
+    }
+  },
+  "result": {
+    "id": "kataklysmen:raureifziegel_mauer",
+    "count": 6
+  }
+}

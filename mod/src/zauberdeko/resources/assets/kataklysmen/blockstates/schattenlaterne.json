@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "hanging=false": {
+      "model": "kataklysmen:block/schattenlaterne"
+    },
+    "hanging=true": {
+      "model": "kataklysmen:block/schattenlaterne_haengend"
+    }
+  }
+}

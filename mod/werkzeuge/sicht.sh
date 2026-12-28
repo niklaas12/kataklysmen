@@ -7,6 +7,7 @@
 # Umgebung: WEITE = Fernsicht in Chunks (64), GRENZE = Abbruch nach so vielen Sekunden (240),
 #   PLAN und PLAN_B = Gelaende der Fernsicht im ersten und zweiten Lauf (SURFACE_ONLY = grob und schnell, im Pack SURFACE_THEN_CHUNKS),
 #   MODS = weitere Mods aus dem Pack, Dateinamen ohne .jar, durch Komma getrennt
+#   NACHBARN = auch die anderen eigenen Mods und Iron's laden, Endung ihrer Ordner (-zd fuer _tools/fremde-zd, leer fuer _tools/fremde)
 # Bilder: mod/run-sicht*/screenshots, Protokolle: mod/build/sicht*.log
 cd "$(dirname "$0")/.." || exit 1
 [ $# -ge 1 ] && [ $# -le 2 ] || { echo "Ein oder zwei Skripte angeben"; exit 1; }
@@ -29,7 +30,7 @@ ordner() {
     if [ "$1" != run-sicht ] && [ ! -d "$1/saves/$WELT" ] && [ -d "run-sicht/saves/$WELT" ]; then cp -r "run-sicht/saves/$WELT" "$1/saves/"; fi
 }
 # lauf <Skript> <''|B> <Protokoll>
-lauf() { timeout "${GRENZE:-240}" ./gradlew "runSicht$2" "-Pvorschau=$1" "-Pzusatzmods=${MODS:-}" --console=plain > "$3" 2>&1; echo "$?" > "$3.ende"; }
+lauf() { timeout "${GRENZE:-240}" ./gradlew "runSicht$2" "-Pvorschau=$1" "-Pzusatzmods=${MODS:-}" "-Pnachbarn=${NACHBARN-keine}" --console=plain > "$3" 2>&1; echo "$?" > "$3.ende"; }
 melde() {
     echo "$1: Ende mit $(cat "$2.ende")"
     grep -E 'Vorschau: (Fehler|unbekannt|Biom|Skript|Welt|Naher Nebel)|Distant Horizons .*(angebunden|passt nicht|nicht erneuert)|: (error|Fehler):|Mixin apply.*failed|What went wrong|Missing (textures|model).*kataklysmen|Exception.*kataklysmen|at de\.fantasyserver' "$2" \
@@ -41,7 +42,7 @@ mkdir -p build
 ordner run-sicht "${PLAN:-SURFACE_ONLY}"
 [ $# = 2 ] && ordner run-sicht-b "${PLAN_B:-SURFACE_ONLY}"
 # Erst bauen, sonst stoeren sich die beiden Laeufe dabei
-./gradlew gametestClasses jarsSicht jarsSichtB "-Pzusatzmods=${MODS:-}" --console=plain > build/sicht.log 2>&1 || { grep -E 'error:|Fehler:|went wrong' -A 3 build/sicht.log | head -20; exit 1; }
+./gradlew gametestClasses jarsSicht jarsSichtB "-Pzusatzmods=${MODS:-}" "-Pnachbarn=${NACHBARN-keine}" --console=plain > build/sicht.log 2>&1 || { grep -E 'error:|Fehler:|went wrong' -A 3 build/sicht.log | head -20; exit 1; }
 lauf "$1" '' build/sicht.log &
 [ $# = 2 ] && lauf "$2" B build/sicht-b.log &
 wait

@@ -182,19 +182,27 @@ public final class SturmGameTests {
     }
 
     /** Grobe Server-Pruefung der Boeen: Flug im Sturm wird abgebrochen. */
-    @GameTest(template = "leer", batch = "sturm_boeen", timeoutTicks = 40)
+    @GameTest(template = "leer", batch = "sturm_boeen", timeoutTicks = 200)
     public static void sturm_boeen(GameTestHelper h) {
         reset(h.getLevel().getServer());
         ServerPlayer p = mock(h);
-        p.getAbilities().mayfly = true;
-        p.getAbilities().flying = true;
-        double alt = KataklysmenConfig.BOEEN_ABSTURZ_CHANCE.get();
-        KataklysmenConfig.BOEEN_ABSTURZ_CHANCE.set(1.0);
-        Sturmfront.boeen(p);
-        KataklysmenConfig.BOEEN_ABSTURZ_CHANCE.set(alt);
-        check(h, !p.getAbilities().flying, "Boee muss den Flug abbrechen");
-        p.getAbilities().mayfly = false;
-        h.succeed();
+        boolean[] fertig = {false};
+        int[] uhr = {0};
+        // Boeen wehen nur unter freiem Himmel, und den kennt der Server erst, wenn das Licht berechnet ist
+        h.onEachTick(() -> {
+            if (fertig[0] || !p.level().canSeeSky(p.blockPosition()) && ++uhr[0] < 180) return;
+            fertig[0] = true;
+            check(h, p.level().canSeeSky(p.blockPosition()), "Der Spieler steht nicht unter freiem Himmel");
+            p.getAbilities().mayfly = true;
+            p.getAbilities().flying = true;
+            double alt = KataklysmenConfig.BOEEN_ABSTURZ_CHANCE.get();
+            KataklysmenConfig.BOEEN_ABSTURZ_CHANCE.set(1.0);
+            Sturmfront.boeen(p);
+            KataklysmenConfig.BOEEN_ABSTURZ_CHANCE.set(alt);
+            check(h, !p.getAbilities().flying, "Boee muss den Flug abbrechen");
+            p.getAbilities().mayfly = false;
+            h.succeed();
+        });
     }
 
     /** Das Wrackfeld: Aufwinde werfen nach oben, ein Fall auf ein Wrackteil tut nicht weh, der Sturz ins Leere schon. */

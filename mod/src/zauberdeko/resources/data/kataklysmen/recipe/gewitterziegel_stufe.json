@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "###"
+  ],
+  "key": {
+    "#": {
+      "item": "kataklysmen:gewitterziegel"
+    }
+  },
+  "result": {
+    "id": "kataklysmen:gewitterziegel_stufe",
+    "count": 6
+  }
+}
