@@ -56,6 +56,9 @@
     {"id": "minecolonies:veggie_soup", "required": false},
     {"id": "wok_and_bowl:broth", "required": false},
     {"id": "wok_and_bowl:noodle_bowl", "required": false},
-    {"id": "irons_spellbooks:casters_tea", "required": false}
+    {"id": "irons_spellbooks:casters_tea", "required": false},
+    {"id": "fremde:hainbluetentee", "required": false},
+    {"id": "fremde:morcheltee", "required": false},
+    {"id": "fremde:ruebezahls_kraeutertee", "required": false}
   ]
 }

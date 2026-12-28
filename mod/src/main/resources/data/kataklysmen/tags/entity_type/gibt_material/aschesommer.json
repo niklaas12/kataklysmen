@@ -1,0 +1,10 @@
+{
+  "replace": false,
+  "values": [
+    {"id": "fremde:glutschakal", "required": false},
+    {"id": "fremde:glutfalter", "required": false},
+    {"id": "fremde:glutmade", "required": false},
+    {"id": "fremde:sandlaeufer", "required": false},
+    {"id": "fremde:aschbaer", "required": false}
+  ]
+}

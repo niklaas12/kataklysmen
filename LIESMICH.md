@@ -1,4 +1,4 @@
-# Kataklysmen 0.5.3
+# Kataklysmen 0.6.0
 
 Eigener NeoForge-Mod (1.21.1, NeoForge 21.1.268) für seltene Weltkatastrophen. Das Konzept steht in [kataklysmen-konzept.md](kataklysmen-konzept.md), der Weg zur fertigen Version in [PLAN.md](PLAN.md). Alle fünf Events sind gebaut (Meilensteine M1 bis M6), das Fundament ist mit 0.2.0 überarbeitet, 0.3.0 bringt größere Arenen, mehr Angriffe und stärkere Bosse, 0.4.0 und 0.4.1 Kampfregeln gegen sehr starke Ausrüstung. Dazu gehören seit dem 2026-12-24 fünf neue Arenen mit mehreren Ebenen und fünf neu gebaute Bosse, siehe „Arenen“ und „Bosse“.
 
@@ -15,6 +15,7 @@ Eigener NeoForge-Mod (1.21.1, NeoForge 21.1.268) für seltene Weltkatastrophen. 
 | `mod/werkzeuge/test.sh` | Bauen und testen, immer mit den Vorgaben aus dem Code statt einer alten Config: ohne Angabe ein Lauf (rund 40 s), `3` drei Läufe gleichzeitig (rund 1 min), `kompat` mit den echten Jars von Fremde, Braumeister, Farmer's Delight, Let's Do, Iron's Spells und Carry On, `alles` ein Lauf und `kompat` gleichzeitig, `voll` drei Läufe und `kompat` gleichzeitig (rund 1,5 min, vor einer Auslieferung), `kompilieren` |
 | `mod/werkzeuge/sicht.sh` | Bilder aus dem echten Spiel ohne Fenster und Ton, mit Distant Horizons und Sodium. Mit `PLAN=SURFACE_THEN_CHUNKS` erzeugt die Fernsicht ihr Gelände wie im Pack, sonst nur grob und schneller. Mit `MODS=name1,name2` kommen weitere Mods aus dem Pack dazu (Dateinamen ohne `.jar`). Arbeitet ein oder zwei Skripte aus `gen/sicht_*.txt` gleichzeitig ab, Bilder in `mod/run-sicht*/screenshots` |
 | `mod/werkzeuge/pruefe.py` | In Sekunden, ohne Spiel: Gibt es alle fremden Gegenstände, Blöcke und Effekte aus unseren Tags im Pack? Sind beide Sprachen vollständig? Gibt es jede Animation, Marke und jedes Bild, die der Code nennt? Dazu ein Hinweis, wo die Config der Instanz von den Vorgaben abweicht |
+| `mod/src/zauberdeko/`, `mod/werkzeuge/zauberdeko/` | Zauber, Deko, Boss-Beute und eigene Mobs. Alles unter `resources/` und `ergaenzt/` schreibt `python werkzeuge/zauberdeko/inhalt.py` (Beute in `beute.py`), nie von Hand ändern. Mit `--bild DATEI` entsteht ein Bildbogen |
 | `mod/libs/` | Kopien aus `mods/` zum Kompilieren: GeckoLib 4.9.6, Curios 9.6.1, Ecliptic Seasons 0.15.6.0.1, Distant Horizons 3.3.3 (nur `compileOnly`, für die Nebel-API) |
 | `gen/figur.py` | Figurenbauer für Bosse und ihre Teile: Knochen und Quader, flächige Texturen mit wenigen Tönen, Leuchtmasken, Animationen mit Gelenken und nachschwingenden Teilen. Schreibt zu jeder Animation auch die Zeiten (`data/kataklysmen/takte/`), nach denen der Server den Schaden plant |
 | `gen/boss_*.py` | Die fünf Bosse (`boss_glutfuerst.py` ist der Aschenschmied): Modell, Texturen je Phase, Animationen, Zeiten. Mit einem Ordner als Angabe entstehen dort Filmstreifen zur Kontrolle, ohne Spiel |
@@ -183,7 +184,7 @@ M6:
 - `nacht_tageslicht`: Am Tag unter freiem Himmel kein `in_fire`/`on_fire`-Schaden für Origins mit Tageslichtschaden, ihr Feuer wird gelöscht, anderer Schaden kommt durch. Ohne Origin, in Lava, unter einem Dach, nachts und ohne Event greift nichts. Event-Mobs brennen nicht, andere Mobs schon. NeoOrigins fehlt im GameTest-Server, der Test ersetzt die Origin-Abfrage.
 - `nacht_spawner`: Event-Mobs aus der Monster-Liste des Bioms im Abstand `spawnerAbstandMin` bis `spawnerAbstandMax`, mit Event-Tag, höchstens `spawnerMaxNahe` je Spieler.
 - `lichtschlinger_arena`: Altäre mit Leitstein-Sockel, Eingang, Grenze für den Lichtfraß. Ein Altar hat echtes Licht über sich, ist unverwundbar und wird nicht gespeichert. Erloschen ohne Licht, mit einer Fackel in der Hand neu entzündet (die Fackel bleibt), ein entfernter Altar nimmt sein Licht mit.
-- `lichtschlinger_kampf`: Gong, Basisleben, vier brennende Altäre gehören zum Kampf. Brennende Altäre machen ihn verwundbarer (×(1 + 4 × `altarSchwaeche`)). Gefressene Altäre lassen ihn wachsen und stärker werden, neu entzünden gibt das Licht zurück. Lichtfraß nimmt Fackel und Laterne in der Halle, nicht außerhalb und nicht Glowstone. Ein Altar, an dem er saugt, brennt während der Warnzeit und erlischt danach. Genug Treffer dabei, und er verschluckt sich: Der Altar brennt weiter. Schattenhaut bricht nur durch Spektralpfeile, nicht durch normale Pfeile oder Schläge. Dunkelheitspuls: Nachtsicht-Trank oder Milch hilft, sonst Schaden und Schlaflos. Kern durch Fernkampf. Schattenhände halten fest, zählen nur im Nahkampf, Pfeile prallen ab, Schläge auf den Boss zählen nicht. Ungeblocktes Verschlingen trifft und schadet Umstehenden. Phase 2: Fackeln gehen aus, Altäre brennen weiter. Phase 3: alle Altäre erloschen, Geschosse auf Kernhöhe machen ×`kernFaktor`. Tod = Sieg.
+- `lichtschlinger_kampf`: Gong, Basisleben, vier brennende Altäre gehören zum Kampf. Brennende Altäre machen ihn verwundbarer (hell gegen dunkel: `altarHellFaktor` / `altarDunkelFaktor`). Gefressene Altäre lassen ihn wachsen und stärker werden, neu entzünden gibt das Licht zurück. Lichtfraß nimmt Fackel und Laterne in der Halle, nicht außerhalb und nicht Glowstone. Ein Altar, an dem er saugt, brennt während der Warnzeit und erlischt danach. Genug Treffer dabei, und er verschluckt sich: Der Altar brennt weiter. Schattenhaut bricht nur durch Spektralpfeile, nicht durch normale Pfeile oder Schläge. Dunkelheitspuls: Nachtsicht-Trank oder Milch hilft, sonst Schaden und Schlaflos. Kern durch Fernkampf. Schattenhände halten fest, zählen nur im Nahkampf, Pfeile prallen ab, Schläge auf den Boss zählen nicht. Ungeblocktes Verschlingen trifft und schadet Umstehenden. Phase 2: Fackeln gehen aus, Altäre brennen weiter. Phase 3: alle Altäre erloschen, Geschosse auf Kernhöhe machen ×`kernFaktor`. Tod = Sieg.
 - `lichtschlinger_koop`: Reihenfolgen für Stufe 2 bis 5. Lichtraub (3) frisst einen Altar, Finsternis (4) alle, Der große Hunger (5) alles Licht der Arena mit vollem Kern.
 
 Die Boss-Tests (M4, M5, M6), `wucherung_ranken` und `nacht_spawner` erzwingen die Chunks der Test-Arena und warten, bis sie Entities ticken, weil Mock-Spieler nicht ticken und neue Chunks an den zufälligen Testpositionen manchmal einige Ticks brauchen. Der Testserver schafft in einer Sekunde rund 1000 Ticks, die Chunks entstehen aber in echter Zeit auf anderen Threads. Deshalb lädt `sobaldTickend` sie seit dem 2026-12-24 zuerst vollständig und zählt erst dann Ticks. Vorher lief `glutfuerst_kampf` unter Last gelegentlich in sein Zeitlimit, trotz der Reserve `WARTEN` (400 Ticks). Die Reserve bleibt, und das Log warnt, wenn das Warten länger als die Hälfte davon dauert. Die Mock-Spieler bekommen dort 200 Leben, damit ein ungeblockter Treffer nicht tötet.
@@ -191,6 +192,57 @@ Die Boss-Tests (M4, M5, M6), `wucherung_ranken` und `nacht_spawner` erzwingen di
 Fellkleidung, Wohlbehagen, warme Mahlzeiten (Tag-Inhalte aus Meadow und Farmer's Delight) und Iron's Spellbooks sowie Getränke aus Brewery, Herbal Brews und Farmer's Delight sind im GameTest-Server nicht installiert und werden dort nicht geprüft. Damit sind auch die Natur-Resistenz des Urwuchses und `blight` als Gift nicht getestet.
 
 Optional: `arena` (Slots, N ohne Doppelzählung, Tod ohne Drop mit Rückgabe am selben Platz, Rückkehr, Kampf ohne Sieg). Der Vanilla-GameTest-Server lädt keine Datapack-Dimensionen, deshalb schlägt er dort mit Hinweis fehl. Im Dev-Server (`gradlew.bat runServer`, Konsoleneingabe ist durchgereicht) mit `test runall` in der Konsole: alle 10 Tests grün (Stand 2026-12-12). Am 2026-12-13 lief `arena` mit allen 44 Tests bis zum letzten Schritt durch. Das Ergebnis meldet `test runall` im Dev-Server nur im Chat an Spieler, nicht in der Konsole. Fehlgeschlagene Prüfungen schreiben die Tests dort zusätzlich als Warnung „GameTest fehlgeschlagen“ ins Log. Nach dem letzten Test bleibt der Server einfach stehen: mit `stop` beenden. Danach den Dev-Server neu starten, weil die Tests den normalen Sekundentakt abschalten.
+
+## Stand 0.6.0 (2026-12-28)
+
+Der Zweig `zauber-deko` ist damit ganz übernommen (Zauber, Deko, Trophäen, Mobs). Nicht im Spiel gestartet, keine GameTests.
+
+**Beute der Bosse** (`beute/Bossbeute`): Jeder Teilnehmer bekommt sie wie bisher direkt ins Inventar, auch nachträglich.
+
+| Boss | Kern (einer je Sieg) | Stoff (`material.bossStoffAnzahl`, 6) | Aus dem Kern | Aus dem Stoff |
+|---|---|---|---|---|
+| Winterherz | Splitter des Winterherzens | Ewiger Firn | Firnsiegel: Wasser gefriert unter den Füßen | Klareis: klarer Baustein |
+| Aschenschmied | Glut der Urschmiede | Schlackenstahl | Schlackenherz: fängt einen Sturz in Lava ab (15 s Schutz, 2 min Pause) | Glutblock (Licht 15), Taschenesse: schmilzt 16 Stück aus der anderen Hand |
+| Sturmauge | Pupille des Sturmauges | Wolkenseide | Sturmfeder: Sprung hoch und nach vorn ohne Fallschaden (4 s Pause) | Wolkenballen: kein Fallschaden beim Aufprall |
+| Urwuchs | Urkeim | Urwurzel | Keimherz: Feldfrüchte in 5 Blöcken wachsen etwa viermal so schnell | Wurzelseil: Kletterseil, hängt frei nach unten, mit weiterem Seil anklicken verlängert es |
+| Lichtschlinger | Auge des Lichtschlingers | Verschlungenes Licht | Nachtauge: Nachtsicht, solange es dunkel ist | Lichtfunke: winziges schwebendes Licht 15 |
+
+- Dazu immer die Trophäe (`bossTrophaee`) und mit 35 % (`bossRolleChance`) die Schriftrolle des Boss-Zaubers, Stufe 1 bis 3. Eine zweite Trophäe kostet einen Kern.
+- Alle fünf Kerne ergeben den **Rissanker**: schleichen und benutzen merkt den Ort, 3 s halten bringt zurück (10 min Pause). Nur Oberwelt, Nether und Ende.
+- Schriftrolle Stufe 1 auch an der Werkbank: 3 Stoff, 1 Event-Material, 1 Papier. Nur mit Iron's Spells.
+- Firnsiegel, Schlackenherz, Keimherz und Nachtauge sind Talismane (Curios, Nebenhand, Schnellleiste). Im Riss ruhen sie, ebenso Sturmfeder und Rissanker.
+- Nichts davon ist eine Waffe, siehe Entscheidung in PLAN.md.
+
+**Zauber** (nur mit Iron's Spells): Herzschlag des Winters, Schlackenregen, Auge des Sturms, Dornengang, Lichtfraß.
+
+**Deko** aus den Event-Materialien: vier Ziegelarten mit Treppe, Stufe und Mauer, Wurzelflechtwerk, fünf Laternen, Barometer, Glutschale, Eiszapfen, Wucherampel, Schwarze Sonne. Die Ziegel sind jetzt schlicht wie bei Vanilla, ohne Nieten und Funken.
+
+**Stil der Bilder:** 16 × 16, Umriss im Farbton des Gegenstands (oben links heller), Blöcke mit wenigen Tönen und kurzer waagrechter Körnung (`koernung`, `ziegel`, `umriss` in `bau.py`). Verglichen als Wand und als Symbol neben Vanilla-Bildern.
+
+**Anbindung an „Wesen der Fremde“**, alles freiwillig über Tags, die Fremde selbst ist unverändert (sie reagiert seit 0.2.0 auf Kataklysmen):
+
+- **Material:** Wesen der Fremde, die zum Event passen, lassen draußen mit 20 % das Event-Material fallen (`material.passendeChance`, Tag `gibt_material/<event>`). Gilt auch für Arten, die keine Monster sind, nicht für zahme und Jungtiere.
+- **Helfer beim Boss:** Frostwolf (Winterherz), Glutschakal (Aschenschmied), Dornling (Urwuchs), mit Gewicht 1 neben unseren eigenen (3). Beim Sturmauge und beim Lichtschlinger keiner: Die Flieger würden Spieler von den Plattformen stoßen, die Schemen nehmen die Sicht auf die Zeichen am Boden. Helfer lassen sich nicht zähmen. Ihr Tod im Riss verschiebt die Front der Fremde nicht.
+- **Omen:** Die vier Fremdfürsten zählen als Bossmonster (15 % Omen).
+- **Rezepte:** Eine Zutat je Talisman geht auch mit einem Stoff der Fremde: Frostessenz (Firnsiegel), Glutschleim (Schlackenherz), Wind- oder Sturmschwingenfeder (Sturmfeder), Dornenfaser (Keimherz), Flüsterstaub (Nachtauge). Tags `zutat/*`.
+- **Tee, Licht, Wärme:** Die drei Tees der Fremde wärmen und kühlen wie andere Tees. Grubenlampe, Reiflaterne und unsere Laternen entzünden die Altäre des Lichtschlingers. Glutschale, Glutblock und das Glutfeuer der Fremde wärmen im Ewigen Winter.
+
+**Zehn eigene Mobs, zwei je Event** (`kreatur/`, Modelle aus `gen/kreaturen.py`). Sie erscheinen draußen im laufenden Event (`event_mobs/<event>`) und als Helfer beim Boss (`boss_diener/<event>`).
+
+| Event | Klein | Groß | Leben / Schaden |
+|---|---|---|---|
+| Sturmfront | Böenwicht: bläst weg, wirft Geschosse zurück | Donnerwidder: rennt um, nach einem Stoß gegen die Wand benommen | 18 / 3, 44 / 7 |
+| Ewiger Winter | Frostling: wirft auskühlende Schneebälle | Eiskoloss: langsamer, schwerer Schlag, Feuer schadet ihm mehr | 14 / 3, 60 / 9 |
+| Aschesommer | Schlackenkrabbler: gepanzert, bis Wasser oder Eis den Panzer sprengt | Aschengeist (zählt als klein): stürzt hindurch, lässt Glut zurück | 22 / 4, 24 / 6 |
+| Wucherung | Dornenlauerer: tarnt sich als Strauch, springt | Sporenspeier (zählt als klein): Sporenwolken | 20 / 5, 26 / 3 |
+| Ewige Nacht | Lichtfresser: greift zuerst an, wer Licht trägt | Finsterling: springt im Dunkeln hinter das Opfer, im Licht wehrlos | 12 / 3, 36 / 7 |
+
+**Beim Boss** (`boss/Diener`):
+
+- Die bisherigen Helfer aus Minecraft und anderen Mods bleiben. Eigene Mobs kommen dreimal so oft wie jede andere Art.
+- Eiskoloss, Donnerwidder und Finsterling kommen erst ab Ascent und nie zu zweit.
+- Der Dornenlauerer tarnt sich dort nicht. Böenwicht und Donnerwidder stoßen nur halb so weit, damit man nicht ständig von den Plattformen fliegt.
+- Zahl, Leben und Mindestschaden wie bei allen Helfern nach Weltstufe. Sie lassen dort nichts fallen.
 
 ## Stand 0.5.3 (2026-12-28)
 
@@ -681,8 +733,8 @@ Fertig, gebaut und getestet (GameTests, der Client-Teil nur gebaut):
 - **Eigener Spawner:** Je Spieler im Schnitt `spawnerProMinute` Monster aus der Spawnliste des Bioms, im Abstand `spawnerAbstandMin` bis `spawnerAbstandMax`, höchstens `spawnerMaxNahe` in 48 Blöcken, nie in Kolonien. An hellen Stellen (Blocklicht ab `spawnerLichtAb`) nur mit `spawnerLichtFaktor`. Diese Mobs brennen nicht in der echten Sonne.
 - **Client sonst:** Ein kalter, pulsierender Lichtpunkt am Himmel zeigt zum Riss, die Schatten am Bildschirmrand weichen dorthin zurück. Dazu dunkle, kriechende Schatten am Boden, leises Flüstern hinter dem Spieler (mit Schlaflos häufiger), ferne Rufe und gedämpfte Umgebungsgeräusche. Mit Shader (Iris) gibt es stattdessen einen starken Dunkel-Filter, weil die Packs Mond und Sterne selbst zeichnen. Dazu gehören die Spieler-Einstellungen aus `shader-empfehlungen.md` (Sterne aus, Mond-Stil „Reimagined“). Versuch für den Spieltest: `nachtHimmelMitShader = true` lässt den Himmel auch mit Shader weg (Complementary zeichnet ihn im Vanilla-Himmelsdurchgang). Dunkler DH-Fernnebel, eigene F3-Zeile.
 - **Boss Der Lichtschlinger:** Drei Phasen, Schule Eldritch (resistent gegen Eldritch, schwach gegen Heilig). Altarhalle mit vier Altären und Kernplatz.
-  - Altäre: Sie brennen mit echtem Licht und machen ihn je brennendem Altar um `altarSchwaeche` verwundbarer. Alle `altarFrassSek` peilt er einen an (Strahl als Warnung, `altarFrassWarnungTicks`) und frisst ihn. Mit einer Fackel oder Laterne in der Hand (Item-Tag `kataklysmen:licht`) entzündet ein Rechtsklick ihn neu, die Fackel bleibt.
-  - Gefressenes Licht (dritte Leiste, 0 bis 1): Jeder Altar zählt `altarLicht`, jede Fackel `fackelLicht`, ein neu entzündeter Altar gibt `altarLicht` zurück. Damit wächst er (`hungerWachstum`) und macht mehr Schaden (`hungerStaerke`). Der Kern leuchtet heller, Herzschlag, Flüstern und Schmatzen werden tiefer.
+  - Altäre: Sie brennen mit echtem Licht. Brennen alle, nimmt er ×`altarHellFaktor` (1,2) Schaden, sind alle dunkel, nur ×`altarDunkelFaktor` (0,4), dazwischen 0,2 je Altar. Unter 1 sinkt auch die Grenze, wie schnell sein Leben fallen darf (`stufeKampfMindestSek`), sonst spürten starke Gruppen nichts davon. Alle `altarFrassSek` peilt er einen an (Strahl als Warnung, `altarFrassWarnungTicks`) und frisst ihn. Mit einer Fackel oder Laterne im Inventar (Item-Tag `kataklysmen:licht`) entzündet ein Rechtsklick ihn neu, die Fackel bleibt. Wer kein Licht hat, bekommt zu Beginn jeder Phase eine Fackel. Hinweise über der Schnellleiste (`kataklysmen.altar.*`) sagen, wann er saugt, wie viele Treffer fehlen und wie viele Altäre brennen; über dunklen Altären steigen blaue Funken auf.
+  - Gefressenes Licht (dritte Leiste, 0 bis 1): Jeder Altar zählt `altarLicht`, jede Fackel `fackelLicht`, ein neu entzündeter Altar gibt `altarLicht` zurück. Damit wächst er (`hungerWachstum`) und macht mehr Schaden (`hungerSchaden`, gilt auch für den Mindestschaden je Treffer). Der Kern leuchtet heller, Herzschlag, Flüstern und Schmatzen werden tiefer.
   - Phase 2: Die Fackeln der Spieler in der Halle gehen aus. Phase 3: Alle Altäre erlöschen, Geschosse auf Kernhöhe (40 bis 75 % der Höhe) machen ×`kernFaktor`.
   - Basisangriffe: Verschlingen (Sog zum Maul), Schattenhände als Bodenzonen, Dunkelheitspuls (Darkness), Lichtfraß (Fackeln und Laternen im Umkreis werden abgebaut, nur in der Halle und ohne Drop, Altäre darin erlöschen).
   - Die fünf Aufgaben: Verschlingen (Blocken, ungeblockt wird man zum Maul gerissen), Schattenhaut (Debuffen: Spektralpfeil, Iron's Heilig-Zauber), Dunkelheitspuls (Buffen: Nachtsicht-Trank, Milch oder `cleanse`), Kern liegt frei (Fernkampf), Schattenhände greifen zu (Nahkampf: nur Nahkampf an den Händen, sie halten ihr Ziel fest).

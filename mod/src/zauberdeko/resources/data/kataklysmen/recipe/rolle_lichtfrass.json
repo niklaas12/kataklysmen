@@ -1,0 +1,45 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "irons_spellbooks"
+    }
+  ],
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    " m ",
+    "kpk",
+    " k "
+  ],
+  "key": {
+    "m": {
+      "item": "kataklysmen:schattenstaub"
+    },
+    "k": {
+      "item": "kataklysmen:verschlungenes_licht"
+    },
+    "p": {
+      "item": "minecraft:paper"
+    }
+  },
+  "result": {
+    "id": "irons_spellbooks:scroll",
+    "count": 1,
+    "components": {
+      "irons_spellbooks:spell_container": {
+        "data": [
+          {
+            "id": "kataklysmen:lichtfrass",
+            "index": 0,
+            "level": 1,
+            "locked": true
+          }
+        ],
+        "maxSpells": 1,
+        "mustEquip": false,
+        "spellWheel": false
+      }
+    }
+  }
+}

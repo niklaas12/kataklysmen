@@ -1,0 +1,34 @@
+{
+ "ruhe": {
+  "dauer": 40,
+  "schleife": true,
+  "marken": {},
+  "orte": {},
+  "werte": {}
+ },
+ "gehen": {
+  "dauer": 8,
+  "schleife": true,
+  "marken": {},
+  "orte": {},
+  "werte": {}
+ },
+ "biss": {
+  "dauer": 16,
+  "schleife": false,
+  "marken": {
+   "treffer": 8
+  },
+  "orte": {},
+  "werte": {}
+ },
+ "platzt": {
+  "dauer": 20,
+  "schleife": false,
+  "marken": {
+   "treffer": 6
+  },
+  "orte": {},
+  "werte": {}
+ }
+}

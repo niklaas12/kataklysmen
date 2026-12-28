@@ -1,0 +1,32 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_urwurzel": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "kataklysmen:urwurzel"
+          }
+        ]
+      }
+    },
+    "has_the_recipe": {
+      "trigger": "minecraft:recipe_unlocked",
+      "conditions": {
+        "recipe": "kataklysmen:wurzelseil"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_urwurzel"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "kataklysmen:wurzelseil"
+    ]
+  }
+}

@@ -2,9 +2,11 @@ package de.fantasyserver.kataklysmen.nacht;
 
 import de.fantasyserver.kataklysmen.Kataklysmen;
 import de.fantasyserver.kataklysmen.boss.BossTeil;
+import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.network.chat.Component;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
@@ -23,7 +25,6 @@ import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
-import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.LightBlock;
@@ -41,8 +42,8 @@ import java.util.UUID;
 /**
  * Altar im Tempel des Lichtschlingers (Abschnitt 17.5), Teil des Bosses, nie gespeichert. Ueber einem brennenden Altar schwebt
  * eine kleine Sonne: Sie haelt den Boss schwach und leuchtet wirklich (unsichtbarer Lichtblock, nur in der Arena). Der Boss
- * saugt sie aus, dann ist er erloschen. Ein Spieler entzuendet ihn mit Licht neu (Rechtsklick mit einem Item aus dem Tag
- * {@code kataklysmen:licht}: Fackeln, Laternen), in jeder Phase. Nicht verletzbar.
+ * saugt sie aus, dann ist er erloschen. Ein Spieler entzuendet ihn mit Licht neu (Rechtsklick, dabei genuegt ein Item aus dem
+ * Tag {@code kataklysmen:licht} im Inventar: Fackeln, Laternen), in jeder Phase. Nicht verletzbar.
  */
 public class AltarEntity extends Mob implements GeoEntity, BossTeil {
     private static final EntityDataAccessor<Boolean> BRENNT = SynchedEntityData.defineId(AltarEntity.class, EntityDataSerializers.BOOLEAN);
@@ -155,10 +156,18 @@ public class AltarEntity extends Mob implements GeoEntity, BossTeil {
         }
     }
 
+    /** Hat er Licht in der Hand oder irgendwo im Inventar? Die Waffe darf in der Hand bleiben. */
+    static boolean hatLicht(Player p) {
+        return p.getInventory().contains(LICHT);
+    }
+
     @Override
     protected InteractionResult mobInteract(Player player, InteractionHand hand) {
-        ItemStack s = player.getItemInHand(hand);
-        if (!s.is(LICHT) || brennt()) return InteractionResult.PASS;
+        if (brennt()) return InteractionResult.PASS;
+        if (!hatLicht(player)) {
+            if (hand == InteractionHand.MAIN_HAND && player instanceof ServerPlayer sp) sp.displayClientMessage(Component.translatable("kataklysmen.altar.kein_licht").withStyle(ChatFormatting.GRAY), true);
+            return InteractionResult.PASS;
+        }
         if (player instanceof ServerPlayer sp) entzuenden(sp);
         return InteractionResult.sidedSuccess(level().isClientSide);
     }

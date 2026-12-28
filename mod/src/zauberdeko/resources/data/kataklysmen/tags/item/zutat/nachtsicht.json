@@ -1,0 +1,9 @@
+{
+  "values": [
+    "minecraft:golden_carrot",
+    {
+      "id": "fremde:fluesterstaub",
+      "required": false
+    }
+  ]
+}

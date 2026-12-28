@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "type=bottom": {
+      "model": "kataklysmen:block/schlackenziegel_stufe"
+    },
+    "type=top": {
+      "model": "kataklysmen:block/schlackenziegel_stufe_oben"
+    },
+    "type=double": {
+      "model": "kataklysmen:block/schlackenziegel"
+    }
+  }
+}

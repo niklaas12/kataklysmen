@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "iii",
+    "i i",
+    " x "
+  ],
+  "key": {
+    "i": {
+      "item": "minecraft:ice"
+    },
+    "x": {
+      "item": "kataklysmen:frostkristall"
+    }
+  },
+  "result": {
+    "id": "kataklysmen:eiszapfen",
+    "count": 12
+  }
+}

@@ -26,6 +26,9 @@
     {"id": "decorationx_christmas:fireplace_stone", "required": false},
     {"id": "decocraft:stove", "required": false},
     {"id": "decocraft:pizza_oven", "required": false},
-    {"id": "farmhouse_decorations:antique_oven", "required": false}
+    {"id": "farmhouse_decorations:antique_oven", "required": false},
+    "kataklysmen:glutschale",
+    "kataklysmen:glutblock",
+    {"id": "fremde:glutfeuer", "required": false}
   ]
 }

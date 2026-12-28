@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "###",
+    "#x#",
+    "###"
+  ],
+  "key": {
+    "#": {
+      "item": "minecraft:glass"
+    },
+    "x": {
+      "item": "kataklysmen:ewiger_firn"
+    }
+  },
+  "result": {
+    "id": "kataklysmen:klareis",
+    "count": 8
+  }
+}

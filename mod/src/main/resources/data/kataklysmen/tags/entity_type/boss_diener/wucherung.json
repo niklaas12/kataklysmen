@@ -1,6 +1,9 @@
 {
   "values": [
+    "kataklysmen:dornenlauerer",
+    "kataklysmen:sporenspeier",
     "minecraft:bogged",
-    "minecraft:cave_spider"
+    "minecraft:cave_spider",
+    {"id": "fremde:dornling", "required": false}
   ]
 }

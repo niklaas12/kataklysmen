@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/outer_stairs",
+  "textures": {
+    "bottom": "kataklysmen:block/wurzelflechtwerk",
+    "top": "kataklysmen:block/wurzelflechtwerk",
+    "side": "kataklysmen:block/wurzelflechtwerk"
+  }
+}

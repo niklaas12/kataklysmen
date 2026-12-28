@@ -1,0 +1,13 @@
+{
+  "values": [
+    "minecraft:feather",
+    {
+      "id": "fremde:windfeder",
+      "required": false
+    },
+    {
+      "id": "fremde:sturmschwingenfeder",
+      "required": false
+    }
+  ]
+}

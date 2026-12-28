@@ -1,0 +1,39 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "abc",
+    "dle",
+    "opo"
+  ],
+  "key": {
+    "a": {
+      "item": "kataklysmen:wintersplitter"
+    },
+    "b": {
+      "item": "kataklysmen:schmiedeglut"
+    },
+    "c": {
+      "item": "kataklysmen:sturmpupille"
+    },
+    "d": {
+      "item": "kataklysmen:urkeim"
+    },
+    "e": {
+      "item": "kataklysmen:schlingerauge"
+    },
+    "l": {
+      "item": "minecraft:lodestone"
+    },
+    "o": {
+      "item": "minecraft:crying_obsidian"
+    },
+    "p": {
+      "item": "minecraft:ender_eye"
+    }
+  },
+  "result": {
+    "id": "kataklysmen:rissanker",
+    "count": 1
+  }
+}

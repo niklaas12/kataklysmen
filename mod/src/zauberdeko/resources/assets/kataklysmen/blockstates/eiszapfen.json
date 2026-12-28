@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "kataklysmen:block/eiszapfen"
+    },
+    "facing=east": {
+      "model": "kataklysmen:block/eiszapfen",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "kataklysmen:block/eiszapfen",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "kataklysmen:block/eiszapfen",
+      "y": 270
+    }
+  }
+}

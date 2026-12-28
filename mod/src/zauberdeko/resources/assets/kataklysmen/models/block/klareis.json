@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/cube_all",
+  "textures": {
+    "all": "kataklysmen:block/klareis"
+  },
+  "render_type": "minecraft:translucent"
+}

@@ -1,0 +1,9 @@
+{
+  "values": [
+    "minecraft:bone_block",
+    {
+      "id": "fremde:dornenfaser",
+      "required": false
+    }
+  ]
+}

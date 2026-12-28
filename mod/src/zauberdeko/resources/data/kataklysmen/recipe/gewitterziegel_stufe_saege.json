@@ -1,0 +1,10 @@
+{
+  "type": "minecraft:stonecutting",
+  "ingredient": {
+    "item": "kataklysmen:gewitterziegel"
+  },
+  "result": {
+    "id": "kataklysmen:gewitterziegel_stufe",
+    "count": 2
+  }
+}

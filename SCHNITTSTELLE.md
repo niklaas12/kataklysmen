@@ -16,6 +16,14 @@ Kataklysmen hat einen eigenen Spawner für Event-Mobs. Welche Mobs er spawnt, st
 - Regeln: nur im Ausbruch, nur in der Oberwelt, an der Oberfläche 24 bis 48 Blöcke vom Spieler, nur im Dunkeln wie normale Monster und nur, wo die Spawnregeln des Mobs selbst es erlauben (`SpawnPlacements`). Nie im Kolonie-Gebiet. Höchstens `maxNahe` Event-Mobs um einen Spieler.
 - Gespawnte Mobs haben die Spawn-Art `EVENT` und die Entity-Marke `kataklysmen_eventmob` (`KataklysmenApi.istEventMob(e)`). Sie droppen Event-Material wie andere Monster.
 
+## Material und Helfer beim Boss (ohne Code, ab 0.6.0)
+
+| Entity-Tag | Wirkung |
+|---|---|
+| `kataklysmen:gibt_material/<event>` | Tötet ein Spieler das Wesen im Ausbruch in der Oberwelt, gibt es mit `material.passendeChance` (0,2) das Event-Material. Auch für Wesen, die keine Monster sind, nie für zahme und Jungtiere |
+| `kataklysmen:boss_diener/<event>` | Das Wesen kann als Helfer des Bosses erscheinen. Es sollte am Boden laufen und nicht festhalten oder die Sicht nehmen |
+| `kataklysmen:omen_bosse` | Lässt mit `omen.bossChance` ein Omen fallen |
+
 ## Zustand abfragen (Server)
 
 ```java

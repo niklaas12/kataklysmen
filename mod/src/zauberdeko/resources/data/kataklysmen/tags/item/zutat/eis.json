@@ -1,0 +1,9 @@
+{
+  "values": [
+    "minecraft:blue_ice",
+    {
+      "id": "fremde:frostessenz",
+      "required": false
+    }
+  ]
+}

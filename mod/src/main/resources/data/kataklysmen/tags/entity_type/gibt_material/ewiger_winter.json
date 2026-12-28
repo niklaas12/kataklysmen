@@ -1,0 +1,9 @@
+{
+  "replace": false,
+  "values": [
+    {"id": "fremde:frostwolf", "required": false},
+    {"id": "fremde:schneegeist", "required": false},
+    {"id": "fremde:eisweber", "required": false},
+    {"id": "fremde:firnbaer", "required": false}
+  ]
+}

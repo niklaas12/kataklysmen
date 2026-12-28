@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "###",
+    "###"
+  ],
+  "key": {
+    "#": {
+      "item": "kataklysmen:schlackenziegel"
+    }
+  },
+  "result": {
+    "id": "kataklysmen:schlackenziegel_mauer",
+    "count": 6
+  }
+}

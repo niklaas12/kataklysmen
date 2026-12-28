@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "xkx",
+    "xgx",
+    "bbb"
+  ],
+  "key": {
+    "x": {
+      "item": "kataklysmen:glutasche"
+    },
+    "k": {
+      "item": "kataklysmen:schmiedeglut"
+    },
+    "g": {
+      "item": "minecraft:gold_block"
+    },
+    "b": {
+      "item": "kataklysmen:schlackenziegel"
+    }
+  },
+  "result": {
+    "id": "kataklysmen:trophaee_glutfuerst",
+    "count": 1
+  }
+}

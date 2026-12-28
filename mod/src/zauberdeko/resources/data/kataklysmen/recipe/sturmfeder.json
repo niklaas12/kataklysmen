@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    " k ",
+    "gxg",
+    " f "
+  ],
+  "key": {
+    "x": {
+      "item": "kataklysmen:sturmpupille"
+    },
+    "k": {
+      "item": "kataklysmen:wolkenseide"
+    },
+    "g": {
+      "item": "kataklysmen:sturmglas"
+    },
+    "f": {
+      "tag": "kataklysmen:zutat/feder"
+    }
+  },
+  "result": {
+    "id": "kataklysmen:sturmfeder",
+    "count": 1
+  }
+}

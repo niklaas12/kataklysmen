@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "kkk",
+    "kok",
+    "aaa"
+  ],
+  "key": {
+    "k": {
+      "item": "kataklysmen:schlackenstahl"
+    },
+    "o": {
+      "item": "minecraft:blast_furnace"
+    },
+    "a": {
+      "item": "kataklysmen:glutasche"
+    }
+  },
+  "result": {
+    "id": "kataklysmen:taschenesse",
+    "count": 1
+  }
+}

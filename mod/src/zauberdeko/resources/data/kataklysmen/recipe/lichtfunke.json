@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    " g ",
+    "gxg",
+    " g "
+  ],
+  "key": {
+    "g": {
+      "item": "minecraft:glowstone_dust"
+    },
+    "x": {
+      "item": "kataklysmen:verschlungenes_licht"
+    }
+  },
+  "result": {
+    "id": "kataklysmen:lichtfunke",
+    "count": 8
+  }
+}

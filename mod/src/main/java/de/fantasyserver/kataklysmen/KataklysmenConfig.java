@@ -21,7 +21,11 @@ public final class KataklysmenConfig {
     public static final ModConfigSpec.ConfigValue<List<? extends String>> OMEN_TRUHEN;
     public static final ModConfigSpec.DoubleValue OMEN_BOSS_CHANCE;
     public static final ModConfigSpec.DoubleValue MATERIAL_MOB_CHANCE;
+    public static final ModConfigSpec.DoubleValue MATERIAL_PASSENDE;
     public static final ModConfigSpec.IntValue MATERIAL_BOSS_ANZAHL;
+    public static final ModConfigSpec.IntValue MATERIAL_BOSS_STOFF;
+    public static final ModConfigSpec.BooleanValue MATERIAL_BOSS_TROPHAEE;
+    public static final ModConfigSpec.DoubleValue MATERIAL_BOSS_ROLLE;
     public static final ModConfigSpec.BooleanValue MATERIAL_SPAWNER_MOBS;
     public static final ModConfigSpec.DoubleValue EVENTMOBS_PRO_MINUTE;
     public static final ModConfigSpec.IntValue EVENTMOBS_MAX_NAHE;
@@ -295,7 +299,7 @@ public final class KataklysmenConfig {
     public static final ModConfigSpec.DoubleValue LICHTSCHLINGER_PHASE2_AB;
     public static final ModConfigSpec.DoubleValue LICHTSCHLINGER_PHASE3_AB;
     public static final ModConfigSpec.IntValue ALTAR_ANZAHL;
-    public static final ModConfigSpec.DoubleValue ALTAR_SCHWAECHE;
+    public static final ModConfigSpec.DoubleValue ALTAR_HELL, ALTAR_DUNKEL;
     public static final ModConfigSpec.DoubleValue ALTAR_LICHT;
     public static final ModConfigSpec.DoubleValue FACKEL_LICHT;
     public static final ModConfigSpec.IntValue ALTAR_FRASS_SEK;
@@ -353,8 +357,14 @@ public final class KataklysmenConfig {
         b.comment("Event-Materialien (Abschnitt 5): Drops im laufenden Event, Zutat der Gegenmittel-Rezepte. Platzhalter.").push("material");
         MATERIAL_MOB_CHANCE = b.comment("Chance, dass ein Monster, das ein Spieler im laufenden Event in der Oberwelt toetet, das Material des Events droppt")
                 .defineInRange("mobChance", 0.05, 0.0, 1.0);
+        MATERIAL_PASSENDE = b.comment("Dieselbe Chance fuer Wesen, die zum Event gehoeren (Entity-Tag kataklysmen:gibt_material/<event>, z. B. der Frostwolf der Fremde im Ewigen Winter)")
+                .defineInRange("passendeChance", 0.2, 0.0, 1.0);
         MATERIAL_BOSS_ANZAHL = b.comment("So viel Material bekommt jeder Teilnehmer, wenn der Boss besiegt ist (direkt ins Inventar)")
                 .defineInRange("bossAnzahl", 8, 0, 64);
+        MATERIAL_BOSS_STOFF = b.comment("So viel vom Stoff des Bosses (Ewiger Firn, Schlackenstahl, Wolkenseide, Urwurzel, Verschlungenes Licht) bekommt jeder Teilnehmer.",
+                "Der Kern des Bosses kommt immer dazu, einer je Sieg.").defineInRange("bossStoffAnzahl", 6, 0, 64);
+        MATERIAL_BOSS_TROPHAEE = b.comment("Jeder Teilnehmer bekommt die Trophaee des Bosses").define("bossTrophaee", true);
+        MATERIAL_BOSS_ROLLE = b.comment("Chance je Teilnehmer auf die Schriftrolle mit dem Zauber des Bosses (nur mit Iron's Spells)").defineInRange("bossRolleChance", 0.35, 0.0, 1.0);
         MATERIAL_SPAWNER_MOBS = b.comment("Monster aus Spawner-Bloecken droppen auch Material (aus: keine Mob-Farmen)").define("spawnerMobs", false);
         b.pop();
 
@@ -715,14 +725,15 @@ public final class KataklysmenConfig {
         LICHTSCHLINGER_PHASE2_AB = b.comment("Phase 2 ab diesem Lebensanteil (die Fackeln gehen aus)").defineInRange("phase2Ab", 0.66, 0.0, 1.0);
         LICHTSCHLINGER_PHASE3_AB = b.comment("Phase 3 ab diesem Lebensanteil (alle Altaere erloeschen, der Kern liegt frei)").defineInRange("phase3Ab", 0.33, 0.0, 1.0);
         ALTAR_ANZAHL = b.comment("Altaere des Tempels").defineInRange("altaere", 4, 0, 16);
-        ALTAR_SCHWAECHE = b.comment("Je brennendem Altar nimmt der Boss so viel mehr Schaden (die Altaere halten ihn schwach)").defineInRange("altarSchwaeche", 0.1, 0.0, 2.0);
+        ALTAR_HELL = b.comment("So viel Schaden nimmt der Boss, solange alle Altaere brennen (1 = normal). Mit jedem dunklen Altar sinkt es gleichmaessig bis altarDunkelFaktor.").defineInRange("altarHellFaktor", 1.2, 0.05, 5.0);
+        ALTAR_DUNKEL = b.comment("So viel Schaden nimmt der Boss, wenn alle Altaere dunkel sind. Unter 1 haelt sein Leben auch mindestens entsprechend laenger (stufeKampfMindestSek).").defineInRange("altarDunkelFaktor", 0.4, 0.05, 5.0);
         ALTAR_LICHT = b.comment("Gefressenes Licht je Altar (Anzeige 0-1); ein neu entzuendeter Altar gibt es zurueck").defineInRange("altarLicht", 0.25, 0.0, 1.0);
         FACKEL_LICHT = b.comment("Gefressenes Licht je Lichtquelle der Spieler (Fackel, Laterne)").defineInRange("fackelLicht", 0.02, 0.0, 1.0);
         ALTAR_FRASS_SEK = b.comment("Phase 1 und 2: so oft frisst er einen brennenden Altar").defineInRange("altarFrassSek", 20, 2, 600);
         ALTAR_FRASS_WARNUNG_TICKS = b.comment("So lange saugt er an einem Altar, bevor er erlischt (Ticks); der Weg dorthin kommt dazu").defineInRange("altarFrassWarnungTicks", 60, 5, 600);
         ALTAR_STOER_TREFFER = b.comment("So viele Treffer, waehrend er an einem Altar saugt, und er verschluckt sich: Der Altar brennt weiter, er ist kurz verwundbar. Je weiterem Spieler die Haelfte mehr").defineInRange("altarStoerTreffer", 6, 1, 100);
         HUNGER_WACHSTUM = b.comment("Mit vollem gefressenem Licht waechst er um diesen Anteil (Attribut scale)").defineInRange("hungerWachstum", 0.5, 0.0, 3.0);
-        HUNGER_STAERKE = b.comment("Mit vollem gefressenem Licht macht er so viel mehr Schaden").defineInRange("hungerStaerke", 0.5, 0.0, 5.0);
+        HUNGER_STAERKE = b.comment("Mit vollem gefressenem Licht macht er so viel mehr Schaden, auch mindestens (stufeTrefferMinAnteil)").defineInRange("hungerSchaden", 0.8, 0.0, 5.0);
         LICHTFRASS_RADIUS = b.comment("Lichtfrass: loescht Lichtquellen (und Altaere) in diesem Umkreis um das Ziel").defineInRange("lichtfrassRadius", 6.0, 1.0, 32.0);
         DUNKELHEIT_RADIUS = b.comment("Dunkelheitspuls: Umkreis um den Boss").defineInRange("dunkelheitRadius", 12.0, 1.0, 64.0);
         DUNKELHEIT_SEK = b.comment("Dunkelheitspuls: Dauer des Darkness-Effekts").defineInRange("dunkelheitSek", 6, 1, 60);

@@ -2,6 +2,10 @@
   "replace": false,
   "values": [
     { "id": "irons_spellbooks:dead_king", "required": false },
-    { "id": "irons_spellbooks:fire_boss", "required": false }
+    { "id": "irons_spellbooks:fire_boss", "required": false },
+    {"id": "fremde:leitwolf", "required": false},
+    {"id": "fremde:kraehenfuerst", "required": false},
+    {"id": "fremde:dornenkoenigin", "required": false},
+    {"id": "fremde:glutwurm", "required": false}
   ]
 }

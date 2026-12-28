@@ -22,10 +22,12 @@ Stand 2026-12-28. Das Konzept steht in [kataklysmen-konzept.md](kataklysmen-konz
 | 0g | Version 0.5.1 (2026-12-28): Arenen verwandeln sich ab Phase 2, Sprungfelder statt Winde, Panzer statt Schaden, sichtbare Großangriffe | installiert am 2026-12-28 und gespielt, Rückmeldung sehr gut |
 | 0h | Version 0.5.2 (2026-12-28): mehr Plattformen beim Urwuchs, alle Bosse etwas stärker, Wunde sperrt Absorption, große eigene Risse, Effekte strömen vom Riss weg, Schnee in allen Biomen | installiert am 2026-12-28 und jeder Boss einmal gespielt: Winterherz, Ascheschmied und Sturmauge schwer genug, Lichtschlinger und Urwuchs zu leicht |
 | 0i | Version 0.5.3 (2026-12-28): eigener Umbau je Arena in Phase 3 (Schollen, Schattenhände, Blüten, Eiskristalle), Sprungfelder wirken immer, mehr Druck bei Lichtschlinger und Urwuchs, Absorption stärker gebremst, Sturz beim Sturmauge kostet wie eine verfehlte Aufgabe, Haven bis Summit nach der Ausrüstung am Ende der Stufe abgestimmt (gerechnet), dort weniger Druck | installiert (Client, 2026-12-28), Spieltest offen |
+| 0j | Version 0.6.0 (2026-12-28): der ganze Zweig zauber-deko (zehn Mobs, auch als Helfer der Bosse, fünf Zauber, Deko, Trophäen), dazu Kern und Stoff je Boss, sieben Werkzeuge und Talismane und fünf Bausteine daraus; Lichtschlinger stärker, die Altäre entscheiden den Kampf | im Mods-Ordner seit 2026-12-28, Spieltest offen |
 | 1 | Wucherung als erstes Event ganz fertig: Modell für den Bruch, Chronik, Beute, Nachbesserungen aus dem Spieltest | freigegeben am 2026-12-28, als Nächstes |
 | 2 | Die anderen vier Events ebenso: Chronik, Beute, Nachbesserungen aus dem Spieltest | freigegeben am 2026-12-28 („Alle 5 sollen fertig sein“), nach Stufe 1 |
 | 3 | Balance mit echten Kämpfen (Kampfprotokoll). Ausgangspunkt sind seit 0.3.0 die Werte der Erstgeborenen, seit 0.4.0 dazu die Kampfregeln je Weltstufe | nicht freigegeben |
-| 4 | Verbindung mit „Wesen der Fremde“ und Veröffentlichung | nicht freigegeben |
+| 4 | Verbindung mit „Wesen der Fremde“ | beauftragt am 2026-12-28, in 0.6.0 gebaut, Spieltest offen |
+| 5 | Veröffentlichung | nicht freigegeben |
 
 Stufe 0 ist abgeschlossen, wenn alle fünf Events einmal im Spiel angesehen sind (Rundgang in [SPIELTEST.md](SPIELTEST.md)).
 

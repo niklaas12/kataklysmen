@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "###",
+    "#x#",
+    "###"
+  ],
+  "key": {
+    "#": {
+      "item": "minecraft:polished_blackstone_bricks"
+    },
+    "x": {
+      "item": "kataklysmen:schattenstaub"
+    }
+  },
+  "result": {
+    "id": "kataklysmen:nachtziegel",
+    "count": 8
+  }
+}

@@ -32,6 +32,9 @@
     {"id": "farmers_delight_christmas_editon:candy_cane_and_chocolate_chip_ice_cream", "required": false},
     {"id": "farmers_delight_christmas_editon:candy_cane_bit_ice_cream", "required": false},
     {"id": "farmers_delight_christmas_editon:chocolate_chip_ice_cream", "required": false},
-    {"id": "farmers_delight_christmas_editon:vannila_ice_cream", "required": false}
+    {"id": "farmers_delight_christmas_editon:vannila_ice_cream", "required": false},
+    {"id": "fremde:hainbluetentee", "required": false},
+    {"id": "fremde:morcheltee", "required": false},
+    {"id": "fremde:ruebezahls_kraeutertee", "required": false}
   ]
 }

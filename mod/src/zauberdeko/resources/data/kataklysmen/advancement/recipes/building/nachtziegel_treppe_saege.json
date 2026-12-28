@@ -1,0 +1,32 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_nachtziegel": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "kataklysmen:nachtziegel"
+          }
+        ]
+      }
+    },
+    "has_the_recipe": {
+      "trigger": "minecraft:recipe_unlocked",
+      "conditions": {
+        "recipe": "kataklysmen:nachtziegel_treppe_saege"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_nachtziegel"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "kataklysmen:nachtziegel_treppe_saege"
+    ]
+  }
+}

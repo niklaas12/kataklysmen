@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "###",
+    "#x#",
+    "###"
+  ],
+  "key": {
+    "#": {
+      "item": "minecraft:tuff_bricks"
+    },
+    "x": {
+      "item": "kataklysmen:sturmglas"
+    }
+  },
+  "result": {
+    "id": "kataklysmen:gewitterziegel",
+    "count": 8
+  }
+}

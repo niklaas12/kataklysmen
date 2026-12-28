@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "kataklysmen:block/lichtfunke"
+    },
+    "facing=east": {
+      "model": "kataklysmen:block/lichtfunke",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "kataklysmen:block/lichtfunke",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "kataklysmen:block/lichtfunke",
+      "y": 270
+    }
+  }
+}

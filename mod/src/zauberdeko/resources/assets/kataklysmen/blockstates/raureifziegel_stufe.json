@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "type=bottom": {
+      "model": "kataklysmen:block/raureifziegel_stufe"
+    },
+    "type=top": {
+      "model": "kataklysmen:block/raureifziegel_stufe_oben"
+    },
+    "type=double": {
+      "model": "kataklysmen:block/raureifziegel"
+    }
+  }
+}

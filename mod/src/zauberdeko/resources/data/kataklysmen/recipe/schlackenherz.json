@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    " k ",
+    "mxm",
+    " k "
+  ],
+  "key": {
+    "x": {
+      "item": "kataklysmen:schmiedeglut"
+    },
+    "k": {
+      "item": "kataklysmen:schlackenstahl"
+    },
+    "m": {
+      "tag": "kataklysmen:zutat/magma"
+    }
+  },
+  "result": {
+    "id": "kataklysmen:schlackenherz",
+    "count": 1
+  }
+}

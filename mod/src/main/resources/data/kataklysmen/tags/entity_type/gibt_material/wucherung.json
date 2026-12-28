@@ -1,0 +1,8 @@
+{
+  "replace": false,
+  "values": [
+    {"id": "fremde:dornling", "required": false},
+    {"id": "fremde:wabenhummel", "required": false},
+    {"id": "fremde:rindenhueter", "required": false}
+  ]
+}

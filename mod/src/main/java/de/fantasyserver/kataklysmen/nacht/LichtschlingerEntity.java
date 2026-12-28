@@ -19,6 +19,7 @@ import de.fantasyserver.kataklysmen.core.EventType;
 import de.fantasyserver.kataklysmen.debuff.DebuffType;
 import de.fantasyserver.kataklysmen.debuff.Debuffs;
 import de.fantasyserver.kataklysmen.net.KampfEffekt.Art;
+import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.core.particles.ParticleOptions;
@@ -51,6 +52,8 @@ import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.entity.projectile.SpectralArrow;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
@@ -82,7 +85,7 @@ import java.util.UUID;
  * Er nutzt den ganzen Tempel: Er zerfliesst in seine Pfuetze, kriecht als Schatten ueber die Stufen und kommt auf einer anderen Ebene
  * wieder hervor; er haengt kopfueber unter dem Balken ueber der Grube, spuckt Dunkelheit und stuerzt sich auf sein Ziel.
  * <ul>
- * <li>Phase 1: Die Altaere brennen und halten ihn schwach (mehr Schaden je brennendem Altar). Er geht zu ihnen und saugt sie
+ * <li>Phase 1: Die Altaere brennen und halten ihn schwach, jeder dunkle schuetzt ihn ({@link #altarFaktor}). Er geht zu ihnen und saugt sie
  * aus. Wer ihn dabei oft genug trifft, dem verschluckt er sich: Der Altar brennt weiter, er ist kurz verwundbar.</li>
  * <li>Phase 2: Er stuerzt durch die Bruecke in die Grube, alle Lampen und Fackeln gehen aus.</li>
  * <li>Phase 3: Er saugt den Sonnenring und alle Altaere leer. Der Kern liegt frei (Schwachpunkt fuer Geschosse).</li>
@@ -221,11 +224,28 @@ public class LichtschlingerEntity extends AufgabenBoss {
         return schule(s, "holy");
     }
 
-    /** Brennende Altaere halten ihn schwach; in Phase 3 ist der freie Kern ein Schwachpunkt fuer Geschosse. */
+    /** Alle Altaere brennen: Er nimmt mehr Schaden als sonst. Alle sind dunkel: Er nimmt nur einen Bruchteil. Dazwischen gleichmaessig. */
+    public double altarFaktor(ServerLevel l) {
+        if (altaere.isEmpty()) return 1;
+        return Mth.lerp(brennende(l) / (double) altaere.size(), KataklysmenConfig.ALTAR_DUNKEL.get(), KataklysmenConfig.ALTAR_HELL.get());
+    }
+
+    /** Im Dunkeln haelt er auch gegen die staerkste Gruppe laenger durch. Schneller als vorgesehen faellt er durch Altaere nie. */
+    @Override
+    protected double vorratFaktor() {
+        return level() instanceof ServerLevel l ? Math.min(1, altarFaktor(l)) : 1;
+    }
+
+    @Override
+    protected double mindestFaktor() {
+        return 1 + KataklysmenConfig.HUNGER_STAERKE.get() * hunger();
+    }
+
+    /** Brennende Altaere halten ihn schwach, dunkle schuetzen ihn; in Phase 3 ist der freie Kern ein Schwachpunkt fuer Geschosse. */
     @Override
     protected float schadenFaktor(DamageSource s) {
         float f = 1f;
-        if (level() instanceof ServerLevel l) f += KataklysmenConfig.ALTAR_SCHWAECHE.get().floatValue() * brennende(l);
+        if (level() instanceof ServerLevel l) f = (float) altarFaktor(l);
         if (phase() == 3 && kernGetroffen(s)) f *= KataklysmenConfig.KERN_FAKTOR.get().floatValue();
         return f;
     }
@@ -377,6 +397,43 @@ public class LichtschlingerEntity extends AufgabenBoss {
         if (angreifbar() && !hat(HAENGT) && !hat(VERSUNKEN) && aktionName().isEmpty()) aktion("schluckt");
         ton(l, SoundEvents.GENERIC_EAT, 4f, 0.6f);
         ton(l, SoundEvents.SCULK_CATALYST_BLOOM, 4f, 0.6f);
+        altarStand(l, "aus");
+    }
+
+    // ------------------------------------------------------------------ Hinweise zu den Altaeren
+
+    private static final int MAHNUNG_SEK = 12;
+    /** Sekunden, die schon alle Altaere dunkel sind. */
+    private int dunkelSek;
+    /** Diese Spieler haben in dieser Phase schon Licht oder eine Fackel bekommen. */
+    private final Set<UUID> versorgt = new HashSet<>();
+
+    private void hinweis(ServerLevel l, String was, ChatFormatting farbe, Object... werte) {
+        Component c = Component.translatable("kataklysmen.altar." + was, werte).withStyle(farbe, ChatFormatting.BOLD);
+        for (ServerPlayer p : lebende(l)) p.displayClientMessage(c, true);
+    }
+
+    /** Ein Altar ging an oder aus: Wie viele brennen noch? */
+    private void altarStand(ServerLevel l, String was) {
+        int n = brennende(l);
+        dunkelSek = 0;
+        if (n == 0) hinweis(l, "alle_dunkel", ChatFormatting.LIGHT_PURPLE);
+        else hinweis(l, was, was.equals("an") ? ChatFormatting.GOLD : ChatFormatting.LIGHT_PURPLE, n, altaere.size());
+    }
+
+    /** Wer gar kein Licht dabeihat, bekommt eine Fackel: Ohne sie waere er gegen die Dunkelheit machtlos. */
+    private void fackelGeben(ServerPlayer p) {
+        if (p.isSpectator() || AltarEntity.hatLicht(p)) return;
+        ItemStack s = new ItemStack(Items.TORCH);
+        if (!p.getInventory().add(s)) p.drop(s, false);
+        p.sendSystemMessage(Component.translatable("kataklysmen.altar.fackel").withStyle(ChatFormatting.GOLD));
+    }
+
+    /** Ueber dunklen Altaeren steigen blaue Funken auf, damit man sie auf jeder Ebene findet. */
+    private void dunkleZeigen(ServerLevel l) {
+        if (ablauf() != Ablauf.KAMPF) return;
+        for (AltarEntity a : altarListe(l)) if (!a.brennt())
+            for (int i = 0; i < 4; i++) l.sendParticles(ParticleTypes.SOUL_FIRE_FLAME, a.getX() + random.nextGaussian() * 0.12, a.getY() + 1.2 + random.nextDouble() * 7, a.getZ() + random.nextGaussian() * 0.12, 0, 0, 1, 0, 0.04);
     }
 
     /** Ein Spieler hat einen Altar neu entzuendet: Das Licht ist zurueck, auch in den Lampen ringsum. */
@@ -389,6 +446,7 @@ public class LichtschlingerEntity extends AufgabenBoss {
             spaeterFest(1 + i * 2, () -> ar.lampen(l, a.position(), n * ALTAR_UMKREIS / 5, (n + 1) * ALTAR_UMKREIS / 5, a.brennt()));
         }
         ton(l, SoundEvents.WARDEN_HURT, 3f, 1.2f);
+        altarStand(l, "an");
     }
 
     /**
@@ -457,6 +515,7 @@ public class LichtschlingerEntity extends AufgabenBoss {
         LichtschlingerArena ar = arena();
         frassZiel = a.getUUID();
         ton(l, SoundEvents.WARDEN_SNIFF, 4f, 0.6f);
+        hinweis(l, "sucht", ChatFormatting.LIGHT_PURPLE);
         schleiche(l, "altar", ar.frassOrt(a.nr), a.position(), KataklysmenConfig.ALTAR_FRASS_WARNUNG_TICKS.get(), () -> saugen(l, a));
     }
 
@@ -478,6 +537,7 @@ public class LichtschlingerEntity extends AufgabenBoss {
         kreis(a.position(), 2.4, Telegraph.VIOLETT, warn);
         ton(l, SoundEvents.WARDEN_SONIC_CHARGE, 4f, 0.7f);
         basisangriff("altar", warn + 1);
+        hinweis(l, "saugt", ChatFormatting.GOLD, stoerTreffer(l));
         spaeter(warn, () -> {
             if (saugt) altarFressen(l, a);
         });
@@ -508,7 +568,9 @@ public class LichtschlingerEntity extends AufgabenBoss {
         l.playSound(null, getX(), getY(), getZ(), SoundEvents.AMETHYST_CLUSTER_BREAK, SoundSource.HOSTILE, 4f, 0.6f + stoerung / (float) noetig);
         Vec3 m = maul();
         l.sendParticles(ParticleTypes.END_ROD, m.x, m.y, m.z, 4 + stoerung * 2, 0.3, 0.3, 0.3, 0.12);
-        if (stoerung >= noetig && isAlive()) {
+        if (stoerung < noetig) hinweis(l, "saugt", ChatFormatting.GOLD, noetig - stoerung);
+        else if (isAlive()) {
+            hinweis(l, "gerettet", ChatFormatting.GREEN);
             saugenEnde(l);
             schlage("verschluckt", 0);
             blickFest(marke("frei"));
@@ -596,6 +658,7 @@ public class LichtschlingerEntity extends AufgabenBoss {
         if (frassZiel != null && jetzt % 2 == 0 && l.getEntity(frassZiel) instanceof AltarEntity a)
             for (int i = 0; i < 9; i++) l.sendParticles(ParticleTypes.END_ROD, a.getX() + random.nextGaussian() * 0.15, a.getY() + 2 + random.nextDouble() * 18, a.getZ() + random.nextGaussian() * 0.15, 0, 0, 1, 0, 0.12);
         kleckse.removeIf(k -> jetzt >= k.bis);
+        if (jetzt % 4 == 0) dunkleZeigen(l);
         if (jetzt % 4 == 0) for (Klecks k : kleckse) schwaerze(l, k.mitte, 8, KLECKS_R);
         if (angriffeAus || phase() > 2 || !angreifbar() || jetzt < pauseBis) return;
         // Nur in einer Angriffspause: Der Weg zum Altar hat eigene Animationen
@@ -610,6 +673,7 @@ public class LichtschlingerEntity extends AufgabenBoss {
     @Override
     protected void phaseGewechselt(ServerLevel l, int neu) {
         flag(GEHT, false);
+        versorgt.clear();
         naechsterFrass = Math.max(naechsterFrass, pauseBis + 40);
         LichtschlingerArena a = arena();
         boolean bild = !abschnitteAus && a != null;
@@ -710,6 +774,9 @@ public class LichtschlingerEntity extends AufgabenBoss {
             p.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 30, 1), this);
             treffeSicher(p, schaden() * 0.12f);
         }
+        if (ablauf() == Ablauf.KAMPF) for (ServerPlayer p : lebende) if (versorgt.add(p.getUUID())) fackelGeben(p);
+        if (ablauf() != Ablauf.KAMPF || altaere.isEmpty() || brennende(l) > 0) dunkelSek = 0;
+        else if (++dunkelSek % MAHNUNG_SEK == 0) hinweis(l, "alle_dunkel", ChatFormatting.LIGHT_PURPLE);
         if (hat(VERSUNKEN)) return;
         // Der Kern leuchtet heller, je mehr Licht er gefressen hat
         Vec3 k = kern();

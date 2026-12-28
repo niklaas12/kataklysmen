@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "###"
+  ],
+  "key": {
+    "#": {
+      "item": "kataklysmen:raureifziegel"
+    }
+  },
+  "result": {
+    "id": "kataklysmen:raureifziegel_stufe",
+    "count": 6
+  }
+}

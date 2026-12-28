@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    " g ",
+    "gxg",
+    " g "
+  ],
+  "key": {
+    "g": {
+      "item": "minecraft:gold_ingot"
+    },
+    "x": {
+      "item": "kataklysmen:schattenstaub"
+    }
+  },
+  "result": {
+    "id": "kataklysmen:schwarze_sonne",
+    "count": 1
+  }
+}

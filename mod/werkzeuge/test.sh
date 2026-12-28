@@ -4,6 +4,7 @@
 #   test.sh 3             dreimal gleichzeitig in eigenen Ordnern (run, run-b, run-c), um wacklige Tests zu finden
 #   test.sh kompilieren   nur kompilieren
 #   test.sh kompat        mit den echten Jars von Fremde, Braumeister, Farmer's Delight, Let's Do, Iron's Spells, Carry On
+#   test.sh zauber        Zauber und Deko aller eigenen Mods mit Iron's Spells; deren Jars vorher bauen. NACHBARN=-zd fuer Arbeitskopien
 #   test.sh alles         normaler Lauf und kompat gleichzeitig
 #   test.sh voll          alles auf einmal: drei normale Laeufe und kompat (vier Server, vor einer Auslieferung)
 # Volle Protokolle: mod/build/test.log, test-B.log, test-C.log, test-Kompat.log
@@ -12,7 +13,7 @@ if [ -n "$JAVA_HOME_21" ]; then export JAVA_HOME="$JAVA_HOME_21"
 else for j in "C:/Program Files/Java"/jdk-21*; do [ -d "$j" ] && export JAVA_HOME="$j"; done; fi
 mkdir -p build
 # Immer mit den Vorgaben aus dem Code testen: Eine vorhandene Config-Datei behaelt sonst ihre alten Werte
-rm -rf run{,-b,-c,-kompat}/config/kataklysmen run{,-b,-c,-kompat}/config/kataklysmen-common*
+rm -rf run{,-b,-c,-kompat,-zauber}/config/kataklysmen run{,-b,-c,-kompat,-zauber}/config/kataklysmen-common*
 
 # melde <Name> <Ergebnis> <Protokoll>
 melde() {
@@ -38,6 +39,7 @@ if [ "$1" = "kompilieren" ]; then
     melde Kompilieren $E build/test.log; exit $E
 fi
 if [ "$1" = "voll" ]; then LAEUFE="A B C Kompat"
+elif [ "$1" = "zauber" ]; then LAEUFE="Zauber"
 elif [ "$1" = "kompat" ] || [ "$1" = "alles" ]; then
     LAEUFE="Kompat"; [ "$1" = "alles" ] && LAEUFE="A Kompat"
 elif [ "${1:-1}" != 1 ]; then LAEUFE="A B C"
@@ -50,7 +52,7 @@ rm -f build/ende-*
 protokoll() { [ "$1" = A ] && echo build/test.log || echo "build/test-$1.log"; }
 for L in $LAEUFE; do
     # Eigene Gradle-Aufrufe, damit jedes Protokoll fuer sich steht
-    { ./gradlew "runGameTestServer${L#A}" --console=plain > "$(protokoll $L)" 2>&1; echo $? > "build/ende-$L"; } &
+    { ./gradlew "runGameTestServer${L#A}" "-Pnachbarn=$NACHBARN" --console=plain > "$(protokoll $L)" 2>&1; echo $? > "build/ende-$L"; } &
 done
 wait
 S=0

@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "hanging=false": {
+      "model": "kataklysmen:block/sturmlaterne"
+    },
+    "hanging=true": {
+      "model": "kataklysmen:block/sturmlaterne_haengend"
+    }
+  }
+}

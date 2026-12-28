@@ -1,5 +1,7 @@
 {
   "values": [
+    "kataklysmen:lichtfresser",
+    "kataklysmen:finsterling",
     "minecraft:skeleton",
     "minecraft:wither_skeleton",
     "minecraft:phantom"

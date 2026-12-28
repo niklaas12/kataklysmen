@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "hanging=false": {
+      "model": "kataklysmen:block/glutlaterne"
+    },
+    "hanging=true": {
+      "model": "kataklysmen:block/glutlaterne_haengend"
+    }
+  }
+}

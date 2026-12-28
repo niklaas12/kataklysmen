@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "###",
+    "#x#",
+    "###"
+  ],
+  "key": {
+    "#": {
+      "item": "minecraft:magma_block"
+    },
+    "x": {
+      "item": "kataklysmen:schlackenstahl"
+    }
+  },
+  "result": {
+    "id": "kataklysmen:glutblock",
+    "count": 8
+  }
+}

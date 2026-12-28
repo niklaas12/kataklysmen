@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "###",
+    "#x#",
+    "###"
+  ],
+  "key": {
+    "#": {
+      "item": "minecraft:white_wool"
+    },
+    "x": {
+      "item": "kataklysmen:wolkenseide"
+    }
+  },
+  "result": {
+    "id": "kataklysmen:wolkenballen",
+    "count": 8
+  }
+}

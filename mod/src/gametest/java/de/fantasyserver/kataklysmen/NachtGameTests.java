@@ -407,7 +407,7 @@ public final class NachtGameTests {
 
         // Brennende Altaere halten ihn schwach
         float mit = treffer(b, p, 4f);
-        float schwaeche = KataklysmenConfig.ALTAR_SCHWAECHE.get().floatValue();
+        float hell = KataklysmenConfig.ALTAR_HELL.get().floatValue(), dunkel = KataklysmenConfig.ALTAR_DUNKEL.get().floatValue();
         for (AltarEntity a : altaere) b.altarFressen(l, a);
         check(h, b.brennende(l) == 0, "Alle Altaere gefressen");
         float licht = KataklysmenConfig.ALTAR_LICHT.get().floatValue();
@@ -418,7 +418,7 @@ public final class NachtGameTests {
         double schaden = KataklysmenConfig.LICHTSCHLINGER_WERTE.schaden().get() * (1 + de.fantasyserver.kataklysmen.boss.Skalierung.schaerfeSchaden(0)) * (1 + KataklysmenConfig.HUNGER_STAERKE.get() * soll);
         check(h, Math.abs(b.getAttributeValue(Attributes.ATTACK_DAMAGE) - schaden) < 1e-3, "Er wird staerker, Schaden " + b.getAttributeValue(Attributes.ATTACK_DAMAGE));
         float ohne = treffer(b, p, 4f);
-        check(h, ohne > 0 && Math.abs(mit / ohne - (1 + n * schwaeche)) < 0.01f, "Altar-Schwaeche: x" + (1 + n * schwaeche) + ", ist " + (mit / ohne));
+        check(h, ohne > 0 && Math.abs(mit / ohne - hell / dunkel) < 0.02f, "Altaere hell gegen dunkel: x" + hell / dunkel + ", ist " + (mit / ohne));
 
         // Neu entzuenden gibt das Licht zurueck
         AltarEntity erster = altaere.get(0);

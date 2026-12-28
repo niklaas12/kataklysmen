@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "xkx",
+    "xgx",
+    "bbb"
+  ],
+  "key": {
+    "x": {
+      "item": "kataklysmen:frostkristall"
+    },
+    "k": {
+      "item": "kataklysmen:wintersplitter"
+    },
+    "g": {
+      "item": "minecraft:gold_block"
+    },
+    "b": {
+      "item": "kataklysmen:raureifziegel"
+    }
+  },
+  "result": {
+    "id": "kataklysmen:trophaee_winterherz",
+    "count": 1
+  }
+}

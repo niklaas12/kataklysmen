@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    " g ",
+    " x ",
+    "ddd"
+  ],
+  "key": {
+    "g": {
+      "item": "minecraft:glass_bottle"
+    },
+    "x": {
+      "item": "kataklysmen:sturmglas"
+    },
+    "d": {
+      "item": "minecraft:dark_oak_planks"
+    }
+  },
+  "result": {
+    "id": "kataklysmen:sturmglas_barometer",
+    "count": 1
+  }
+}

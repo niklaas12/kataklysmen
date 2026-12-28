@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "###",
+    "#x#",
+    "###"
+  ],
+  "key": {
+    "#": {
+      "item": "minecraft:deepslate_bricks"
+    },
+    "x": {
+      "item": "kataklysmen:glutasche"
+    }
+  },
+  "result": {
+    "id": "kataklysmen:schlackenziegel",
+    "count": 8
+  }
+}

@@ -44,7 +44,15 @@ public final class EventMobs {
     public static final String MOB_TAG = "kataklysmen_eventmob";
     private static final RandomSource RANDOM = RandomSource.create();
 
+    /** Die Grossen kommen halb so oft wie die Kleinen (Standardgewicht 2), wenn die Config nichts anderes sagt. */
+    private static final Map<String, Integer> SELTEN = Map.of("kataklysmen:eiskoloss", 1, "kataklysmen:donnerwidder", 1, "kataklysmen:finsterling", 1);
+
     private EventMobs() {}
+
+    /** Einer der drei grossen eigenen Mobs (Eiskoloss, Donnerwidder, Finsterling)? */
+    public static boolean gross(EntityType<?> art) {
+        return SELTEN.containsKey(BuiltInRegistries.ENTITY_TYPE.getKey(art).toString());
+    }
 
     public static TagKey<EntityType<?>> tag(EventType type) {
         return TagKey.create(Registries.ENTITY_TYPE, Kataklysmen.id("event_mobs/" + type.id()));
@@ -61,7 +69,7 @@ public final class EventMobs {
 
     /** Gewichtete Auswahl aus dem Tag des Events. Leer = keine Event-Mobs. */
     public static List<Map.Entry<EntityType<?>, Integer>> auswahl(EventType type) {
-        Map<String, Integer> gewichte = new HashMap<>();
+        Map<String, Integer> gewichte = new HashMap<>(SELTEN);
         for (String s : KataklysmenConfig.EVENTMOBS_GEWICHTE.get()) {
             int i = s.lastIndexOf('=');
             if (i <= 0) continue;

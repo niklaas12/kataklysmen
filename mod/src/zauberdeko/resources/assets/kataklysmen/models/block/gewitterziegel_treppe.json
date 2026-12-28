@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/stairs",
+  "textures": {
+    "bottom": "kataklysmen:block/gewitterziegel",
+    "top": "kataklysmen:block/gewitterziegel",
+    "side": "kataklysmen:block/gewitterziegel"
+  }
+}

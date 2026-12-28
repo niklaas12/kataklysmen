@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "###",
+    "###"
+  ],
+  "key": {
+    "#": {
+      "item": "kataklysmen:gewitterziegel"
+    }
+  },
+  "result": {
+    "id": "kataklysmen:gewitterziegel_mauer",
+    "count": 6
+  }
+}

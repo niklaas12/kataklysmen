@@ -1,0 +1,10 @@
+{
+  "replace": false,
+  "values": [
+    {"id": "fremde:sturmfalke", "required": false},
+    {"id": "fremde:windreisser", "required": false},
+    {"id": "fremde:sturmschwinge", "required": false},
+    {"id": "fremde:moorgaenger", "required": false},
+    {"id": "fremde:gezeitenschlinge", "required": false}
+  ]
+}

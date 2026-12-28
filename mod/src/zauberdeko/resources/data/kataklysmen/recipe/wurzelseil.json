@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "v",
+    "x",
+    "v"
+  ],
+  "key": {
+    "v": {
+      "item": "minecraft:vine"
+    },
+    "x": {
+      "item": "kataklysmen:urwurzel"
+    }
+  },
+  "result": {
+    "id": "kataklysmen:wurzelseil",
+    "count": 16
+  }
+}

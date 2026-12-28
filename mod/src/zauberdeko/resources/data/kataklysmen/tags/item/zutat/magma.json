@@ -1,0 +1,9 @@
+{
+  "values": [
+    "minecraft:magma_cream",
+    {
+      "id": "fremde:glutschleim",
+      "required": false
+    }
+  ]
+}

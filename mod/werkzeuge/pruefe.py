@@ -12,9 +12,10 @@ soll=[]
 def ids(v):
     if isinstance(v,str): yield v
     elif isinstance(v,dict): yield v['id']
-for w,_,fs in os.walk(D):
+Z=MOD+'/src/zauberdeko/resources/data'
+for w,_,fs in [*os.walk(D),*os.walk(Z)]:
     for f in fs:
-        p=os.path.join(w,f).replace('\\','/'); rel=p[len(D)+1:]
+        p=os.path.join(w,f).replace('\\','/'); rel=p.split('/resources/data/')[1]
         m=re.match(r'[^/]+/tags/(item|block|entity_type|mob_effect|fluid|worldgen/\w+)/',rel)
         if not m or not f.endswith('.json'): continue
         for v in json.load(open(p,encoding='utf8'))['values']:
@@ -94,6 +95,9 @@ for w,_,fs in os.walk(MOD+'/src/main/java'):
         for k in re.findall(r'Kataklysmen\.id\("(textures/[\w/]+\.png)"',open(os.path.join(w,f),encoding='utf8').read()):
             bilder+=1
             if not os.path.exists(A+k): fehler.append('Bild fehlt: %s (%s)'%(k,f))
+# --- Zauber, Deko und Boss-Beute
+sys.path.insert(0,HIER); import pruefe_beute
+eigene=pruefe_beute.pruefe(MOD,fehler)
 # --- Config der Instanz gegen die Vorgaben im Code
 vor,pfad={},[]
 for m in re.finditer(r'push\("(\w+)"\)|b\.pop\(\)|\.defineInRange\("(\w+)",\s*([-\d.]+)|\.define\("(\w+)",\s*(true|false)',open(J+'KataklysmenConfig.java',encoding='utf8').read()):
@@ -106,7 +110,7 @@ for z in open(c,encoding='utf8') if os.path.exists(c) else ():
     if m: sek=m.group(1); continue
     m=re.match(r'\s*(\w+)\s*=\s*(\S+)\s*$',z); v=vor.get(sek+'.'+m.group(1)) if m else None
     if v is not None and (m.group(2)!=v if v in('true','false') else float(m.group(2))!=float(v)): anders.append('%s.%s = %s statt %s'%(sek,m.group(1),m.group(2),v))
-print('%d fremde Eintraege vorhanden, %d Texte, %d Animationen und %d Marken im Code, %d Bilder'%(n,len(de),clips,marken,bilder))
+print('%d fremde Eintraege vorhanden, %d Texte, %d Animationen und %d Marken im Code, %d Bilder, Deko und Beute: %d Bloecke, %d Gegenstaende'%(n,len(de),clips,marken,bilder,*eigene))
 for f in fehler: print('  '+f)
 if anders: print('  Hinweis, andere Werte in config/kataklysmen-common.toml: '+', '.join(anders))
 sys.exit(1 if fehler else 0)

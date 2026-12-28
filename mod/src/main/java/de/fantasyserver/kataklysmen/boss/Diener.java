@@ -3,6 +3,7 @@ package de.fantasyserver.kataklysmen.boss;
 import de.fantasyserver.kataklysmen.Kataklysmen;
 import de.fantasyserver.kataklysmen.KataklysmenConfig;
 import de.fantasyserver.kataklysmen.arena.Arena;
+import de.fantasyserver.kataklysmen.core.EventMobs;
 import de.fantasyserver.kataklysmen.core.EventType;
 import de.fantasyserver.kataklysmen.net.KampfEffekt;
 import net.minecraft.core.BlockPos;
@@ -43,6 +44,7 @@ import net.neoforged.neoforge.event.entity.living.LivingDropsEvent;
 import net.neoforged.neoforge.event.entity.living.LivingExperienceDropEvent;
 import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
 import net.neoforged.neoforge.event.entity.living.MobSplitEvent;
+import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
@@ -59,12 +61,13 @@ import java.util.UUID;
  * <li>Sie kommen in kleinen Wellen nahe bei den Spielern, vorher liegt gut eine Sekunde ein Ring am Boden. Waehrend Aufgaben,
  * Atempause und Finale kommen keine.</li>
  * <li>Zahl, Abstand der Wellen, Leben und Mindestschaden haengen an der Weltstufe ({@code stufeDiener...}).</li>
+ * <li>Eigene Kreaturen kommen dreimal so oft wie jede andere Art. Die grossen gibt es erst ab Ascent und nur einmal gleichzeitig.</li>
  * <li>Sie lassen nichts fallen und schaden weder dem Boss noch einander. Wer die Spieler nicht mehr erreicht, verschwindet.</li>
  * </ul>
  */
 public final class Diener {
     public static final String MARKE = "kataklysmen_diener";
-    private static final int WARNUNG = 24, ERSTE_WELLE = 300, TAKT = 10, GEDULD = 140, HOECHSTENS = 8;
+    private static final int WARNUNG = 24, ERSTE_WELLE = 300, TAKT = 10, GEDULD = 140, HOECHSTENS = 8, GROSSE_AB = 2;
 
     private final AufgabenBoss boss;
     /** Je Diener: so viele Ticks schon ausser Reichweite aller Spieler. */
@@ -122,17 +125,31 @@ public final class Diener {
         alle.keySet().removeIf(id -> !(l.getEntity(id) instanceof Mob m) || !m.isAlive());
         RandomSource z = boss.getRandom();
         int n = 0;
+        boolean grosse = boss.stufe() >= GROSSE_AB && alle.keySet().stream().noneMatch(id -> l.getEntity(id) instanceof Mob m && EventMobs.gross(m.getType()));
         for (int fehlt = anzahl(boss.stufe(), spieler.size()) - alle.size(); fehlt > 0; fehlt--) {
-            EntityType<?> art = arten.get(z.nextInt(arten.size()));
+            EntityType<?> art = waehle(arten, grosse, z);
+            if (art == null) break;
             Vec3 ort = platz(l, spieler.get(z.nextInt(spieler.size())), art, z);
             if (ort == null) continue;
             n++;
+            grosse &= !EventMobs.gross(art);
             boss.zeichen(KampfEffekt.Art.RING, Telegraph.WEISS, ort, Math.max(1.1, art.getWidth()), 0.7, 0, WARNUNG);
             l.playSound(null, ort.x, ort.y, ort.z, SoundEvents.TRIAL_SPAWNER_ABOUT_TO_SPAWN_ITEM, SoundSource.HOSTILE, 1.2f, 0.8f);
             boss.spaeter(WARNUNG, () -> erscheint(l, art, ort));
         }
         if (n > 0 && f.bericht() != null) f.bericht().angriff("diener");
         return n;
+    }
+
+    /** Eigene Kreaturen wiegen 3, die grossen 2, alle anderen 1. */
+    @Nullable
+    private static EntityType<?> waehle(List<EntityType<?>> arten, boolean grosse, RandomSource z) {
+        List<EntityType<?>> lose = new ArrayList<>();
+        for (EntityType<?> a : arten) {
+            boolean gross = EventMobs.gross(a), eigen = BuiltInRegistries.ENTITY_TYPE.getKey(a).getNamespace().equals(Kataklysmen.MODID);
+            for (int i = gross ? grosse ? 2 : 0 : eigen ? 3 : 1; i > 0; i--) lose.add(a);
+        }
+        return lose.isEmpty() ? null : lose.get(z.nextInt(lose.size()));
     }
 
     /** Ein freier Platz auf festem Boden, 5 bis 10 Bloecke neben dem Spieler und von ihm aus zu sehen. */
@@ -170,6 +187,7 @@ public final class Diener {
         SpawnGroupData gruppe = m instanceof Zombie ? new Zombie.ZombieGroupData(false, false) : null;
         m.finalizeSpawn(l, l.getCurrentDifficultyAt(BlockPos.containing(ort)), MobSpawnType.MOB_SUMMONED, gruppe);
         for (Entity r : List.copyOf(m.getPassengers())) r.discard();
+        if (m.isBaby()) m.setBaby(false);
         if (m instanceof Slime s) s.setSize(3, true);
         m.addTag(MARKE);
         m.setPersistenceRequired();
@@ -280,6 +298,12 @@ public final class Diener {
     @SubscribeEvent(priority = EventPriority.HIGHEST)
     public static void onErfahrung(LivingExperienceDropEvent e) {
         if (ist(e.getEntity())) e.setCanceled(true);
+    }
+
+    /** Niemand zaehmt oder fuettert sich einen Diener (Frostwolf der Fremde). */
+    @SubscribeEvent
+    public static void onAnfassen(PlayerInteractEvent.EntityInteract e) {
+        if (ist(e.getTarget())) e.setCanceled(true);
     }
 
     /** Magmawuerfel zerfallen nicht in kleine. */

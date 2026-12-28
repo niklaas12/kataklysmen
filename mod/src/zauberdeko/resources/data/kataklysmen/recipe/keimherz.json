@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    " k ",
+    "bxb",
+    " k "
+  ],
+  "key": {
+    "x": {
+      "item": "kataklysmen:urkeim"
+    },
+    "k": {
+      "item": "kataklysmen:urwurzel"
+    },
+    "b": {
+      "tag": "kataklysmen:zutat/knochen"
+    }
+  },
+  "result": {
+    "id": "kataklysmen:keimherz",
+    "count": 1
+  }
+}

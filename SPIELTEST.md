@@ -1,6 +1,6 @@
 # Spieltest-Liste
 
-Alles, was die GameTests nicht prüfen können. Gesammelt aus den Punkten „Im Spiel zu prüfen“ in `LIESMICH.md` (Stand 2026-12-28, Version 0.5.3). Abhaken und Auffälligkeiten mit `logs/latest.log` melden.
+Alles, was die GameTests nicht prüfen können. Gesammelt aus den Punkten „Im Spiel zu prüfen“ in `LIESMICH.md` (Stand 2026-12-28, Version 0.6.0). Abhaken und Auffälligkeiten mit `logs/latest.log` melden.
 
 ## Befehle (OP)
 
@@ -59,6 +59,15 @@ Je Event etwa 10 Minuten, am besten in einer Testwelt mit Kreativmodus:
 - [ ] Sturmauge (0.5.3): Kostet jeder Sturz so viel wie eine verfehlte Aufgabe?
 - [ ] Absorption (0.5.3): Kommen gelbe Herzen nach einem Treffer langsam genug zurück?
 - [ ] Weltstufen (0.5.3): Haven, Frontier, Ascent und Summit je einmal mit der Ausrüstung spielen, die zum Freischalten der nächsten Stufe reicht (Haven leicht verzaubert, Summit sehr gut). Dauert der Kampf etwa 4 bis 7 Minuten, ist der Takt ruhig genug, und verzeiht er zwei volle Treffer hintereinander? (Bisher nur gerechnet.)
+- [ ] Beute (0.6.0): Nach dem Sieg kommen Kern, 6 Stoff, Trophäe und manchmal eine Schriftrolle, dazu eine Zeile im Chat. Ist das genug, zu viel?
+- [ ] Talismane (0.6.0): Firnsiegel auf einem See, Schlackenherz in Lava, Keimherz am Feld, Nachtauge in einer Höhle (flackert nichts?). Im Riss wirken sie nicht.
+- [ ] Werkzeuge (0.6.0): Sturmfeder, Taschenesse mit Roherz in der Nebenhand, Rissanker merken und zurück, auch aus dem Nether.
+- [ ] Bausteine (0.6.0): Wurzelseil an einer Klippe verlängern und klettern, auf Wolkenballen fallen, Lichtfunke, Klareis, Ziegel neben Vanilla-Ziegeln, Trophäen mit Figur.
+- [ ] Zauber (0.6.0): alle fünf Schriftrollen wirken, eine an der Werkbank bauen.
+- [ ] Fremde (0.6.0): Geben Frostwolf, Glutschakal, Dornling und Co. im passenden Ausbruch Material? Passen Frostwolf, Glutschakal und Dornling als Helfer beim Boss?
+- [ ] Bilder (0.6.0): Symbole, Ziegel, Glutblock und Wolkenballen im Spiel neben Vanilla ansehen.
+- [ ] Eigene Mobs (0.6.0): Bei jedem Boss auf die zwei neuen Helfer achten. Kommen sie zu einem hin, stören sie zu sehr, stößt einen etwas von der Plattform?
+- [ ] Eigene Mobs draußen (0.6.0): Im Ausbruch nachts herumlaufen. Erscheinen sie oft genug, passen Größe und Aussehen? Spawn-Eier liegen im Kreativ-Reiter.
 - [ ] Risse (0.5.2): Passt jeder zu seinem Boss? Ist er groß genug und schon von weitem zu erkennen? Lässt er sich gut anklicken?
 - [ ] Richtung (0.5.2): Kommen Schnee, Regen, Asche und Sporen erkennbar vom Riss? Findet man ihn, ohne dass es zu leicht ist?
 - [ ] Ewiger Winter (0.5.2): Wüste und Dschungel werden weiß, auch in der Fernsicht und mit Shader. Ruckelt es in der ersten Minute? Taut es nach dem Event?
@@ -126,6 +135,7 @@ Mit mehreren Spielern danach ein ganzer Kampf je Boss, dann `/kataklysmen berich
 - [ ] Schlafen im Bett geht nicht, Spawnpunkt wird gesetzt. Schattenfänger im Talisman-Slot, in der Nebenhand oder in der Schnellleiste halbiert Schlaflos.
 - [ ] Tageslichtschaden der echten NeoOrigins bleibt aus.
 - [ ] Spawner im Gelände und um Kolonien.
+- [ ] Lichtschlinger allein: Sind alle Altäre dunkel, ist er kaum zu schaffen? Fühlt er sich mit zwei bis drei brennenden fair an? Reicht in Phase 3 die Zeit, um Altäre neu zu entzünden? Sind die Hinweise und die blauen Funken gut zu sehen?
 - [ ] Lichtschlinger mit mehreren Spielern: Saugt er an einem Altar, lassen genug Treffer ihn sich verschlucken, und der Altar brennt weiter. Schafft man das rechtzeitig? Heilig- und Eldritch-Zauber mit Iron's.
 
 ## Assets (alle Bosse)

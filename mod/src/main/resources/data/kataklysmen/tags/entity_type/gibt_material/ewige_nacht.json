@@ -1,0 +1,8 @@
+{
+  "replace": false,
+  "values": [
+    {"id": "fremde:fluesterer", "required": false},
+    {"id": "fremde:schattenlaeufer", "required": false},
+    {"id": "fremde:wandler", "required": false}
+  ]
+}

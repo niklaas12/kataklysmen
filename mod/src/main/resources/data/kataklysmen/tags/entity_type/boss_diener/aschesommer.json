@@ -1,7 +1,10 @@
 {
   "values": [
+    "kataklysmen:schlackenkrabbler",
+    "kataklysmen:aschengeist",
     "minecraft:husk",
     "minecraft:magma_cube",
-    "minecraft:blaze"
+    "minecraft:blaze",
+    {"id": "fremde:glutschakal", "required": false}
   ]
 }

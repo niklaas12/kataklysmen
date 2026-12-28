@@ -1,0 +1,33 @@
+{
+ "busch": {
+  "dauer": 60,
+  "schleife": true,
+  "marken": {},
+  "orte": {},
+  "werte": {}
+ },
+ "ruhe": {
+  "dauer": 30,
+  "schleife": true,
+  "marken": {},
+  "orte": {},
+  "werte": {}
+ },
+ "gehen": {
+  "dauer": 10,
+  "schleife": true,
+  "marken": {},
+  "orte": {},
+  "werte": {}
+ },
+ "sprung": {
+  "dauer": 22,
+  "schleife": false,
+  "marken": {
+   "treffer": 7,
+   "biss": 13
+  },
+  "orte": {},
+  "werte": {}
+ }
+}

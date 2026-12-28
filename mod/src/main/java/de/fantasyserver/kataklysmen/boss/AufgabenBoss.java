@@ -411,6 +411,16 @@ public abstract class AufgabenBoss extends Monster implements GeoEntity, Katakly
         return 1f;
     }
 
+    /** So schnell darf sein Leben hoechstens sinken, als Vielfaches der Vorgabe {@code stufeKampfMindestSek}. */
+    protected double vorratFaktor() {
+        return 1;
+    }
+
+    /** Faktor auf den Schaden, den ein Treffer mindestens macht. */
+    protected double mindestFaktor() {
+        return 1;
+    }
+
     /** Darf die Angriffsauswahl gerade laufen (z. B. nur auf einen Herzschlag)? */
     protected boolean auswahlErlaubt() {
         return true;
@@ -1445,7 +1455,7 @@ public abstract class AufgabenBoss extends Monster implements GeoEntity, Katakly
     private void vorratFuellen() {
         double sek = Skalierung.kampfMindestSek(stufe), voll = getMaxHealth() * VORRAT;
         if (sek <= 0) vorrat = -1;
-        else vorrat = vorrat < 0 ? voll : Math.min(voll, vorrat + getMaxHealth() / (sek * 20) * (verwundbar() ? KataklysmenConfig.VERWUNDBAR_FAKTOR.get() : 1));
+        else vorrat = vorrat < 0 ? voll : Math.min(voll, vorrat + getMaxHealth() / (sek * 20) * vorratFaktor() * (verwundbar() ? KataklysmenConfig.VERWUNDBAR_FAKTOR.get() : 1));
     }
 
     /**
@@ -1755,7 +1765,7 @@ public abstract class AufgabenBoss extends Monster implements GeoEntity, Katakly
         p.invulnerableTime = 0;
         if (menge * m > 0) p.hurt(damageSources().indirectMagic(this, this), menge * m);
         // Kam etwas an, dann wenigstens so viel, dass man es merkt
-        double verlust = vorher - p.getHealth() - p.getAbsorptionAmount(), soll = Skalierung.mindestTreffer(stufe) * mehrSchaden() * Math.min(1.2, menge / Math.max(1f, schaden()));
+        double verlust = vorher - p.getHealth() - p.getAbsorptionAmount(), soll = Skalierung.mindestTreffer(stufe) * mehrSchaden() * mindestFaktor() * Math.min(1.2, menge / Math.max(1f, schaden()));
         if (verlust > 0 && p.isAlive() && verlust < soll * p.getMaxHealth()) ohneSchutz(p, soll - verlust / p.getMaxHealth(), ZERMALMT);
     }
 

@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "xkx",
+    "xgx",
+    "bbb"
+  ],
+  "key": {
+    "x": {
+      "item": "kataklysmen:sturmglas"
+    },
+    "k": {
+      "item": "kataklysmen:sturmpupille"
+    },
+    "g": {
+      "item": "minecraft:gold_block"
+    },
+    "b": {
+      "item": "kataklysmen:gewitterziegel"
+    }
+  },
+  "result": {
+    "id": "kataklysmen:trophaee_sturmauge",
+    "count": 1
+  }
+}

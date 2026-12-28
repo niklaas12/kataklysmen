@@ -1,5 +1,7 @@
 {
   "values": [
+    "kataklysmen:frostling",
+    "kataklysmen:eiskoloss",
     "minecraft:stray",
     {
       "id": "yungscavebiomes:ice_cube",
@@ -8,6 +10,7 @@
     {
       "id": "irons_spellbooks:ice_spider",
       "required": false
-    }
+    },
+    {"id": "fremde:frostwolf", "required": false}
   ]
 }

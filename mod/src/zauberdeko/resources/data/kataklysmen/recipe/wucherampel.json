@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    " c ",
+    "fxf",
+    " f "
+  ],
+  "key": {
+    "c": {
+      "item": "minecraft:chain"
+    },
+    "f": {
+      "item": "kataklysmen:wurzelflechtwerk"
+    },
+    "x": {
+      "item": "kataklysmen:wuchersporen"
+    }
+  },
+  "result": {
+    "id": "kataklysmen:wucherampel",
+    "count": 2
+  }
+}

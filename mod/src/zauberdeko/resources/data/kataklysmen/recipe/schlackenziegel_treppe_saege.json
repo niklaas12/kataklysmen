@@ -1,0 +1,10 @@
+{
+  "type": "minecraft:stonecutting",
+  "ingredient": {
+    "item": "kataklysmen:schlackenziegel"
+  },
+  "result": {
+    "id": "kataklysmen:schlackenziegel_treppe",
+    "count": 1
+  }
+}

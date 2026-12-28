@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "###"
+  ],
+  "key": {
+    "#": {
+      "item": "kataklysmen:wurzelflechtwerk"
+    }
+  },
+  "result": {
+    "id": "kataklysmen:wurzelflechtwerk_stufe",
+    "count": 6
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "type": "minecraft:stonecutting",
+  "ingredient": {
+    "item": "kataklysmen:nachtziegel"
+  },
+  "result": {
+    "id": "kataklysmen:nachtziegel_mauer",
+    "count": 1
+  }
+}
