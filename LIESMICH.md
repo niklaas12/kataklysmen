@@ -80,7 +80,7 @@ cd mod
 gradlew.bat build
 ```
 
-Ergebnis: `mod/build/libs/kataklysmen-0.5.0.jar`, gehört auf **Client und Server** nach `mods/`. GeckoLib, Curios und Ecliptic Seasons sind im Pack. In dieser Instanz liegt seit dem 2026-12-26 0.4.2, am 2026-12-28 abgeschaltet als `.jar.bak`. 0.5.0 ist noch nicht installiert.
+Ergebnis: `mod/build/libs/kataklysmen-0.6.0.jar`, gehört auf **Client und Server** nach `mods/`. GeckoLib, Curios und Ecliptic Seasons sind im Pack. In dieser Instanz liegt seit dem 2026-12-28 0.6.0, der Server braucht dieselbe Jar. Ersetzte Jars liegen in `alte_versionen/`.
 
 ## Tests
 
