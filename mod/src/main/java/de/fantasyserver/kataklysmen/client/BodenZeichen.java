@@ -85,13 +85,6 @@ public final class BodenZeichen {
         (e.art() == KampfEffekt.Art.BEBEN ? BEBEN : ZEICHEN).add(new Zeichen(e));
     }
 
-    /** Die Aufgaben, deren Ziel dieser Spieler gerade ist: Zeichen und schon verstrichener Anteil der Zeit. */
-    static List<Map.Entry<KampfEffekt, Float>> zieleVon(int id, float pt) {
-        List<Map.Entry<KampfEffekt, Float>> r = new ArrayList<>();
-        for (Zeichen z : ZEICHEN) if (z.e.art() == KampfEffekt.Art.ZIEL && z.e.wen() == id && z.alter < z.e.ticks()) r.add(Map.entry(z.e, Math.min(1f, (z.alter + pt) / z.e.ticks())));
-        return r;
-    }
-
     @SubscribeEvent
     public static void tick(ClientTickEvent.Post ev) {
         if (Minecraft.getInstance().isPaused()) return;
@@ -143,7 +136,7 @@ public final class BodenZeichen {
 
     @SubscribeEvent
     public static void zeichnen(RenderLevelStageEvent ev) {
-        if (ev.getStage() != RenderLevelStageEvent.Stage.AFTER_PARTICLES || ZEICHEN.isEmpty()) return;
+        if (ev.getStage() != RenderLevelStageEvent.Stage.AFTER_PARTICLES || ZEICHEN.isEmpty() && ZielHud.stellen(0).isEmpty()) return;
         Minecraft mc = Minecraft.getInstance();
         if (mc.level == null) return;
         float pt = ev.getPartialTick().getGameTimeDeltaPartialTick(false);
@@ -156,6 +149,10 @@ public final class BodenZeichen {
             lage(mc, ps, buf.getBuffer(rt), c, pt, lage);
             buf.endBatch(rt);
         }
+        // Nahkampf: ein Schwert ueber jeder Stelle, auf die man schlagen muss
+        float gr = (Telegraph.GRUEN >> 16 & 255) / 255f, gg = (Telegraph.GRUEN >> 8 & 255) / 255f, gb = (Telegraph.GRUEN & 255) / 255f;
+        for (ZielHud.Stelle s : ZielHud.stellen(pt)) tafelBild(ps, buf.getBuffer(rt), s.ort(), c, pt, SCHWERT, s.anteil(), gr, gg, gb);
+        buf.endBatch(rt);
     }
 
     /** Violett (gilt ueberall) liegt unten, Gruen (hier ist es sicher) immer obenauf. */
@@ -201,13 +198,24 @@ public final class BodenZeichen {
     /** Pfeil nach unten (Blocken) und Kreuz (jemand braucht Hilfe), je Zeile von oben: X = Farbe, o = Rand. */
     private static final String[] PFEIL = {"  ooo  ", "  oXo  ", "  oXo  ", "oooXooo", "oXXXXXo", " oXXXo ", "  oXo  ", "   o   "};
     private static final String[] KREUZ = {"  ooo  ", "  oXo  ", "oooXooo", "oXXXXXo", "oooXooo", "  oXo  ", "  ooo  "};
+    private static final String[] SCHWERT = {"      ooo", "     oXXo", "    oXXXo", "oo oXXXo ", "oXoXXXo  ", " oXXXo   ", " oXXXo   ", "oXooXXo  ", "oo  oooo "};
 
     /** Sinnbild ueber dem Kopf, zur Kamera gedreht, darunter die Restzeit. Aus den eigenen Augen waere es nur im Weg. */
     private static void sinnbild(PoseStack ps, VertexConsumer v, Entity t, Vec3 c, float pt, KampfEffekt e, float anteil, float r, float g, float b, Minecraft mc) {
         if (t == mc.getCameraEntity() && mc.options.getCameraType().isFirstPerson()) return;
+        tafelBild(ps, v, t, c, pt, e.b() > 0 ? PFEIL : KREUZ, anteil, r, g, b);
+    }
+
+    /** Ueber kleinen Traegern, vor grossen (sonst steckte es im Boss oder haengt weit ueber dem Blick). In der Ferne waechst es mit. */
+    private static void tafelBild(PoseStack ps, VertexConsumer v, Entity t, Vec3 c, float pt, String[] bild, float anteil, float r, float g, float b) {
         Vec3 p = t.getPosition(pt);
-        String[] bild = e.b() > 0 ? PFEIL : KREUZ;
-        float px = 0.09f, hoch = t.getBbHeight() + 0.45f + 0.08f * Mth.sin((t.tickCount + pt) * 0.35f);
+        boolean gross = t.getBbHeight() > 3.5f;
+        if (gross) {
+            Vec3 zu = new Vec3(c.x - p.x, 0, c.z - p.z);
+            p = p.add(zu.normalize().scale(Math.min(zu.length() * 0.6, t.getBbWidth() / 2 + 0.8)));
+        }
+        float px = 0.09f * (float) Mth.clamp(Math.sqrt(c.distanceToSqr(p)) / 10, 1, 3);
+        float hoch = (gross ? 1.6f : t.getBbHeight() + 0.45f) + 0.08f * Mth.sin((t.tickCount + pt) * 0.35f);
         ps.pushPose();
         ps.translate(p.x - c.x, p.y - c.y + hoch, p.z - c.z);
         ps.mulPose(Axis.YP.rotation((float) Math.atan2(c.x - p.x, c.z - p.z)));

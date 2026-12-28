@@ -1524,6 +1524,13 @@ public class LichtschlingerEntity extends AufgabenBoss {
     }
 
     @Override
+    protected List<? extends Entity> nahkampfOrte(ServerLevel l, AufgabeFenster f) {
+        List<Entity> r = new ArrayList<>();
+        for (UUID id : haende(f)) if (l.getEntity(id) instanceof SchattenhandEntity h && h.isAlive()) r.add(h);
+        return r;
+    }
+
+    @Override
     protected void telegraph(ServerLevel l, AufgabeFenster f, long now) {
         switch (f.aufgabe) {
             case BLOCKEN -> {

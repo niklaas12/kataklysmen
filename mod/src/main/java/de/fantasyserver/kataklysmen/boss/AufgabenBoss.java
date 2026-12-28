@@ -5,6 +5,7 @@ import de.fantasyserver.kataklysmen.KataklysmenConfig;
 import de.fantasyserver.kataklysmen.arena.Arena;
 import de.fantasyserver.kataklysmen.arena.PlanArena;
 import de.fantasyserver.kataklysmen.debuff.Debuffs;
+import de.fantasyserver.kataklysmen.net.AufgabeAnzeige;
 import de.fantasyserver.kataklysmen.net.KampfEffekt;
 import net.minecraft.Util;
 import net.minecraft.core.Holder;
@@ -94,6 +95,11 @@ public abstract class AufgabenBoss extends Monster implements GeoEntity, Katakly
     /** Teil-Entities (Arme, Saeulen ...), enden mit dem Boss. */
     protected final List<UUID> teile = new ArrayList<>();
     private final Map<AufgabeFenster, Boolean> gestartet = new IdentityHashMap<>();
+    /** Was die Spieler zuletzt ueber eine laufende Aufgabe erfahren haben. */
+    private final Map<AufgabeFenster, AufgabeAnzeige> anzeigen = new IdentityHashMap<>();
+    private int anzeigeNr;
+    /** Fuer GameTests: alles, was an die Anzeige ging (nur mit {@link #angriffeAus} oder Protokoll). */
+    public final List<AufgabeAnzeige> anzeigeProtokoll = new ArrayList<>();
     protected final List<Geplant> geplant = new ArrayList<>();
     @Nullable protected Angriff laufend;
     private String letzterAngriff = "";
@@ -667,6 +673,7 @@ public abstract class AufgabenBoss extends Monster implements GeoEntity, Katakly
         for (AufgabeFenster f : kampf.alleFenster()) {
             if (f.beendet()) continue;
             f.abbrechen();
+            anzeigen(l, f, AufgabeAnzeige.Stand.ABGEBROCHEN);
             if (gestartet.remove(f) == null) continue;
             zielZeichen(l, f, false);
             aufraeumen(l, f);
@@ -1136,13 +1143,36 @@ public abstract class AufgabenBoss extends Monster implements GeoEntity, Katakly
                 }
                 fensterTick(l, f, now);
             });
+            if (!f.beendet()) anzeigen(l, f, AufgabeAnzeige.Stand.LAEUFT);
         }
         for (Iterator<AufgabeFenster> it = gestartet.keySet().iterator(); it.hasNext(); ) {
             AufgabeFenster f = it.next();
             if (!f.beendet()) continue;
             if (f.erfuellt()) zielZeichen(l, f, false);
+            anzeigen(l, f, f.erfuellt() ? AufgabeAnzeige.Stand.GESCHAFFT : AufgabeAnzeige.Stand.VERFEHLT);
             it.remove();
         }
+    }
+
+    /** Sagt den Spielern am Bildschirm, was zu tun ist und wie lange noch. Schickt nur, wenn sich etwas geaendert hat. */
+    private void anzeigen(ServerLevel l, AufgabeFenster f, AufgabeAnzeige.Stand stand) {
+        AufgabeAnzeige alt = anzeigen.get(f);
+        boolean laeuft = stand == AufgabeAnzeige.Stand.LAEUFT;
+        if (alt == null && !laeuft) return;
+        List<Integer> orte = laeuft && f.aufgabe == Aufgabe.NAHKAMPF ? nahkampfOrte(l, f).stream().map(Entity::getId).toList() : List.of();
+        if (alt != null && laeuft && alt.fortschritt() == f.fortschritt && alt.orte().equals(orte)) return;
+        ServerPlayer t = ziel(l, f);
+        AufgabeAnzeige a = new AufgabeAnzeige(alt == null ? ++anzeigeNr : alt.nr(), f.aufgabe, kampf.type.boss, alt != null ? alt.ziel() : t == null ? -1 : t.getId(),
+                (int) Math.max(0, f.ende - kampf.now()), (int) (f.ende - f.start), f.fortschritt, f.benoetigt, stand, orte);
+        if (laeuft) anzeigen.put(f, a);
+        else anzeigen.remove(f);
+        if (angriffeAus || protokoll) anzeigeProtokoll.add(a);
+        a.an(lebende(l));
+    }
+
+    /** Worauf man bei der Aufgabe Nahkampf schlagen muss: der Boss selbst oder einzelne Teile. */
+    protected List<? extends Entity> nahkampfOrte(ServerLevel l, AufgabeFenster f) {
+        return List.of(this);
     }
 
     /** So weit um das Ziel trifft ein ungeblockter Schlag auch die anderen. */

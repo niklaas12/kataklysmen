@@ -21,4 +21,8 @@ final class ClientHandlers {
     static void kampfEffekt(KampfEffekt p) {
         de.fantasyserver.kataklysmen.client.BodenZeichen.accept(p);
     }
+
+    static void aufgabe(AufgabeAnzeige p) {
+        de.fantasyserver.kataklysmen.client.ZielHud.accept(p);
+    }
 }

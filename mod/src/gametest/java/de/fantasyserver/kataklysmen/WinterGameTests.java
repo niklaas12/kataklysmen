@@ -2,6 +2,7 @@ package de.fantasyserver.kataklysmen;
 
 import de.fantasyserver.kataklysmen.arena.Arena;
 import de.fantasyserver.kataklysmen.boss.Aufgabe;
+import de.fantasyserver.kataklysmen.net.AufgabeAnzeige;
 import de.fantasyserver.kataklysmen.boss.AufgabeFenster;
 import de.fantasyserver.kataklysmen.boss.AufgabenBoss;
 import de.fantasyserver.kataklysmen.boss.BossFight;
@@ -377,6 +378,9 @@ public final class WinterGameTests {
                         h.runAfterDelay(30, () -> {
                             List<WinterherzTeil> adern = teile(l, b.adern());
                             check(h, !adern.isEmpty() && adern.stream().allMatch(x -> x.leuchtet() && x.isPickable() && Math.abs(x.getY() - o.getY() - 1) < 0.1), "Adern muessen leuchtend im Boden stecken");
+                            var an = anzeige(b);
+                            check(h, an.aufgabe() == Aufgabe.NAHKAMPF && an.ziel() == -1 && an.rest() > 0 && an.stand() == AufgabeAnzeige.Stand.LAEUFT, "Nahkampf muss am Bildschirm stehen: " + an);
+                            check(h, an.orte().equals(adern.stream().map(net.minecraft.world.entity.Entity::getId).toList()), "Die Anzeige nennt die Adern: " + an);
                             for (int i = 0; i < nah.benoetigt; i++) {
                                 WinterherzTeil ad = adern.get(i % adern.size());
                                 p.teleportTo(l, ad.getX() + 0.8, ad.getY(), ad.getZ(), 0f, 0f);
@@ -385,6 +389,7 @@ public final class WinterGameTests {
                             }
                             check(h, nah.beendet() && nah.erfuellt(), "Nahkampf an den Adern (" + nah.fortschritt + "/" + nah.benoetigt + ")");
                             check(h, adern.stream().allMatch(x -> x.isAlive() && x.getHealth() == x.getMaxHealth()), "Adern nehmen keinen Schaden");
+                            h.runAfterDelay(2, () -> check(h, b.anzeigeProtokoll.stream().anyMatch(x -> x.nr() == an.nr() && x.stand() == AufgabeAnzeige.Stand.GESCHAFFT), "Die Anzeige meldet den Erfolg"));
                             p.teleportTo(l, o.getX() + 0.5, o.getY() + 1, o.getZ() + 0.5, 0f, 0f);
                             heilen(p, q);
                             blocken(h, l, f, b, p, q, o, a);
@@ -393,6 +398,10 @@ public final class WinterGameTests {
                 });
             });
         });
+    }
+
+    private static AufgabeAnzeige anzeige(WinterherzEntity b) {
+        return b.anzeigeProtokoll.get(b.anzeigeProtokoll.size() - 1);
     }
 
     /** Fortsetzung: Frostlanze, Phase 2 mit Becken, Phase 3 mit Splittern, Sieg. */

@@ -457,6 +457,8 @@ public final class WucherungGameTests {
                 h.runAfterDelay(Skalierung.fensterTicks(Aufgabe.BUFFEN) + 14, () -> {
                     ServerPlayer t3 = (ServerPlayer) l.getPlayerByUUID(nichts.ziel);
                     check(h, nichts.beendet() && !nichts.erfuellt(), "Ohne Hilfe: Misserfolg");
+                    var stand = b.anzeigeProtokoll.get(b.anzeigeProtokoll.size() - 1);
+                    check(h, stand.aufgabe() == Aufgabe.BUFFEN && stand.ziel() == t3.getId() && stand.stand() == de.fantasyserver.kataklysmen.net.AufgabeAnzeige.Stand.VERFEHLT, "Buffen steht beim Ziel am Bildschirm, am Ende verfehlt: " + stand);
                     check(h, t3.getHealth() < VOLL && pollen(t3) >= 0.99f, "Misserfolg: Schaden und Pollen, " + t3.getHealth() + " / " + pollen(t3));
                     check(h, !t3.hasEffect(ModRegistry.FESTGEHALTEN), "Nach dem Fenster frei");
                     heilen(k.p, k.q);

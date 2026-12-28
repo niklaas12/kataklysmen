@@ -1219,6 +1219,11 @@ public class WinterherzEntity extends AufgabenBoss {
     }
 
     @Override
+    protected List<? extends Entity> nahkampfOrte(ServerLevel l, AufgabeFenster f) {
+        return teile(l, adern);
+    }
+
+    @Override
     protected void telegraph(ServerLevel l, AufgabeFenster f, long now) {
         switch (f.aufgabe) {
             case BLOCKEN -> {}

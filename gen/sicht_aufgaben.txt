@@ -1,0 +1,214 @@
+# Anzeige der Aufgaben bei jedem Boss (client/ZielHud): je ein Bild aus den Augen des Spielers
+# Aufruf: GRENZE=600 bash werkzeuge/sicht.sh ../gen/sicht_aufgaben.txt
+welt vorschau 4242
+hud an
+befehl gamemode creative @a
+befehl kataklysmen phase cooldown
+befehl time set 6000
+befehl weather clear
+befehl effect clear @a
+anker 0 0
+befehl difficulty normal
+befehl kataklysmen start sturmfront
+befehl kataklysmen phase active
+befehl kataklysmen arena
+warte 30
+befehl kataklysmen boss 100
+angriff -
+warte 105
+blick 12 0 25
+warte 6
+angriff nahkampf
+warte 34
+bild auf_sturmauge_nahkampf
+warte 90
+blick 12 0 25
+warte 6
+angriff buffen
+warte 34
+bild auf_sturmauge_buffen
+warte 175
+blick 12 0 25
+warte 6
+angriff debuffen
+warte 34
+bild auf_sturmauge_debuffen
+warte 175
+blick 12 0 25
+warte 6
+angriff fernkampf
+warte 34
+bild auf_sturmauge_fernkampf
+warte 90
+blick 12 0 25
+warte 6
+angriff blocken
+warte 14
+bild auf_sturmauge_blocken
+warte 90
+befehl kataklysmen phase cooldown
+befehl effect clear @a
+warte 10
+befehl kataklysmen start ewiger_winter
+befehl kataklysmen phase active
+befehl kataklysmen arena
+warte 30
+befehl kataklysmen boss 100
+angriff -
+warte 105
+blick 12 0 25
+warte 6
+angriff nahkampf
+warte 34
+bild auf_winterherz_nahkampf
+warte 90
+blick 12 0 25
+warte 6
+angriff buffen
+warte 34
+bild auf_winterherz_buffen
+warte 175
+blick 12 0 25
+warte 6
+angriff debuffen
+warte 34
+bild auf_winterherz_debuffen
+warte 175
+blick 12 0 25
+warte 6
+angriff fernkampf
+warte 34
+bild auf_winterherz_fernkampf
+warte 90
+blick 12 0 25
+warte 6
+angriff blocken
+warte 14
+bild auf_winterherz_blocken
+warte 90
+befehl kataklysmen phase cooldown
+befehl effect clear @a
+warte 10
+befehl kataklysmen start aschesommer
+befehl kataklysmen phase active
+befehl kataklysmen arena
+warte 30
+befehl kataklysmen boss 100
+angriff -
+warte 105
+blick 12 0 25
+warte 6
+angriff nahkampf
+warte 34
+bild auf_glutfuerst_nahkampf
+warte 90
+blick 12 0 25
+warte 6
+angriff buffen
+warte 34
+bild auf_glutfuerst_buffen
+warte 175
+blick 12 0 25
+warte 6
+angriff debuffen
+warte 34
+bild auf_glutfuerst_debuffen
+warte 175
+blick 12 0 25
+warte 6
+angriff fernkampf
+warte 34
+bild auf_glutfuerst_fernkampf
+warte 90
+blick 12 0 25
+warte 6
+angriff blocken
+warte 14
+bild auf_glutfuerst_blocken
+warte 90
+befehl kataklysmen phase cooldown
+befehl effect clear @a
+warte 10
+befehl kataklysmen start wucherung
+befehl kataklysmen phase active
+befehl kataklysmen arena
+warte 30
+befehl kataklysmen boss 100
+angriff -
+warte 105
+blick 12 0 25
+warte 6
+angriff nahkampf
+warte 34
+bild auf_urwuchs_nahkampf
+warte 90
+blick 12 0 25
+warte 6
+angriff buffen
+warte 34
+bild auf_urwuchs_buffen
+warte 175
+blick 12 0 25
+warte 6
+angriff debuffen
+warte 34
+bild auf_urwuchs_debuffen
+warte 175
+blick 12 0 25
+warte 6
+angriff fernkampf
+warte 34
+bild auf_urwuchs_fernkampf
+warte 90
+blick 12 0 25
+warte 6
+angriff blocken
+warte 14
+bild auf_urwuchs_blocken
+warte 90
+befehl kataklysmen phase cooldown
+befehl effect clear @a
+warte 10
+befehl kataklysmen start ewige_nacht
+befehl kataklysmen phase active
+befehl kataklysmen arena
+warte 30
+befehl kataklysmen boss 100
+angriff -
+warte 105
+blick 12 0 25
+warte 6
+angriff nahkampf
+warte 34
+bild auf_lichtschlinger_nahkampf
+warte 90
+blick 12 0 25
+warte 6
+angriff buffen
+warte 34
+bild auf_lichtschlinger_buffen
+warte 175
+blick 12 0 25
+warte 6
+angriff debuffen
+warte 34
+bild auf_lichtschlinger_debuffen
+warte 175
+blick 12 0 25
+warte 6
+angriff fernkampf
+warte 34
+bild auf_lichtschlinger_fernkampf
+warte 90
+blick 12 0 25
+warte 6
+angriff blocken
+warte 14
+bild auf_lichtschlinger_blocken
+warte 90
+befehl kataklysmen phase cooldown
+befehl effect clear @a
+warte 10
+befehl difficulty peaceful
+warte 4
+ende

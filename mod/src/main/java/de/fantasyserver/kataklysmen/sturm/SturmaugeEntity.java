@@ -1302,6 +1302,11 @@ public class SturmaugeEntity extends AufgabenBoss {
     }
 
     @Override
+    protected List<? extends Entity> nahkampfOrte(ServerLevel l, AufgabeFenster f) {
+        return nahArm != null && l.getEntity(nahArm) instanceof SturmaugeArm a ? List.of(a) : List.of();
+    }
+
+    @Override
     protected void telegraph(ServerLevel l, AufgabeFenster f, long now) {
         switch (f.aufgabe) {
             case BLOCKEN -> {}

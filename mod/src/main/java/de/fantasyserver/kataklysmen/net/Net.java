@@ -13,5 +13,6 @@ public final class Net {
         r.playToClient(ConfigPayload.TYPE, ConfigPayload.CODEC, (p, ctx) -> ctx.enqueueWork(() -> ClientHandlers.config(p)));
         r.playToClient(DebuffPayload.TYPE, DebuffPayload.CODEC, (p, ctx) -> ctx.enqueueWork(() -> ClientHandlers.debuffs(p)));
         r.playToClient(KampfEffekt.TYPE, KampfEffekt.CODEC, (p, ctx) -> ctx.enqueueWork(() -> ClientHandlers.kampfEffekt(p)));
+        r.playToClient(AufgabeAnzeige.TYPE, AufgabeAnzeige.CODEC, (p, ctx) -> ctx.enqueueWork(() -> ClientHandlers.aufgabe(p)));
     }
 }
