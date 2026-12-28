@@ -7,6 +7,7 @@ import java.util.HashSet;
 import de.fantasyserver.kataklysmen.Kataklysmen;
 import de.fantasyserver.kataklysmen.arena.ArenaLayout;
 import de.fantasyserver.kataklysmen.arena.ArenaPlan;
+import de.fantasyserver.kataklysmen.arena.Gebilde;
 import de.fantasyserver.kataklysmen.arena.PlanArena;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleOptions;
@@ -102,8 +103,8 @@ public class GlutfuerstArena extends PlanArena {
     }
 
     @Override
-    protected BlockState[] pfeilerBloecke() {
-        return new BlockState[]{Blocks.BASALT.defaultBlockState(), Blocks.BLACKSTONE.defaultBlockState(), Blocks.SMOOTH_BASALT.defaultBlockState(), Blocks.POLISHED_BASALT.defaultBlockState(), Blocks.BLACKSTONE.defaultBlockState()};
+    protected Gebilde gebilde(ServerLevel l) {
+        return new Schollen(l, this);
     }
 
     @Override
@@ -116,7 +117,7 @@ public class GlutfuerstArena extends PlanArena {
         return "turm";
     }
 
-    /** Er steht auf dem Boden, auf den Tuermen und spaeter auf den Pfeilern. */
+    /** Er steht auf dem Boden, auf den Tuermen und spaeter auf den Schollen. */
     @Override
     public List<Vec3> bossPlaetze() {
         List<Vec3> l = super.bossPlaetze();
@@ -155,13 +156,14 @@ public class GlutfuerstArena extends PlanArena {
     private final Set<BlockPos> versunken = new HashSet<>();
     @Nullable private List<Integer> bruechig;
 
-    /** Platten, die noch versinken koennen: keine mit Sprungfeld, Eingang oder Platz fuer einen Pfeiler. Barren, Saeulen und Roste bleiben als Inseln stehen. */
+    /** Platten, die noch versinken koennen: keine mit Sprungfeld, Eingang oder Platz fuer eine der ersten Schollen. Barren, Saeulen und Roste bleiben als Inseln stehen. */
     public List<Integer> bruechig() {
         if (bruechig == null) {
             bruechig = new ArrayList<>();
             List<BlockPos> bleibt = new ArrayList<>();
             for (String s : List.of("start", "duese")) for (Vec3 q : plan.punkte().getOrDefault(s, List.of())) if (q.y < 3) bleibt.add(BlockPos.containing(q).atY(0).offset(o));
-            for (String s : plan.zonen().keySet()) if (s.startsWith("pfeiler")) bleibt.addAll(zone(s));
+            // Die uebrigen Schollen tauchen notfalls aus der Lava auf
+            for (int i = 0; i < 3; i++) bleibt.addAll(zone("pfeiler" + i));
             for (int i = 0; i < HALLENPLATTEN; i++) {
                 List<BlockPos> z = zone("platte" + i);
                 if (!z.isEmpty() && z.stream().noneMatch(p -> bleibt.stream().anyMatch(q -> p.distSqr(q) < 9))) bruechig.add(i);
@@ -202,9 +204,9 @@ public class GlutfuerstArena extends PlanArena {
     /** Bis zu dieser Schicht steht die Halle unter Lava; wer auf vier oder hoeher steht, ist im Trockenen. */
     private static final int FLUT_HOCH = 2;
     public static final double TROCKEN = FLUT_HOCH + 1.5;
-    private static final int FLUT_WARTEN = 40, FLUT_JE_SCHICHT = 55, FLUT_WEIT = 46;
-    private static final int STILL = Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE;
-    private static final BlockState[] KRUSTE = {Blocks.BASALT.defaultBlockState(), Blocks.SMOOTH_BASALT.defaultBlockState(), Blocks.BLACKSTONE.defaultBlockState(), Blocks.SMOOTH_BASALT.defaultBlockState()};
+    private static final int FLUT_WARTEN = 70, FLUT_JE_SCHICHT = 55, FLUT_WEIT = 46;
+    static final int STILL = Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE;
+    static final BlockState[] KRUSTE = {Blocks.BASALT.defaultBlockState(), Blocks.SMOOTH_BASALT.defaultBlockState(), Blocks.BLACKSTONE.defaultBlockState(), Blocks.SMOOTH_BASALT.defaultBlockState()};
 
     private final List<BlockPos> flut = new ArrayList<>();
     private final java.util.ArrayDeque<BlockPos> front = new java.util.ArrayDeque<>();
@@ -234,6 +236,17 @@ public class GlutfuerstArena extends PlanArena {
             if (f.istBesiegt()) erstarre(l);
             else steige(l);
         }
+    }
+
+    /** Steht die Lava schon auf ihrer ganzen Hoehe? Vorher treibt nichts. */
+    boolean flutSteht() {
+        return geflutet() && schicht > FLUT_HOCH;
+    }
+
+    /** Hier ist jetzt auch Lava: Nach dem Sieg erstarrt sie mit. */
+    void lava(ServerLevel l, BlockPos p) {
+        l.setBlock(p, erstarrt ? KRUSTE[l.random.nextInt(KRUSTE.length)] : Blocks.LAVA.defaultBlockState(), STILL);
+        if (!erstarrt) flut.add(p.immutable());
     }
 
     /** Von der Mitte der Halle aus, Schicht fuer Schicht: Jede Welle fuellt, was in der Halle zusammenhaengt. */
@@ -296,13 +309,13 @@ public class GlutfuerstArena extends PlanArena {
         for (int i = 0; i < 4; i++) l.playSound(null, o.offset(i % 2 * 24 - 12, 3, i / 2 * 24 - 12), SoundEvents.LAVA_EXTINGUISH, net.minecraft.sounds.SoundSource.HOSTILE, 5f, 0.5f + i * 0.1f);
     }
 
-    /** Solange unten Lava steht, betritt man die Halle auf dem Pfeiler, der dem Eingang am naechsten ist. Danach fuehrt der Ausgang ueber die Kruste. */
+    /** Solange unten Lava steht, betritt man die Halle auf der Scholle, die dem Eingang am naechsten ist. Danach fuehrt der Ausgang ueber die Kruste. */
     @Override
     public BlockPos spawn(BlockPos o) {
         BlockPos s = super.spawn(o);
         if (!geflutet()) return s;
         if (erstarrt) return s.above(FLUT_HOCH);
-        return plan.punkte().getOrDefault("pfeiler", List.of()).stream().map(p -> BlockPos.containing(p).offset(o)).min(java.util.Comparator.comparingDouble(p -> p.distSqr(s))).orElse(s);
+        return orte("pfeiler").stream().map(BlockPos::containing).min(java.util.Comparator.comparingDouble(p -> p.distSqr(s))).orElse(s);
     }
 
     /** Auf versunkenen Platten und unter der Lava landet und steht niemand mehr. */

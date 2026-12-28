@@ -461,7 +461,8 @@ public class GlutfuerstEntity extends AufgabenBoss {
         o.add("welle", eben ? 1.5 : 0, 9);
         o.add("wurf", weit > 5 || !eben ? 2.5 : 0.8, 4);
         o.add("hoch", hoch > 4 && weit < 5 ? 5 : 0, 0);
-        o.add("sprung", !eben ? 4 : weit > 8 ? 2 : 0.5, ph == 3 ? 5 : 8);
+        // Auf eine Scholle, auf der schon jemand steht, springt er selten: Dort ist kein Platz fuer beide
+        o.add("sprung", (!eben ? 4 : weit > 8 ? 2 : 0.5) * (kleinUndBesetzt(t.position()) ? 0.3 : 1), ph == 3 ? 5 : 8);
         o.add("amboss", 1.8, 30);
         o.add("lauf", eben && weit > 8 && strecke(t.position().subtract(position()), 9, true).weit() >= 8 ? 3 : 0, 9);
         o.add("haken", weit > 7 && weit < HAKEN_WEIT && freieSicht(position().add(0, 4, 0), t) ? 2 : 0, 14);
@@ -820,6 +821,13 @@ public class GlutfuerstEntity extends AufgabenBoss {
 
     /** So hoch ueber dem Hallenboden erreicht einen der letzte Guss nicht mehr. */
     private static final double GUSS_HOCH = 2.6;
+    private long gussBis;
+
+    /** Rollt gleich der letzte Guss, ist man auch auf den Schollen nicht sicher: Ihre Sprungfelder werfen dann hoeher. */
+    @Override
+    protected boolean unbrauchbar(Vec3 q) {
+        return jetzt < gussBis && arena() != null && arena().geflutet() && q.y - kampf.origin.getY() < 3 + GUSS_HOCH + 0.4;
+    }
 
     /**
      * Letzter Guss (Phase 3): ein Schlag auf den Amboss, und das Eisen rollt als Welle von der Esse durch die ganze Halle.
@@ -868,6 +876,7 @@ public class GlutfuerstEntity extends AufgabenBoss {
             });
             bei("frei", this::verwundbarMachen);
         });
+        gussBis = jetzt + warten + marke("schlag") + sued - nord + 10;
         basisangriff("guss", warten + Math.round((UEBERGANG + takt().clip("guss").dauer()) / tempo()) + 6);
     }
 

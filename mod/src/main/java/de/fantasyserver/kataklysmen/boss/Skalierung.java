@@ -31,12 +31,22 @@ public final class Skalierung {
 
     /** Vielfaches des Lebens auf dieser Weltstufe, auch fuer das Leben der Teile eines Bosses. */
     public static double stufeLeben(int stufe) {
-        return stufenWert(KataklysmenConfig.STUFE_LEBEN, stufe, 1);
+        return stufenWert(KataklysmenConfig.STUFE_LEBEN, stufe, 0.45);
     }
 
-    /** Vielfaches des Schadens auf dieser Weltstufe, auch fuer Zonen, Stuerze und Setzlinge. */
+    /** Vielfaches des Schadens der Schlaege auf dieser Weltstufe. */
     public static double stufeSchaden(int stufe) {
-        return stufenWert(KataklysmenConfig.STUFE_SCHADEN, stufe, 1);
+        return stufenWert(KataklysmenConfig.STUFE_SCHADEN, stufe, 0.33);
+    }
+
+    /** Vielfaches des Schadens von Zonen, Dornen und Setzlingen auf dieser Weltstufe. */
+    public static double stufeNebenSchaden(int stufe) {
+        return stufenWert(KataklysmenConfig.STUFE_NEBENSCHADEN, stufe, 0.55);
+    }
+
+    /** Prozentschaden rechnet mit hoechstens so viel Leben des Bosses. */
+    public static double prozentSchadenLeben(int stufe) {
+        return stufenWert(KataklysmenConfig.STUFE_PROZENT_LEBEN, stufe, 100);
     }
 
     public static double stufeRuestungsdurchschlag(int stufe) {
@@ -61,7 +71,7 @@ public final class Skalierung {
     }
 
     public static double angriffPause(int stufe) {
-        return stufenWert(KataklysmenConfig.STUFE_ANGRIFF_PAUSE_SEK, stufe, 1.5);
+        return stufenWert(KataklysmenConfig.STUFE_ANGRIFF_PAUSE_SEK, stufe, 2.4);
     }
 
     /** So viele Sekunden haelt das Leben des Bosses mindestens. */
@@ -109,7 +119,15 @@ public final class Skalierung {
         return stufenWert(KataklysmenConfig.STUFE_WUNDE, stufe, 1);
     }
 
-    /** Zu kurze Listen liefern ihren letzten Wert, leere oder abgeschaltete den Wert ohne Weltstufe. */
+    public static double schutzSperreSek(int stufe) {
+        return stufenWert(KataklysmenConfig.STUFE_SCHUTZ_SPERRE, stufe, 0);
+    }
+
+    public static double schutzNachwuchs(int stufe) {
+        return stufenWert(KataklysmenConfig.STUFE_SCHUTZ_NACHWUCHS, stufe, 1);
+    }
+
+    /** Zu kurze Listen liefern ihren letzten Wert, leere oder abgeschaltete den Wert der ersten Weltstufe. */
     private static double stufenWert(ModConfigSpec.ConfigValue<List<? extends Number>> liste, int stufe, double ohne) {
         List<? extends Number> l = liste.get();
         if (!KataklysmenConfig.WELTSTUFEN_AKTIV.get() || l.isEmpty()) return ohne;

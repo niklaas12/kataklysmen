@@ -734,6 +734,18 @@ public class UrwuchsEntity extends AufgabenBoss {
 
     private static final int BRUCH_ABSTAND = 16;
 
+    /** Zwischen zwei Angriffen brechen Wurzeln dort auf, wo jemand steht, und dort, wohin er laeuft. */
+    @Override
+    protected void fuelleLuecke(ServerLevel l, List<ServerPlayer> ziele) {
+        int warn = KataklysmenConfig.WURZELBRUCH_WARNUNG_TICKS.get() * 4 / 5;
+        for (int i = 0; i < 2; i++) {
+            boolean voraus = i > 0;
+            spaeter(1 + i * 10, () -> {
+                for (ServerPlayer p : ziele) if (p.isAlive()) bruch(l, voraus ? voraus(l, p, warn) : Boden.auf(l, p.position()), warn, 0.45f);
+            });
+        }
+    }
+
     /** An dieser Stelle hebt sich der Boden, nach {@code warn} Ticks schiessen Wurzeln heraus. */
     private void bruch(ServerLevel l, Vec3 m, int warn, float staerke) {
         kreis(m, BRUCH_R, Telegraph.WEISS, warn);
@@ -1039,7 +1051,7 @@ public class UrwuchsEntity extends AufgabenBoss {
         double weit = steckt() ? Double.MAX_VALUE : entfernt(position(), t) - 2;
         if (a != null) for (Vec3 q : a.orte("erde")) {
             double w = entfernt(q, t);
-            if (w >= weit || !frei(q) || ebenen.meidet(q)) continue;
+            if (w >= weit || !frei(q) || ebenen.meidet(q) || kleinUndBesetzt(q)) continue;
             weit = w;
             best = q;
         }

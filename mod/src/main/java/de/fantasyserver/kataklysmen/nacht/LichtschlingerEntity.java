@@ -725,7 +725,20 @@ public class LichtschlingerEntity extends AufgabenBoss {
     private static final double NEBEL_BODEN = 3.2, NEBEL_MITTE = 9.7, NEBEL_AUS = -8, NEBEL_TEMPO = 0.09;
     /** Ab diesem Blocklicht weicht der Nebel: neben Altaeren, Fackeln und Laternen. */
     public static final int NEBEL_LICHT = 9;
-    private double nebel = NEBEL_AUS;
+    private double nebel = NEBEL_AUS, nebelZiel = NEBEL_AUS;
+
+    /** Wo der Nebel steht oder gleich steht, wirft kein Sprungfeld hin, auch wenn die Ebene schon wieder frei ist. */
+    @Override
+    protected boolean unbrauchbar(Vec3 q) {
+        double hoch = Math.max(phase() == 3 ? NEBEL_BODEN : NEBEL_AUS, Math.max(nebel, nebelZiel));
+        return hoch > NEBEL_AUS && q.y + 1 < kampf.origin.getY() + hoch;
+    }
+
+    /** Der Nebel quillt aus der Grube: Mit dem Boden ist auch sie verloren. */
+    @Override
+    protected boolean grubeMit() {
+        return true;
+    }
 
     /** Ab Phase 2 quillt er aus der Grube ueber jede Ebene, die gesperrt ist. In Phase 3 faellt er nicht mehr unter den Boden. */
     private void nebelFuehren(ServerLevel l) {
@@ -733,6 +746,7 @@ public class LichtschlingerEntity extends AufgabenBoss {
         if (a == null || !a.mitEbenen()) return;
         boolean unten = phase() == 3 && jetzt >= pauseBis || phase() >= 2 && ebenen().sperrt(Ebenen.Stock.BODEN);
         double soll = !unten ? NEBEL_AUS : ebenen().sperrt(Ebenen.Stock.MITTE) ? NEBEL_MITTE : NEBEL_BODEN;
+        nebelZiel = soll;
         nebel += Mth.clamp(soll - nebel, -NEBEL_TEMPO, NEBEL_TEMPO);
         if (nebel <= NEBEL_AUS || jetzt % 10 != 0 || !kampf.alleFenster().stream().allMatch(AufgabeFenster::beendet)) return;
         for (ServerPlayer p : lebende(l)) {
@@ -884,21 +898,34 @@ public class LichtschlingerEntity extends AufgabenBoss {
             l.playSound(null, m.x, m.y, m.z, SoundEvents.SCULK_CATALYST_BLOOM, SoundSource.HOSTILE, 4f, 0.5f);
         });
         for (int i = 0; i < phase(); i++) spaeter(marke("greift") + i * HAND_ABSTAND, () -> {
-            for (ServerPlayer z : ziele) if (z.isAlive()) schnapper(l, Boden.auf(l, z.position()), warn);
+            for (ServerPlayer z : ziele) if (z.isAlive()) schnapper(l, Boden.auf(l, z.position()), warn, 0.6f);
         });
     }
 
     private static final int HAND_ABSTAND = 15;
 
-    private void schnapper(ServerLevel l, Vec3 m, int warn) {
+    /** Er laesst einem keine Ruhe: Haende greifen nach jedem, erst wo er steht, dann wohin er laeuft. */
+    @Override
+    protected void fuelleLuecke(ServerLevel l, List<ServerPlayer> ziele) {
+        int warn = KataklysmenConfig.HAND_WARNUNG_TICKS.get() * 3 / 4;
+        for (int i = 0; i < 3; i++) {
+            boolean voraus = i > 0;
+            spaeter(1 + i * 9, () -> {
+                for (ServerPlayer p : ziele) if (p.isAlive()) schnapper(l, voraus ? voraus(l, p, warn) : Boden.auf(l, p.position()), warn, 0.45f);
+            });
+        }
+    }
+
+    private void schnapper(ServerLevel l, Vec3 m, int warn, float staerke) {
         double r = KataklysmenConfig.HAND_RADIUS.get();
         kreis(m, r, Telegraph.WEISS, warn);
         SchattenhandEntity.schnappend(l, m, position(), getUUID(), warn, () -> {
             l.playSound(null, m.x, m.y, m.z, SoundEvents.WARDEN_ATTACK_IMPACT, SoundSource.HOSTILE, 2f, 1.3f);
             schwaerze(l, m.add(0, 0.6, 0), 20, r);
             for (ServerPlayer p : imKreis(l, m, r)) {
-                treffe(p, schaden() * 0.6f);
-                p.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 40, 2), this);
+                treffe(p, schaden() * staerke);
+                // Die kleinen Haende bremsen nicht, sonst traefe jede naechste von selbst
+                if (staerke > 0.5f) p.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 40, 2), this);
             }
         });
     }
@@ -1287,7 +1314,7 @@ public class LichtschlingerEntity extends AufgabenBoss {
         double weit = entfernt(position(), t) - 2;
         if (a != null) for (Vec3 q : a.orte("schatten")) {
             double w = entfernt(q, t);
-            if (w >= weit || !frei(q) || ebenen.meidet(q)) continue;
+            if (w >= weit || !frei(q) || ebenen.meidet(q) || kleinUndBesetzt(q)) continue;
             weit = w;
             best = q;
         }

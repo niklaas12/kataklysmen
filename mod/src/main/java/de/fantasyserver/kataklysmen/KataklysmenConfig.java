@@ -12,7 +12,8 @@ public final class KataklysmenConfig {
     public static final ModConfigSpec SPEC;
 
     /** Werte eines Bosses auf der ersten Weltstufe mit einem Spieler. Weltstufe und Teilnehmer vervielfachen Leben und Schaden (boss/Skalierung). */
-    public record BossWerte(ModConfigSpec.DoubleValue leben, ModConfigSpec.DoubleValue schaden, ModConfigSpec.DoubleValue ruestung, ModConfigSpec.DoubleValue haerte, ModConfigSpec.DoubleValue schaerfe) {}
+    public record BossWerte(ModConfigSpec.DoubleValue leben, ModConfigSpec.DoubleValue schaden, ModConfigSpec.DoubleValue ruestung, ModConfigSpec.DoubleValue haerte, ModConfigSpec.DoubleValue schaerfe,
+                            ModConfigSpec.DoubleValue druck, ModConfigSpec.DoubleValue lueckeSek) {}
 
     // ---- Ablauf
     public static final ModConfigSpec.BooleanValue ENABLED;
@@ -100,6 +101,7 @@ public final class KataklysmenConfig {
     public static final ModConfigSpec.DoubleValue TREFFER_MAX_ANTEIL;
     public static final ModConfigSpec.BooleanValue WELTSTUFEN_AKTIV;
     public static final ModConfigSpec.ConfigValue<List<? extends Number>> STUFE_LEBEN;
+    public static final ModConfigSpec.ConfigValue<List<? extends Number>> STUFE_NEBENSCHADEN, STUFE_PROZENT_LEBEN;
     public static final ModConfigSpec.ConfigValue<List<? extends Number>> STUFE_SCHADEN;
     public static final ModConfigSpec.ConfigValue<List<? extends Number>> STUFE_RUESTUNGSDURCHSCHLAG;
     public static final ModConfigSpec.ConfigValue<List<? extends Number>> STUFE_SCHUTZDURCHSCHLAG;
@@ -142,15 +144,14 @@ public final class KataklysmenConfig {
     public static final BossWerte STURMAUGE_WERTE;
     public static final ModConfigSpec.DoubleValue STURMAUGE_PHASE2_AB;
     public static final ModConfigSpec.DoubleValue STURMAUGE_PHASE3_AB;
-    public static final ModConfigSpec.ConfigValue<List<? extends Number>> STUFE_ANGRIFF_PAUSE_SEK, STUFE_KAMPF_MINDEST_SEK, STUFE_STEHEN_SCHADEN, STUFE_MINDEST_TREFFER, STUFE_WUNDE, STUFE_NACHSETZEN_SEK, STUFE_FEHLSCHLAG, STUFE_SPANNUNG,
+    public static final ModConfigSpec.ConfigValue<List<? extends Number>> STUFE_ANGRIFF_PAUSE_SEK, STUFE_KAMPF_MINDEST_SEK, STUFE_STEHEN_SCHADEN, STUFE_MINDEST_TREFFER, STUFE_WUNDE, STUFE_SCHUTZ_SPERRE, STUFE_SCHUTZ_NACHWUCHS, STUFE_NACHSETZEN_SEK, STUFE_FEHLSCHLAG, STUFE_SPANNUNG,
             STUFE_DIENER_ANZAHL, STUFE_DIENER_SEK, STUFE_DIENER_LEBEN, STUFE_DIENER_TREFFER;
-    public static final ModConfigSpec.DoubleValue PROZENT_SCHADEN_LEBEN, STEHEN_SEK;
+    public static final ModConfigSpec.DoubleValue STEHEN_SEK;
     public static final ModConfigSpec.DoubleValue PANZER_SCHADEN_FAKTOR;
     public static final ModConfigSpec.DoubleValue PANZER_HART_FAKTOR;
     public static final ModConfigSpec.DoubleValue PANZER_HART_LEBEN;
     public static final ModConfigSpec.DoubleValue VERWUNDBAR_SEK;
     public static final ModConfigSpec.DoubleValue VERWUNDBAR_FAKTOR;
-    public static final ModConfigSpec.DoubleValue STURZ_SCHADEN;
     public static final ModConfigSpec.DoubleValue BODEN_LADUNG_PRO_SEK;
     public static final ModConfigSpec.DoubleValue ABLEITER_RUECKSCHLAG_ANTEIL;
 
@@ -458,11 +459,15 @@ public final class KataklysmenConfig {
                 .defineInRange("trefferHoechstAnteil", 0.02, 0.001, 1.0);
         WELTSTUFEN_AKTIV = b.comment("Bosse werden mit der Weltstufe von Apotheosis staerker. Es zaehlt die hoechste Stufe unter den Teilnehmern beim Betreten der Arena. Ohne Apotheosis gilt die erste Stufe.")
                 .define("weltstufen", true);
-        STUFE_LEBEN = b.comment("Vielfaches des Grundlebens je Weltstufe, Reihenfolge Haven, Frontier, Ascent, Summit, Pinnacle. Vorgabe: dieselben Verhaeltnisse wie bei den Erstgeborenen aus Wesen der Fremde.")
-                .defineList("stufeLeben", List.of(1.0, 2.43, 6.0, 14.6, 32.4), () -> 1.0, o -> o instanceof Number);
-        STUFE_SCHADEN = b.comment("Vielfaches des Grundschadens je Weltstufe").defineList("stufeSchaden", List.of(1.0, 1.36, 2.07, 3.14, 5.29), () -> 1.0, o -> o instanceof Number);
-        STUFE_RUESTUNGSDURCHSCHLAG = b.comment("Zusaetzlicher Ruestungsdurchschlag je Weltstufe (Apothic Attributes, armor_pierce)").defineList("stufeRuestungsdurchschlag", List.of(0.0, 0.0, 5.0, 10.0, 15.0), () -> 0.0, o -> o instanceof Number);
-        STUFE_SCHUTZDURCHSCHLAG = b.comment("Zusaetzlicher Durchschlag gegen Schutz-Verzauberungen je Weltstufe (Apothic Attributes, prot_pierce)").defineList("stufeSchutzdurchschlag", List.of(0.0, 0.0, 0.0, 5.0, 10.0), () -> 0.0, o -> o instanceof Number);
+        // Haven bis Summit: gerechnet gegen die Ausruestung (auf Haven leicht, auf Summit sehr gut verzaubert), wie man sie zum Freischalten der naechsten Stufe braucht (LIESMICH, Stand 0.5.3). Pinnacle: im Spiel erprobt.
+        STUFE_LEBEN = b.comment("Vielfaches des Grundlebens je Weltstufe, Reihenfolge Haven, Frontier, Ascent, Summit, Pinnacle. Gilt auch fuer Teile und Helfer des Bosses.",
+                "Vorgabe fuer einen Spieler mit der Ausruestung vom Ende der Stufe: ein Kampf von etwa vier bis sieben Minuten.")
+                .defineList("stufeLebenFaktor", List.of(0.45, 0.66, 1.35, 4.8, 32.4), () -> 1.0, o -> o instanceof Number);
+        STUFE_SCHADEN = b.comment("Vielfaches des Grundschadens je Weltstufe. Vorgabe: Ein voller Treffer nimmt am Ende der Stufe etwa 35 bis 45 Prozent des Lebens.")
+                .defineList("stufeSchadenFaktor", List.of(0.33, 0.53, 0.87, 1.55, 5.29), () -> 1.0, o -> o instanceof Number);
+        STUFE_NEBENSCHADEN = b.comment("Vielfaches des Schadens von Hitzezonen, Lava, Dornen und Setzlingen je Weltstufe").defineList("stufeNebenSchadenFaktor", List.of(0.55, 0.95, 1.5, 2.7, 5.29), () -> 1.0, o -> o instanceof Number);
+        STUFE_RUESTUNGSDURCHSCHLAG = b.comment("Zusaetzlicher Ruestungsdurchschlag je Weltstufe (Apothic Attributes, armor_pierce). Apotheosis gibt jedem Monster schon 0, 0, 5, 15, 25.").defineList("stufeRuestungsdurchschlagWert", List.of(0.0, 0.0, 0.0, 0.0, 15.0), () -> 0.0, o -> o instanceof Number);
+        STUFE_SCHUTZDURCHSCHLAG = b.comment("Zusaetzlicher Durchschlag gegen Schutz-Verzauberungen je Weltstufe (Apothic Attributes, prot_pierce). Apotheosis gibt jedem Monster schon 0, 0, 0, 10, 20.").defineList("stufeSchutzdurchschlagWert", List.of(0.0, 0.0, 0.0, 0.0, 10.0), () -> 0.0, o -> o instanceof Number);
         SCHAERFE_SCHADEN = b.comment("Schaerfe: so viel mehr Schaden machen die Bosse je Weltstufe (0.2 = 20 Prozent), auch mindestens (stufeTrefferMinAnteil) und in Zonen. Jeder Boss nimmt davon nur seinen Anteil, siehe schaerfe bei seinen Werten.")
                 .defineList("schaerfeSchaden", List.of(0.05, 0.06, 0.07, 0.08, 0.1), () -> 0.0, o -> o instanceof Number);
         SCHAERFE_RUESTUNG = b.comment("Schaerfe: diesen Anteil der Ruestung uebergehen die Bosse je Weltstufe (Apothic Attributes, armor_shred), zusaetzlich zu stufeRuestungsdurchschlag. Ruestungshaerte bremst das.")
@@ -481,26 +486,30 @@ public final class KataklysmenConfig {
             AUFGABE_VERSATZ[k] = b.comment("Versatz zwischen den Aufgaben eines Koop-Angriffs der Stufe " + k + " in Sekunden. Platzhalter, sinkt mit der Stufe.")
                     .defineInRange("aufgabeVersatzStufe" + k, 2.0 - 0.3 * (k - 2), 0.0, 30.0);
         }
-        STUFE_ANGRIFF_PAUSE_SEK = b.comment("Zeit zwischen dem Ende eines Angriffs und der naechsten Angriffsauswahl je Weltstufe").defineList("stufeAngriffAbstandSek", List.of(1.5, 1.3, 1.1, 0.95, 0.8), () -> 1.5, o -> o instanceof Number);
+        STUFE_ANGRIFF_PAUSE_SEK = b.comment("Zeit zwischen dem Ende eines Angriffs und der naechsten Angriffsauswahl je Weltstufe").defineList("stufeAngriffTaktSek", List.of(2.4, 1.9, 1.5, 1.1, 0.8), () -> 1.5, o -> o instanceof Number);
         STUFE_KAMPF_MINDEST_SEK = b.comment("So lange haelt das Leben eines Bosses je Weltstufe mindestens, egal wie stark die Gruppe ist (Sekunden, ohne Auftritt und Phasenwechsel). Ist er verwundbar, geht es um verwundbarFaktor schneller. 0 = keine Grenze.")
                 .defineList("stufeKampfMindestSek", List.of(90.0, 105.0, 120.0, 135.0, 150.0), () -> 90.0, o -> o instanceof Number);
-        PROZENT_SCHADEN_LEBEN = b.comment("Schaden als Anteil am aktuellen Leben (Apothic Attributes, current_hp_damage, z. B. aus Edelsteinen) rechnet so, als haette der Boss hoechstens so viel Leben. Sonst waere sein Leben ohne Bedeutung.")
-                .defineInRange("prozentSchadenLeben", 2000.0, 0.0, 1.0E9);
+        STUFE_PROZENT_LEBEN = b.comment("Schaden als Anteil am aktuellen Leben (Apothic Attributes, current_hp_damage) rechnet so, als haette der Boss je Weltstufe hoechstens so viel Leben. Sonst waere sein Leben ohne Bedeutung.")
+                .defineList("stufeProzentSchadenLeben", List.of(100.0, 150.0, 250.0, 350.0, 2000.0), () -> 2000.0, o -> o instanceof Number);
         STEHEN_SEK = b.comment("Bleibt ein Spieler im Kampf so lange auf einem Fleck, schlaegt der Boss dort ein (roter Kreis, gut eine Sekunde vorher). 0 = aus. Waehrend Aufgaben und des Finales zaehlt es nicht.").defineInRange("stehenbleibenSek", 3.0, 0.0, 60.0);
         STUFE_STEHEN_SCHADEN = b.comment("Schaden dieses Einschlags als Anteil am Leben des Spielers je Weltstufe. Ruestung hilft nicht dagegen. Trifft er mehrmals nacheinander, wird jeder weitere um die Haelfte dieses Werts staerker.").defineList("stufeStehenSchaden", List.of(0.1, 0.12, 0.15, 0.18, 0.2), () -> 0.15, o -> o instanceof Number);
         STUFE_MINDEST_TREFFER = b.comment("Ein voller Treffer eines Bosses nimmt je Weltstufe mindestens diesen Anteil am Leben des Spielers, schwaechere entsprechend weniger. Ausgewichene und geblockte Treffer nehmen nichts.")
                 .defineList("stufeTrefferMinAnteil", List.of(0.0, 0.03, 0.06, 0.1, 0.15), () -> 0.0, o -> o instanceof Number);
         STUFE_NACHSETZEN_SEK = b.comment("Nachsetzen: So oft schlaegt der Boss je Weltstufe zusaetzlich zum laufenden Angriff bei den Spielern ein, drei weisse Kreise kurz nacheinander, vor allem dort, wohin sie laufen (Sekunden). 0 = nie. Waehrend Aufgaben und des Finales ruht es.")
-                .defineList("stufeNachsetzenSek", List.of(0.0, 10.0, 8.0, 7.0, 6.0), () -> 0.0, o -> o instanceof Number);
-        STUFE_WUNDE = b.comment("Wunde: Nach einem Treffer des Bosses kommt vier Sekunden lang je Sekunde hoechstens so viel Leben zurueck, als Anteil am Leben des Spielers, je Weltstufe. Schutzherzen (Absorption) wachsen in dieser Zeit gar nicht nach. 1 = keine Wunde. Bremst Lebensraub mit sehr starken Waffen.").defineList("stufeWundeHeilungAnteil", List.of(1.0, 0.4, 0.15, 0.06, 0.03), () -> 1.0, o -> o instanceof Number);
+                .defineList("stufeNachsetzenAlleSek", List.of(0.0, 16.0, 12.0, 8.0, 6.0), () -> 0.0, o -> o instanceof Number);
+        STUFE_WUNDE = b.comment("Wunde: Nach einem Treffer des Bosses kommt vier Sekunden lang je Sekunde hoechstens so viel Leben zurueck, als Anteil am Leben des Spielers, je Weltstufe. 1 = keine Wunde. Bremst Lebensraub mit sehr starken Waffen.").defineList("stufeWundeHeilungAnteil", List.of(1.0, 0.4, 0.15, 0.06, 0.03), () -> 1.0, o -> o instanceof Number);
+        STUFE_SCHUTZ_SPERRE = b.comment("Schutzherzen (Absorption): So viele Sekunden kommen nach jedem Treffer des Bosses oder seiner Helfer je Weltstufe gar keine dazu. Was noch da ist, bleibt.")
+                .defineList("stufeSchutzherzenSperreSek", List.of(0.0, 6.0, 10.0, 15.0, 20.0), () -> 0.0, o -> o instanceof Number);
+        STUFE_SCHUTZ_NACHWUCHS = b.comment("Danach wachsen Schutzherzen bis zum Ende des Kampfs hoechstens so schnell nach: Anteil am Leben des Spielers je Sekunde, je Weltstufe. 1 = keine Grenze.")
+                .defineList("stufeSchutzherzenNachwuchsAnteil", List.of(1.0, 0.04, 0.02, 0.01, 0.005), () -> 1.0, o -> o instanceof Number);
         STUFE_FEHLSCHLAG = b.comment("Eine verfehlte Aufgabe nimmt je Weltstufe mindestens diesen Anteil am Leben der Betroffenen, Ruestung und Schutz helfen nicht dagegen. Sie toetet nie (debuffMinLeben). Bei Koop-Angriffen teilen sich die Aufgaben den Anteil zum groessten Teil.")
                 .defineList("stufeFehlschlagAnteil", List.of(0.08, 0.14, 0.2, 0.28, 0.35), () -> 0.0, o -> o instanceof Number);
         STUFE_SPANNUNG = b.comment("Alle Bosse: Auf einer aufgeladenen Ebene verliert man je Sekunde diesen Anteil am Leben, je Weltstufe. Ruestung und Schutz helfen nicht dagegen, wer in der Luft ist, bleibt verschont.")
                 .defineList("stufeSpannungAnteil", List.of(0.04, 0.06, 0.08, 0.1, 0.12), () -> 0.0, o -> o instanceof Number);
         STUFE_DIENER_ANZAHL = b.comment("Diener: So viele passende Wesen stehen dem Boss je Weltstufe hoechstens gleichzeitig bei, je weiterem Spieler eins mehr, nie mehr als 8. 0 = keine. Welche, steht im Entity-Tag kataklysmen:boss_diener/<event>.")
-                .defineList("stufeDienerAnzahl", List.of(2, 2, 3, 3, 4), () -> 0, o -> o instanceof Number);
+                .defineList("stufeDienerHoechstzahl", List.of(1, 1, 2, 3, 4), () -> 0, o -> o instanceof Number);
         STUFE_DIENER_SEK = b.comment("So viele Sekunden liegen je Weltstufe zwischen zwei Wellen, jede fuellt auf die Hoechstzahl auf. 0 = nie. Waehrend Aufgaben und des Finales kommen keine.")
-                .defineList("stufeDienerSek", List.of(45.0, 40.0, 35.0, 30.0, 28.0), () -> 0.0, o -> o instanceof Number);
+                .defineList("stufeDienerWelleSek", List.of(60.0, 50.0, 40.0, 32.0, 28.0), () -> 0.0, o -> o instanceof Number);
         STUFE_DIENER_LEBEN = b.comment("Vielfaches ihres normalen Lebens je Weltstufe").defineList("stufeDienerLeben", List.of(1.0, 1.5, 2.5, 4.0, 6.0), () -> 1.0, o -> o instanceof Number);
         STUFE_DIENER_TREFFER = b.comment("Ein Treffer eines Dieners nimmt je Weltstufe mindestens diesen Anteil am Leben des Spielers, geblockte nehmen nichts")
                 .defineList("stufeDienerTrefferAnteil", List.of(0.0, 0.01, 0.02, 0.03, 0.04), () -> 0.0, o -> o instanceof Number);
@@ -540,10 +549,9 @@ public final class KataklysmenConfig {
         b.pop();
 
         b.comment("Das Sturmauge (Abschnitt 17.3). Boss-Werte sind Platzhalter, beim Testen abstimmen.").push("sturmauge");
-        STURMAUGE_WERTE = bossWerte(b, 2200.0, 36.0, 10.0, 2.0, 1.0);
+        STURMAUGE_WERTE = bossWerte(b, 2200.0, 36.0, 10.0, 2.0, 1.0, 1.0, 0.0);
         STURMAUGE_PHASE2_AB = b.comment("Phase 2 ab diesem Lebensanteil").defineInRange("phase2Ab", 0.66, 0.0, 1.0);
         STURMAUGE_PHASE3_AB = b.comment("Phase 3 ab diesem Lebensanteil").defineInRange("phase3Ab", 0.33, 0.0, 1.0);
-        STURZ_SCHADEN = b.comment("Wer ins Leere oder in den Sturm faellt, landet mit diesem Schaden wieder am Eingang").defineInRange("absturzSchaden", 9.0, 0.0, 1000.0);
         BODEN_LADUNG_PRO_SEK = b.comment("Phase 3: Der Boden laedt Spieler auf, Stufen pro Sekunde").defineInRange("bodenLadungProSek", 0.08, 0.0, 10.0);
         ABLEITER_RUECKSCHLAG_ANTEIL = b.comment("Phase 3: Anteil am Leben des Bosses, den er je Ladungsstufe verliert, die ein Spieler ueber einen Blitzableiter zurueckleitet (ohne Obergrenze je Treffer)")
                 .defineInRange("ableiterRueckschlagAnteil", 0.02, 0.0, 1.0);
@@ -573,7 +581,7 @@ public final class KataklysmenConfig {
         b.pop();
 
         b.comment("Das Winterherz (Abschnitt 17.1). Boss-Werte sind Platzhalter, beim Testen abstimmen.").push("winterherz");
-        WINTERHERZ_WERTE = bossWerte(b, 2400.0, 38.0, 12.0, 4.0, 0.25);
+        WINTERHERZ_WERTE = bossWerte(b, 2400.0, 38.0, 12.0, 4.0, 0.25, 1.0, 0.0);
         WINTERHERZ_PHASE2_AB = b.comment("Phase 2 ab diesem Lebensanteil (die Huelle bricht)").defineInRange("phase2Ab", 0.66, 0.0, 1.0);
         WINTERHERZ_PHASE3_AB = b.comment("Phase 3 ab diesem Lebensanteil (der Kern zerbricht in Splitter)").defineInRange("phase3Ab", 0.33, 0.0, 1.0);
         SAEULEN_LEBEN = b.comment("Leben einer Frostsaeule (Phase 1). Sie schmilzt nur durch Feuer. Waechst mit der Weltstufe.").defineInRange("frostsaeuleLeben", 60.0, 1.0, 100000.0);
@@ -613,7 +621,7 @@ public final class KataklysmenConfig {
         b.pop();
 
         b.comment("Der Glutfuerst (Abschnitt 17.2). Boss-Werte sind Platzhalter, beim Testen abstimmen.").push("glutfuerst");
-        GLUTFUERST_WERTE = bossWerte(b, 2600.0, 42.0, 14.0, 6.0, 1.0);
+        GLUTFUERST_WERTE = bossWerte(b, 2600.0, 42.0, 14.0, 6.0, 1.0, 1.0, 0.0);
         GLUTFUERST_PHASE2_AB = b.comment("Phase 2 ab diesem Lebensanteil (schnellere Lavaschuebe, Hitzezone)").defineInRange("phase2Ab", 0.66, 0.0, 1.0);
         GLUTFUERST_PHASE3_AB = b.comment("Phase 3 ab diesem Lebensanteil (die Kranbruecke stuerzt ein, er springt oefter)").defineInRange("phase3Ab", 0.33, 0.0, 1.0);
         MAGIE_ANTEIL = b.comment("Anteil des Boss-Schadens, der magisch ist (Feuerimmunitaet der Origins hilft dagegen nicht)").defineInRange("magieAnteil", 0.5, 0.0, 1.0);
@@ -656,7 +664,7 @@ public final class KataklysmenConfig {
         b.pop();
 
         b.comment("Der Urwuchs (Abschnitt 17.4). Boss-Werte sind Platzhalter, beim Testen abstimmen.").push("urwuchs");
-        URWUCHS_WERTE = bossWerte(b, 2700.0, 40.0, 14.0, 4.0, 1.0);
+        URWUCHS_WERTE = bossWerte(b, 2700.0, 40.0, 14.0, 4.0, 1.0, 1.25, 1.4);
         URWUCHS_PHASE2_AB = b.comment("Phase 2 ab diesem Lebensanteil (das Glas birst, der Boss waechst, Dornen ueberwuchern Zonen, Setzlinge)").defineInRange("phase2Ab", 0.66, 0.0, 1.0);
         URWUCHS_PHASE3_AB = b.comment("Phase 3 ab diesem Lebensanteil (die Bluete ist offen, Sporenstoesse)").defineInRange("phase3Ab", 0.33, 0.0, 1.0);
         KNOTEN_ANZAHL = b.comment("Phase 1: Wurzelknoten im Wurzelnetz").defineInRange("knoten", 6, 0, 6);
@@ -703,7 +711,7 @@ public final class KataklysmenConfig {
         b.pop();
 
         b.comment("Der Lichtschlinger (Abschnitt 17.5). Boss-Werte sind Platzhalter, beim Testen abstimmen.").push("lichtschlinger");
-        LICHTSCHLINGER_WERTE = bossWerte(b, 2500.0, 38.0, 10.0, 2.0, 1.0);
+        LICHTSCHLINGER_WERTE = bossWerte(b, 2500.0, 38.0, 10.0, 2.0, 1.0, 1.5, 1.0);
         LICHTSCHLINGER_PHASE2_AB = b.comment("Phase 2 ab diesem Lebensanteil (die Fackeln gehen aus)").defineInRange("phase2Ab", 0.66, 0.0, 1.0);
         LICHTSCHLINGER_PHASE3_AB = b.comment("Phase 3 ab diesem Lebensanteil (alle Altaere erloeschen, der Kern liegt frei)").defineInRange("phase3Ab", 0.33, 0.0, 1.0);
         ALTAR_ANZAHL = b.comment("Altaere des Tempels").defineInRange("altaere", 4, 0, 16);
@@ -750,13 +758,15 @@ public final class KataklysmenConfig {
         return (int) Math.round(AUFGABE_VERSATZ[k].get() * 20);
     }
 
-    /** Grundwerte eines Bosses. Massstab sind die Erstgeborenen aus Wesen der Fremde (auf Haven 2520 Leben, 44,8 Schaden). */
-    private static BossWerte bossWerte(ModConfigSpec.Builder b, double leben, double schaden, double ruestung, double haerte, double schaerfe) {
+    /** Grundwerte eines Bosses, die Weltstufe vervielfacht sie. */
+    private static BossWerte bossWerte(ModConfigSpec.Builder b, double leben, double schaden, double ruestung, double haerte, double schaerfe, double druck, double luecke) {
         return new BossWerte(
-                b.comment("Leben auf der ersten Weltstufe (Haven) mit einem Spieler. Weltstufe und Teilnehmer vervielfachen es (bosse.stufeLeben, bosse.bossLebenProSpieler).").defineInRange("grundLeben", leben, 1.0, 1000000.0),
-                b.comment("Schaden auf der ersten Weltstufe mit einem Spieler, jeder Angriff macht einen Teil oder ein Vielfaches davon").defineInRange("grundSchaden", schaden, 0.0, 100000.0),
+                b.comment("Grundleben mit einem Spieler. Weltstufe und Teilnehmer vervielfachen es (bosse.stufeLebenFaktor, bosse.bossLebenProSpieler).").defineInRange("grundLeben", leben, 1.0, 1000000.0),
+                b.comment("Grundschaden mit einem Spieler, mal bosse.stufeSchadenFaktor. Jeder Angriff macht einen Teil oder ein Vielfaches davon").defineInRange("grundSchaden", schaden, 0.0, 100000.0),
                 b.comment("Ruestung").defineInRange("ruestung", ruestung, 0.0, 1000.0),
                 b.comment("Ruestungshaerte").defineInRange("ruestungshaerte", haerte, 0.0, 1000.0),
-                b.comment("Diesen Anteil der Schaerfe (bosse.schaerfeSchaden, schaerfeRuestungAnteil, schaerfeSchutzAnteil) bekommt dieser Boss: 1 = ganz, 0 = keine").defineInRange("schaerfe", schaerfe, 0.0, 5.0));
+                b.comment("Diesen Anteil der Schaerfe (bosse.schaerfeSchaden, schaerfeRuestungAnteil, schaerfeSchutzAnteil) bekommt dieser Boss: 1 = ganz, 0 = keine").defineInRange("schaerfe", schaerfe, 0.0, 5.0),
+                b.comment("Druck: So viel dichter folgen seine Angriffe und das Nachsetzen aufeinander. 1 = wie in bosse.stufeAngriffTaktSek, 2 = doppelt so dicht. Am Schaden aendert es nichts").defineInRange("druck", druck, 0.25, 4.0),
+                b.comment("Lueckenfueller: Drohte den Spielern so lange nichts (Sekunden auf der hoechsten Weltstufe, darunter laenger), schickt er einen kleinen Angriff dazwischen. 0 = nie").defineInRange("lueckeSek", luecke, 0.0, 60.0));
     }
 }

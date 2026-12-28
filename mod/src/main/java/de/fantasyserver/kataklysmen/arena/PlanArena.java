@@ -64,6 +64,7 @@ public abstract class PlanArena implements ArenaLayout {
         List<Vec3> out = new ArrayList<>();
         for (Vec3 p : plan.punkte().getOrDefault(name, List.of())) out.add(p.add(o.getX(), o.getY(), o.getZ()));
         if (pfeiler == null) return out;
+        if (name.equals("pfeiler")) return pfeiler.spitzen();
         // Was jetzt in einem Pfeiler laege, gibt es nicht mehr. Bliebe nichts uebrig, rutscht es auf die Spitze
         List<Vec3> uebrig = new ArrayList<>(out);
         uebrig.removeIf(q -> !pfeiler.heben(q).equals(q));
@@ -71,6 +72,13 @@ public abstract class PlanArena implements ArenaLayout {
         else out = uebrig;
         if (name.equals("landung") || name.equals(bossOrte())) out.addAll(orte("pfeiler"));
         return out;
+    }
+
+    /** Landeplaetze, die es schon vor Phase 3 gab und noch gibt. */
+    List<Vec3> festeLandung() {
+        List<Vec3> r = orte("landung");
+        r.removeAll(orte("pfeiler"));
+        return r;
     }
 
     public Vec3 ort(String name) {
@@ -116,13 +124,21 @@ public abstract class PlanArena implements ArenaLayout {
     @Override
     public void tick(ServerLevel l, BossFight f) {
         tick++;
-        if (pfeiler != null) pfeiler.tick(l);
+        if (pfeiler != null) {
+            pfeiler.tick(l, !f.istBesiegt());
+            if (tick % 40 == 0) bahnenPruefen(l);
+        }
         // Ein Lauf darf am Ende neue anstossen
         for (Lauf u : List.copyOf(laeufe)) if (u.tick(l)) {
             laeufe.remove(u);
             bahnenPruefen(l);
         }
         if (!laeufe.isEmpty() && tick % 8 == 0) bahnenPruefen(l);
+        // Vor dem Kampf und nach dem Sieg fuehrt sie niemand: Die kleinen Felder werfen trotzdem
+        if (tick - geladenTick > 5) {
+            gesperrt = q -> false;
+            felderLaden(l, gesperrt, (von, q) -> Math.hypot(q.x - von.x, q.z - von.z) + 18 * naheZiele(von, q));
+        }
         List<Vec3> d = orte("duese");
         geladeneFuehren(l, f);
         // Ein geladenes Feld wirft auf sein Ziel, nicht nur nach oben
@@ -180,13 +196,27 @@ public abstract class PlanArena implements ArenaLayout {
     private final List<Wurf> geladene = new ArrayList<>();
     private final Map<UUID, Long> eben = new HashMap<>();
     private int naechstesFeld;
+    private Predicate<Vec3> gesperrt = q -> false;
+    private long geladenTick = -100;
+    /** Oeffnungen, ueber denen etwas haengt: Sie werfen nicht hoch, sondern auf ein Ziel wie die kleinen Felder. */
+    private Set<Vec3> verstellt = Set.of();
 
     /** So weit wirft ein geladenes Feld hoechstens; so viele Bahnen prueft es je Tick. */
     private static final double WURF_WEIT = 46;
     private static final int BAHNEN = 10;
 
+    /** Die Felder, von denen man jetzt weg muss: Sie leuchten weit. Die anderen werfen auch, aber ohne den hohen Strahl. */
     public List<Wurf> geladeneFelder() {
-        return List.copyOf(geladene);
+        return geladene.stream().filter(this::dringend).toList();
+    }
+
+    private boolean dringend(Wurf w) {
+        return gesperrt.test(w.ort) || pfeiler != null && pfeiler.gehtUnter(w.ort);
+    }
+
+    /** So viele andere Felder werfen schon in die Naehe dieser Stelle. */
+    public long naheZiele(Vec3 feld, Vec3 ziel) {
+        return geladene.stream().filter(w -> !w.ort.equals(feld) && w.ziel.distanceTo(ziel) < 6).count();
     }
 
     @Nullable
@@ -220,7 +250,7 @@ public abstract class PlanArena implements ArenaLayout {
         }
     }
 
-    /** Alle Sprungfelder, auch die kleinen auf Inseln und Pfeilern: Die ruhen, bis jemand sie braucht. */
+    /** Alle Sprungfelder, auch die kleinen auf Inseln und auf dem, was in Phase 3 aus dem Boden kommt. */
     public List<Vec3> sprungfelder() {
         List<Vec3> r = orte("duese");
         r.addAll(orte("ruhefeld"));
@@ -229,21 +259,32 @@ public abstract class PlanArena implements ArenaLayout {
     }
 
     /**
-     * Einmal je Tick, solange Ebenen gesperrt sind: Jedes Sprungfeld auf ihnen bekommt ein Ziel auf einer sicheren Ebene, eines nach dem anderen.
+     * Einmal je Tick: Jedes Sprungfeld auf einer gesperrten Ebene bekommt ein Ziel auf einer sicheren, eines nach dem anderen. Die kleinen
+     * Felder und verstellte Oeffnungen haben immer eins, sonst taeten sie nichts.
      * @param gesperrt gilt fuer Stellen, von denen man weg muss
      * @param rang     je kleiner, desto lieber wirft das Feld (erster Wert) auf diese Stelle (zweiter)
      */
     public void felderLaden(ServerLevel l, Predicate<Vec3> gesperrt, ToDoubleBiFunction<Vec3, Vec3> rang) {
-        List<Vec3> felder = sprungfelder();
-        geladene.removeIf(w -> !gesperrt.test(w.ort) || gesperrt.test(w.ziel) || !felder.contains(w.ort) || tick % 10 == 0 && !traegt(l, w.ziel));
+        this.gesperrt = gesperrt;
+        geladenTick = tick;
+        List<Vec3> felder = sprungfelder(), oeffnungen = orte("duese"), landung = new ArrayList<>(orte("landung"));
+        landung.addAll(orte("arm"));
+        if (tick % 20 == 0 && !felder.isEmpty()) {
+            Set<Vec3> v = new HashSet<>();
+            for (Vec3 q : oeffnungen) if (!l.noCollision(new AABB(q.x - 0.3, q.y + 0.1, q.z - 0.3, q.x + 0.3, q.y + aufwindHoehe(), q.z + 0.3)) || bremst(l, q.x, q.y, q.z)) v.add(q);
+            verstellt = v;
+        }
+        Predicate<Vec3> ruht = q -> !gesperrt.test(q) && oeffnungen.contains(q) && !verstellt.contains(q);
+        geladene.removeIf(w -> ruht.test(w.ort) || gesperrt.test(w.ziel) || !felder.contains(w.ort) || tick % 10 == 0 && (!landung.contains(w.ziel) || !traegt(l, w.ziel)));
         List<Vec3> offen = new ArrayList<>(felder);
-        offen.removeIf(q -> !gesperrt.test(q) || geladenes(q) != null || !traegt(l, q));
+        offen.removeIf(q -> ruht.test(q) || geladenes(q) != null || !traegt(l, q));
         if (offen.isEmpty()) return;
+        // Wo man weg muss, zuerst
+        if (offen.stream().anyMatch(gesperrt)) offen.removeIf(gesperrt.negate());
         Vec3 q = offen.get(naechstesFeld++ % offen.size());
-        List<Vec3> ziele = new ArrayList<>(orte("landung"));
-        ziele.addAll(orte("arm"));
+        List<Vec3> ziele = landung;
         ziele.removeIf(z -> gesperrt.test(z) || Math.hypot(z.x - q.x, z.z - q.z) < 2.5 || Math.hypot(z.x - q.x, z.z - q.z) > WURF_WEIT
-                || felder.stream().anyMatch(x -> x.distanceTo(z) < 1.9) || !traegt(l, z));
+                || pfeiler != null && pfeiler.gleicher(q, z) || felder.stream().anyMatch(x -> x.distanceTo(z) < 1.9) || !traegt(l, z));
         if (ziele.isEmpty()) return;
         ziele.sort(Comparator.comparingDouble(z -> rang.applyAsDouble(q, z)));
         // Bahnen zu pruefen kostet Zeit: je Tick nur einige, beim naechsten Mal geht es dort weiter
@@ -259,7 +300,7 @@ public abstract class PlanArena implements ArenaLayout {
             if (v == null) continue;
             geladene.add(new Wurf(q, ziele.get(i), v));
             geprueft.remove(q);
-            l.playSound(null, q.x, q.y, q.z, SoundEvents.BREEZE_INHALE, SoundSource.HOSTILE, 2f, 1.4f);
+            if (gesperrt.test(q)) l.playSound(null, q.x, q.y, q.z, SoundEvents.BREEZE_INHALE, SoundSource.HOSTILE, 2f, 1.4f);
             return;
         }
         geprueft.put(q, ab + BAHNEN);
@@ -276,8 +317,11 @@ public abstract class PlanArena implements ArenaLayout {
         if (geladene.isEmpty()) return;
         List<ServerPlayer> alle = Arena.spielerImSlot(l, f);
         for (Wurf w : geladene) {
+            if (!dringend(w)) {
+                if (tick % 3 == 0) l.sendParticles(aufwindPartikel(), w.ort.x, w.ort.y + 0.2, w.ort.z, 0, 0, 1, 0, 0.35);
+                if (tick % 6 == 0) l.sendParticles(GELADEN, w.ort.x, w.ort.y + 0.4, w.ort.z, 1, 0.45, 0.1, 0.45, 0);
             // Ein hoher Strahl, damit man das Feld auch ueber die halbe Arena sieht
-            if (tick % 2 == 0) for (ServerPlayer p : alle) {
+            } else if (tick % 2 == 0) for (ServerPlayer p : alle) {
                 l.sendParticles(p, aufwindPartikel(), true, w.ort.x, w.ort.y + 0.2, w.ort.z, 0, 0, 1, 0, 0.9);
                 l.sendParticles(p, GELADEN, true, w.ort.x, w.ort.y + 0.5 + tick * 0.6 % 9, w.ort.z, 2, 0.35, 0.4, 0.35, 0);
             }
@@ -424,21 +468,28 @@ public abstract class PlanArena implements ArenaLayout {
         return false;
     }
 
-    // ------------------------------------------------------------------ Phase 3: Pfeiler brechen aus dem Boden
+    // ------------------------------------------------------------------ Phase 3: Aus dem Boden kommt etwas Neues
 
-    private static final int PFEILER_TAKT = 3;
-    @Nullable private Pfeiler pfeiler;
+    @Nullable private Gebilde pfeiler;
 
-    /** Woraus die Pfeiler sind und was aus dem Boden dazwischen wird. */
-    protected BlockState[] pfeilerBloecke() {
+    /** Was in Phase 3 aus dem Boden kommt: in jeder Arena etwas anderes. Nur gefragt, wenn der Plan Plaetze dafuer hat. */
+    @Nullable
+    protected Gebilde gebilde(ServerLevel l) {
+        return null;
+    }
+
+    /** Steht es schon? Sonst {@code null}. */
+    @Nullable
+    public Gebilde gebilde() {
+        return pfeiler;
+    }
+
+    /** Was aus dem Boden dazwischen wird. */
+    protected BlockState[] bodenBloecke() {
         return new BlockState[]{Blocks.STONE.defaultBlockState()};
     }
 
-    protected BlockState[] bodenBloecke() {
-        return pfeilerBloecke();
-    }
-
-    /** Name der Orte, an denen der Boss auftauchen kann: Nach dem Umbau gehoeren die Pfeiler dazu. */
+    /** Name der Orte, an denen der Boss auftauchen kann: Ab Phase 3 gehoert dazu, was aus dem Boden kam. */
     protected String bossOrte() {
         return "";
     }
@@ -458,130 +509,18 @@ public abstract class PlanArena implements ArenaLayout {
     }
 
     public int pfeilerDauer() {
-        return PFEILER_TAKT * (int) plan.punkte().getOrDefault("pfeiler", List.of()).stream().mapToDouble(p -> p.y - 1).max().orElse(0);
+        return Gebilde.TAKT * (int) plan.punkte().getOrDefault("pfeiler", List.of()).stream().mapToDouble(p -> p.y - 1).max().orElse(0);
     }
 
-    /** Beginnt den Umbau: Pfeiler wachsen mit allen, die auf ihnen stehen, der Boden dazwischen verdirbt. */
+    /** Beginnt den Umbau von Phase 3: Alles steigt mit denen auf, die darauf stehen, der Boden dazwischen verdirbt. */
     public void pfeiler(ServerLevel l) {
-        if (pfeiler == null && plan.punkte().containsKey("pfeiler")) pfeiler = new Pfeiler(l);
-    }
-
-    private static final int STILL = Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE;
-
-    private final class Pfeiler {
-        final List<Set<BlockPos>> felder = new ArrayList<>();
-        final List<Vec3> spitzen = plan.punkte().get("pfeiler");
-        final List<BlockPos> verdirbt = new ArrayList<>();
-        final int jeTick;
-        int t, hoch;
-        /** Je Pfeiler ein Sprungfeld nah am Rand. */
-        final List<BlockPos> oben = new ArrayList<>();
-        final BlockState[] feld = new BlockState[9];
-
-        Pfeiler(ServerLevel l) {
-            Set<BlockPos> alle = new HashSet<>();
-            for (int i = 0; i < spitzen.size(); i++) {
-                felder.add(new HashSet<>(zone("pfeiler" + i)));
-                alle.addAll(felder.get(i));
-            }
-            // In Flecken, von innen nach aussen
-            for (BlockPos p : zone("flur")) if (!alle.contains(p) && Math.floorMod((p.getX() >> 1) * 73 + (p.getZ() >> 1) * 151 + ((p.getX() >> 2) * 31 ^ (p.getZ() >> 2) * 17), 100) < 48) verdirbt.add(p);
-            List<Vec3> duesen = orte("duese");
-            verdirbt.removeIf(p -> duesen.stream().anyMatch(q -> Math.abs(q.x - p.getX() - 0.5) < 2 && Math.abs(q.z - p.getZ() - 0.5) < 2 && Math.abs(q.y - p.getY() - 1) < 1));
-            verdirbt.sort(Comparator.comparingDouble(p -> p.distSqr(o)));
-            for (int i = 0; i < spitzen.size() && !duesen.isEmpty(); i++) {
-                // Von der Mitte weg, denn dort landet man und dort steht der Boss
-                BlockPos m = BlockPos.containing(spitzen.get(i)).atY(0).offset(o), wahl = null;
-                double bester = 0;
-                for (BlockPos p : felder.get(i)) {
-                    double d = Math.sqrt(p.distSqr(m));
-                    int n = 0;
-                    for (int k = 0; k < 9; k++) if (felder.get(i).contains(p.offset(k / 3 - 1, 0, k % 3 - 1))) n++;
-                    double w = n * 2 - Math.abs(d - 2.6) * 3;
-                    if (d >= 1.95 && (wahl == null || w > bester)) {
-                        wahl = p;
-                        bester = w;
-                    }
-                }
-                if (wahl != null) oben.add(wahl.immutable());
-            }
-            if (!duesen.isEmpty()) for (int k = 0; k < 9; k++) feld[k] = l.getBlockState(BlockPos.containing(duesen.get(0)).offset(k / 3 - 1, -1, k % 3 - 1));
-            jeTick = verdirbt.size() / 40 + 1;
-        }
-
-        void tick(ServerLevel l) {
-            BlockState[] neu = bodenBloecke(), stein = pfeilerBloecke();
-            for (int n = 0; n < jeTick && !verdirbt.isEmpty(); n++) {
-                BlockPos p = verdirbt.remove(0);
-                BlockState s = l.getBlockState(p);
-                if (s.isCollisionShapeFullBlock(l, p) && !s.hasBlockEntity() && !s.is(Blocks.BARRIER)) l.setBlock(p, neu[l.random.nextInt(neu.length)], STILL);
-            }
-            if (++t % PFEILER_TAKT != 0 || t > 200) return;
-            hoch++;
-            for (int i = 0; i < felder.size(); i++) {
-                hebeAlle(l, felder.get(i), Math.min(hoch, (int) spitzen.get(i).y - 1));
-                if (hoch <= spitzen.get(i).y - 1) steige(l, felder.get(i), stein);
-                if (hoch == (int) spitzen.get(i).y - 1 && i < oben.size())
-                    for (int k = 0; k < 9; k++) {
-                        BlockPos p = oben.get(i).offset(k / 3 - 1, 0, k % 3 - 1);
-                        if (felder.get(i).contains(p) && (k == 4 || Math.sqrt(p.distSqr(BlockPos.containing(spitzen.get(i)).atY(0).offset(o))) > 1.2)) l.setBlock(p.above(hoch), feld[k], STILL);
-                    }
-            }
-        }
-
-        List<Vec3> felderOben() {
-            List<Vec3> r = new ArrayList<>();
-            for (int i = 0; i < oben.size(); i++) if (hoch >= spitzen.get(i).y - 1) r.add(Vec3.atBottomCenterOf(oben.get(i).above((int) spitzen.get(i).y)));
-            return r;
-        }
-
-        /** Hebt alle auf den Pfeiler, die darauf stehen oder in ihm stecken, etwa ein Boss, der gerade dort landet. */
-        void hebeAlle(ServerLevel l, Set<BlockPos> f, int bis) {
-            AABB k = null;
-            for (BlockPos p : f) k = k == null ? new AABB(p) : k.minmax(new AABB(p));
-            if (k == null) return;
-            double y = o.getY() + bis + 1;
-            for (Entity e : l.getEntities((Entity) null, new AABB(k.minX, o.getY() + 0.9, k.minZ, k.maxX, y + 0.1, k.maxZ), e -> (!e.noPhysics || e instanceof AufgabenBoss) && !(e instanceof EffektEntity) && !e.isSpectator())) {
-                // Auch wer nur mit dem Rand des Koerpers darueber steht, sonst steckt er danach im Pfeiler
-                AABB b = e.getBoundingBox().deflate(0.05, 0, 0.05);
-                boolean drauf = false;
-                for (BlockPos p : BlockPos.betweenClosed(BlockPos.containing(b.minX, o.getY(), b.minZ), BlockPos.containing(b.maxX, o.getY(), b.maxZ))) drauf |= f.contains(p);
-                if (!drauf || e.getY() >= y - 0.01 || e.getY() < o.getY() + 0.5 || e instanceof AufgabenBoss u && u.unterwegs()) continue;
-                if (e instanceof ServerPlayer p) p.teleportTo(l, p.getX(), y, p.getZ(), RelativeMovement.ALL, p.getYRot(), p.getXRot());
-                else e.setPos(e.getX(), y, e.getZ());
-                e.fallDistance = 0;
-            }
-        }
-
-        void steige(ServerLevel l, Set<BlockPos> f, BlockState[] stein) {
-            for (BlockPos p : f) {
-                BlockState oben = l.getBlockState(p.above(hoch - 1));
-                l.setBlock(p.above(hoch), oben.isAir() ? stein[0] : oben.getBlock().getFriction() > 0.7f ? Blocks.SNOW_BLOCK.defaultBlockState() : oben, STILL);
-                l.setBlock(p.above(hoch - 1), stein[Math.floorMod(p.getX() * 7 + p.getZ() * 13 + hoch * 5 + (p.getX() ^ hoch), stein.length)], STILL);
-            }
-            if (hoch % 2 == 0) {
-                Vec3 m = Vec3.atCenterOf(f.iterator().next());
-                l.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, stein[0]), m.x, o.getY() + 1.2, m.z, 40, 3, 0.2, 3, 0.1);
-                l.playSound(null, m.x, m.y + hoch, m.z, SoundEvents.DEEPSLATE_BREAK, SoundSource.HOSTILE, 4f, 0.5f);
-            }
-        }
-
-        /** Dieselbe Stelle, oder die Spitze des Pfeilers, in dem sie jetzt laege. */
-        Vec3 heben(Vec3 q) {
-            if (q.y < o.getY() - 0.5) return q;
-            BlockPos u = BlockPos.containing(q.x, o.getY(), q.z);
-            for (int i = 0; i < felder.size(); i++) {
-                double y = o.getY() + spitzen.get(i).y;
-                if (q.y < y && felder.get(i).contains(u)) return new Vec3(q.x, y, q.z);
-            }
-            return q;
-        }
+        if (pfeiler == null && plan.punkte().containsKey("pfeiler")) pfeiler = gebilde(l);
     }
 
     // ------------------------------------------------------------------ Grosser Umbau ab Phase 2, im Stil des Pulssturms
 
     /**
-     * Phase 2 oder 3 hat begonnen (in Phase 3 stehen die Pfeiler schon): Jede Arena veraendert sich auf ihre Art, zuerst nur zum Teil.
+     * Phase 2 oder 3 hat begonnen (in Phase 3 steht schon, was aus dem Boden kam): Jede Arena veraendert sich auf ihre Art, zuerst nur zum Teil.
      * Die Plaetze und Sprungfelder der sicheren Ebenen bleiben dabei begehbar.
      */
     public void umbau(ServerLevel l, int phase) {}
@@ -652,7 +591,7 @@ public abstract class PlanArena implements ArenaLayout {
     }
 
     /** Alle Stellen, an denen jemand landet, steht oder geworfen wird. */
-    protected List<Vec3> wichtigePlaetze() {
+    public List<Vec3> wichtigePlaetze() {
         List<Vec3> r = new ArrayList<>(sprungfelder());
         for (String s : new String[]{"start", "landung", "arm", "pfeiler", "auftritt", bossOrte()}) r.addAll(orte(s));
         return r;

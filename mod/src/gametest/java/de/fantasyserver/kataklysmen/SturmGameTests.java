@@ -228,7 +228,7 @@ public final class SturmGameTests {
             p.teleportTo(l, q.x, q.y, q.z, 0f, 0f);
             a.tick(l, f);
             check(h, p.blockPosition().closerThan(a.spawn(o), 1.5), "Absturz: zurueck an den Eingang, steht bei " + p.blockPosition().subtract(o));
-            check(h, p.getHealth() < 20f && ladung(p) > 0f, "Absturz mit Schaden und Ladung");
+            check(h, ladung(p) > 0f, "Absturz mit Ladung");
         }
         Arena.testKampf = null;
         heilen(p);

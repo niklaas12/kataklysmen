@@ -278,6 +278,7 @@ public class WinterherzEntity extends AufgabenBoss {
             if (weit > 4 && weit < 18) w *= 3;
             else if (weit > 30) w *= 0.3;
             if (!wegFrei(q.add(0, SCHWEBE, 0))) w *= 0.05;
+            if (kleinUndBesetzt(q)) w *= 0.01;
             double los = Math.pow(random.nextDouble(), 1 / w);
             if (los > bester) {
                 bester = los;

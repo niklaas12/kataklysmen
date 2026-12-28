@@ -1,6 +1,6 @@
 # Spieltest-Liste
 
-Alles, was die GameTests nicht prüfen können. Gesammelt aus den Punkten „Im Spiel zu prüfen“ in `LIESMICH.md` (Stand 2026-12-28, Version 0.5.2). Abhaken und Auffälligkeiten mit `logs/latest.log` melden.
+Alles, was die GameTests nicht prüfen können. Gesammelt aus den Punkten „Im Spiel zu prüfen“ in `LIESMICH.md` (Stand 2026-12-28, Version 0.5.3). Abhaken und Auffälligkeiten mit `logs/latest.log` melden.
 
 ## Befehle (OP)
 
@@ -50,10 +50,15 @@ Je Event etwa 10 Minuten, am besten in einer Testwelt mit Kreativmodus:
 - [ ] Platz bricht (0.4.2, Sturmauge Phase 3): Reicht die rote Warnung? Fährt man ruckelfrei mit der Scholle hinauf? Kommt man danach überall hin?
 - [ ] Nahkampf oben (0.4.2): Erreicht man das Auge auf jedem Stockwerk mit dem Schwert? Schweben Teile von ihm in Blöcken?
 - [ ] Ebenenwechsel (0.5.0, die anderen vier Bosse): Versteht man, dass man die Ebene verlassen muss? Findet man den grünen Wind, und landet man sicher?
-- [ ] Pfeiler (0.5.0, Phase 3): Hebt der Pfeiler ruckelfrei mit? Ist oben genug Platz zum Kämpfen?
-- [ ] Urwuchs (0.5.2): Reichen die neuen Plattformen? Landet man abseits von ihm, und kommt man danach noch gut an ihn heran?
-- [ ] Stärke (0.5.2): Sind die Bosse jetzt fordernd, aber noch fair? Beim Winterherz sollte man kaum einen Unterschied merken
-- [ ] Absorption (0.5.2): Nach einem Treffer wachsen gelbe Herzen 4 Sekunden lang nicht nach. Fühlt es sich gerecht an?
+- [ ] Schollen (0.5.3, Ascheschmied): Fahren sie ruckelfrei genug mit? Reicht die Zeit, um von einer schmelzenden wegzukommen?
+- [ ] Schattenhände (0.5.3, Lichtschlinger): Sieht man im Dunkeln, wo die Hand aufhört und dass sie sich schließt?
+- [ ] Riesenblüten (0.5.3, Urwuchs): Kommt man über die Wurzelwege gut von einer zur anderen?
+- [ ] Eiskristalle (0.5.3, Winterherz): Ist das Brechen der Brücken rechtzeitig zu sehen?
+- [ ] Sprungfelder (0.5.3): Wirft jetzt jedes? Kommt man in Phase 3 immer vom Boss weg und auch wieder an ihn heran?
+- [ ] Druck (0.5.3): Sind Lichtschlinger und Urwuchs jetzt schwer genug, ohne zu nerven?
+- [ ] Sturmauge (0.5.3): Kostet jeder Sturz so viel wie eine verfehlte Aufgabe?
+- [ ] Absorption (0.5.3): Kommen gelbe Herzen nach einem Treffer langsam genug zurück?
+- [ ] Weltstufen (0.5.3): Haven, Frontier, Ascent und Summit je einmal mit der Ausrüstung spielen, die zum Freischalten der nächsten Stufe reicht (Haven leicht verzaubert, Summit sehr gut). Dauert der Kampf etwa 4 bis 7 Minuten, ist der Takt ruhig genug, und verzeiht er zwei volle Treffer hintereinander? (Bisher nur gerechnet.)
 - [ ] Risse (0.5.2): Passt jeder zu seinem Boss? Ist er groß genug und schon von weitem zu erkennen? Lässt er sich gut anklicken?
 - [ ] Richtung (0.5.2): Kommen Schnee, Regen, Asche und Sporen erkennbar vom Riss? Findet man ihn, ohne dass es zu leicht ist?
 - [ ] Ewiger Winter (0.5.2): Wüste und Dschungel werden weiß, auch in der Fernsicht und mit Shader. Ruckelt es in der ersten Minute? Taut es nach dem Event?

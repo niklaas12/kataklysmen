@@ -2,6 +2,7 @@ package de.fantasyserver.kataklysmen.winter;
 
 import de.fantasyserver.kataklysmen.arena.ArenaLayout;
 import de.fantasyserver.kataklysmen.arena.ArenaPlan;
+import de.fantasyserver.kataklysmen.arena.Gebilde;
 import de.fantasyserver.kataklysmen.arena.PlanArena;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleOptions;
@@ -78,8 +79,8 @@ public class WinterherzArena extends PlanArena {
     }
 
     @Override
-    protected BlockState[] pfeilerBloecke() {
-        return new BlockState[]{Blocks.PACKED_ICE.defaultBlockState(), Blocks.PACKED_ICE.defaultBlockState(), Blocks.BLUE_ICE.defaultBlockState(), Blocks.SNOW_BLOCK.defaultBlockState(), Blocks.PACKED_ICE.defaultBlockState()};
+    protected Gebilde gebilde(ServerLevel l) {
+        return new Kristalle(l, this);
     }
 
     @Override
@@ -115,8 +116,6 @@ public class WinterherzArena extends PlanArena {
     public void umbau(ServerLevel l, int phase) {
         List<Vec3> hoch = wichtigePlaetze();
         hoch.removeIf(q -> q.y - o.getY() < MAUER - 4);
-        java.util.Set<BlockPos> pfeiler = new java.util.HashSet<>();
-        for (String s : plan.zonen().keySet()) if (s.startsWith("pfeiler")) for (BlockPos p : plan.zonen().get(s)) pfeiler.add(p.atY(0));
         int[] nr = {0};
         // Vom First nach aussen, mit ausgefransten Raendern
         durchlaufe(42, 0, phase == 3 ? 170 : 90, p -> !imDom(p.getX(), p.getZ()) || phase == 2 && fleck(p.getX(), 0, p.getZ()) > 0.4 ? Double.NaN : Math.abs(p.getX()) + 0.15 * Math.abs(p.getZ()) + 7 * zufall(p.getX(), 1, p.getZ()), (w, x, z) -> {
@@ -125,7 +124,7 @@ public class WinterherzArena extends PlanArena {
             for (int y = DACH; y >= ab; y--) {
                 p.setWithOffset(o, x, y, z);
                 BlockState s = w.getBlockState(p);
-                if (s.isAir() || s.is(Blocks.BARRIER) || pfeiler.contains(new BlockPos(x, 0, z)) && y <= 15) continue;
+                if (s.isAir() || s.is(Blocks.BARRIER) || gebilde() != null && gebilde().gehoert(p)) continue;
                 double px = p.getX() + 0.5, py = p.getY(), pz = p.getZ() + 0.5;
                 if (hoch.stream().anyMatch(q -> py < q.y && py > q.y - 4 && Math.abs(q.x - px) < 4 && Math.abs(q.z - pz) < 4)) continue;
                 // Wo eine Mauer stand, haelt weiter etwas Unsichtbares die Spieler in der Arena

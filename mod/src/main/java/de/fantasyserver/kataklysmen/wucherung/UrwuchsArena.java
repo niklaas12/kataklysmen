@@ -3,6 +3,7 @@ package de.fantasyserver.kataklysmen.wucherung;
 import de.fantasyserver.kataklysmen.KataklysmenConfig;
 import de.fantasyserver.kataklysmen.arena.ArenaLayout;
 import de.fantasyserver.kataklysmen.arena.ArenaPlan;
+import de.fantasyserver.kataklysmen.arena.Gebilde;
 import de.fantasyserver.kataklysmen.arena.PlanArena;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -182,7 +183,7 @@ public class UrwuchsArena extends PlanArena {
 
     private void dorn(ServerLevel l, BlockPos p, List<Vec3> plaetze, int[] nr) {
         BlockPos u = p.below();
-        if (!l.getBlockState(u).isFaceSturdy(l, u, Direction.UP) || !l.getBlockState(p.above()).getCollisionShape(l, p.above()).isEmpty() || nah(plaetze, p, 2.6)) return;
+        if (!l.getBlockState(u).isFaceSturdy(l, u, Direction.UP) || !l.getBlockState(p.above()).getCollisionShape(l, p.above()).isEmpty() || nah(plaetze, p, 2.6) || gebilde() != null && gebilde().gehoert(u)) return;
         l.setBlock(p, DORNEN, STILL);
         if (nr[0]++ % 25 == 0) {
             l.sendParticles(ParticleTypes.COMPOSTER, p.getX() + 0.5, p.getY() + 0.5, p.getZ() + 0.5, 8, 0.8, 0.3, 0.8, 0.02);
@@ -192,7 +193,7 @@ public class UrwuchsArena extends PlanArena {
 
     /** Moos und Wurzeln ueberziehen Mauern, Kupfer und Boden. Die Form bleibt, nur das Haus verschwindet darunter. */
     private void bewachse(ServerLevel l, BlockPos p, BlockState s, List<Vec3> plaetze) {
-        if (!s.isCollisionShapeFullBlock(l, p) || s.hasBlockEntity() || s.is(Blocks.BARRIER) || !s.canOcclude() || s.getLightEmission(l, p) > 0 || nah(sprungfelder(), p.above(), 2.3)) return;
+        if (!s.isCollisionShapeFullBlock(l, p) || s.hasBlockEntity() || s.is(Blocks.BARRIER) || !s.canOcclude() || s.getLightEmission(l, p) > 0 || nah(sprungfelder(), p.above(), 2.3) || gebilde() != null && gebilde().gehoert(p)) return;
         boolean frei = false;
         for (Direction d : Direction.values()) if (d != Direction.DOWN) frei |= !l.getBlockState(p.relative(d)).canOcclude();
         if (!frei) return;
@@ -244,6 +245,8 @@ public class UrwuchsArena extends PlanArena {
     }
 
     private void ranke(ServerLevel l, BlockPos p, List<Vec3> plaetze, BlockState s) {
+        // Ueber Blueten und Wurzelwegen bleibt Platz zum Gehen
+        for (int i = 1; i <= 3; i++) if (gebilde() != null && gebilde().gehoert(p.below(i))) return;
         BlockState da = l.getBlockState(p);
         if (!da.isAir() && !da.is(Blocks.SWEET_BERRY_BUSH) || nah(plaetze, p, 2.2) || !l.getEntities((net.minecraft.world.entity.Entity) null, new net.minecraft.world.phys.AABB(p), e -> !e.noPhysics).isEmpty()) return;
         l.setBlock(p, s.hasProperty(net.minecraft.world.level.block.LeavesBlock.PERSISTENT) ? s.setValue(net.minecraft.world.level.block.LeavesBlock.PERSISTENT, true) : s, STILL);
@@ -262,8 +265,8 @@ public class UrwuchsArena extends PlanArena {
     }
 
     @Override
-    protected BlockState[] pfeilerBloecke() {
-        return new BlockState[]{Blocks.ROOTED_DIRT.defaultBlockState(), Blocks.MANGROVE_ROOTS.defaultBlockState(), Blocks.MUDDY_MANGROVE_ROOTS.defaultBlockState(), Blocks.ROOTED_DIRT.defaultBlockState(), Blocks.PODZOL.defaultBlockState()};
+    protected Gebilde gebilde(ServerLevel l) {
+        return new Blueten(l, this);
     }
 
     @Override

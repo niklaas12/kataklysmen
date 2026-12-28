@@ -409,10 +409,12 @@ Satte Farben (Wucherung) und verdorrte Tönung (Aschesommer) ändern sich **nur 
 | `vorzeichenMinStunden` | 2 (Online-Stunden, 2026-12-24) |
 | `arenaNachlaufSekunden` | 120 (2026-12-24) |
 | `bosse.auftrittSek` / `sterbenSek` / `trefferHoechstAnteil` / `erfahrung` / `kampfprotokoll` | 4 / 5 / 0,02 / 300 / an (2026-12-25) |
-| `bosse.weltstufen` / `stufeLeben` / `stufeSchaden` | an / 1, 2,43, 6, 14,6, 32,4 / 1, 1,36, 2,07, 3,14, 5,29 (2026-12-25) |
-| `bosse.stufeKampfMindestSek` / `stufeAngriffAbstandSek` / `stufeNachsetzenSek` | 90, 105, 120, 135, 150 / 1,5, 1,3, 1,1, 0,95, 0,8 / 0, 10, 8, 7, 6 (2026-12-26) |
+| `bosse.weltstufen` / `stufeLebenFaktor` / `stufeSchadenFaktor` / `stufeNebenSchadenFaktor` | an / 0,45, 0,66, 1,35, 4,8, 32,4 / 0,33, 0,53, 0,87, 1,55, 5,29 / 0,55, 0,95, 1,5, 2,7, 5,29 (2026-12-28) |
+| `bosse.stufeKampfMindestSek` / `stufeAngriffTaktSek` / `stufeNachsetzenAlleSek` | 90, 105, 120, 135, 150 / 2,4, 1,9, 1,5, 1,1, 0,8 / 0, 16, 12, 8, 6 (2026-12-28) |
 | `bosse.stehenbleibenSek` / `stufeStehenSchaden` | 3 / 0,1, 0,12, 0,15, 0,18, 0,2 (2026-12-26) |
-| `bosse.stufeTrefferMinAnteil` / `stufeWundeHeilung` / `prozentSchadenLeben` | 0, 0,03, 0,06, 0,1, 0,15 / 1, 0,4, 0,2, 0,12, 0,07 / 2000 (2026-12-26) |
+| `bosse.stufeTrefferMinAnteil` / `stufeWundeHeilung` / `stufeProzentSchadenLeben` | 0, 0,03, 0,06, 0,1, 0,15 / 1, 0,4, 0,2, 0,12, 0,07 / 100, 150, 250, 350, 2000 (2026-12-28) |
+| `bosse.stufeSchutzherzenSperreSek` / `stufeSchutzherzenNachwuchsAnteil` | 0, 6, 10, 15, 20 / 1, 0,04, 0,02, 0,01, 0,005 (2026-12-28) |
+| `druck` / `lueckeSek` je Boss | Lichtschlinger 1,5 / 1, Urwuchs 1,25 / 1,4, sonst 1 / 0 (2026-12-28) |
 | `ewigerWinter.frostbissAnstieg` / `aschesommer.sonnenhutFaktor` | 0,25 Stufen je Biss / 0,75 (2026-12-24) |
 | `koopMaxSpieler` | 5 (bis hierher mehr Angriffe, darüber nur Werte) |
 | `bossLebenProSpieler` | 0,75 je zusätzlichem Spieler bis `koopMaxSpieler` |

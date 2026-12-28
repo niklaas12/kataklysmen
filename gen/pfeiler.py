@@ -8,6 +8,8 @@ import arenabau
 
 HOEHEN = (6, 10, 14, 8)                 # so hoch steht man auf den Pfeilern ueber dem Boden, der Reihe nach
 STUFEN = ((4.6, 14, 6), (4.0, 12, 5), (3.4, 10, 4))   # Radius, Abstand der Mitten, Luft ueber dem Kopf
+# Beim Schmied treiben Schollen auf der Lava: alle gleich hoch, dafuer mehr
+SCHOLLEN = ((3,) * 6, ((4.2, 13, 8), (3.6, 11, 8), (3.0, 9, 7)), 6)
 MEIDEN = {'landung', 'schatten', 'erde', 'boden', 'mitte', 'auftritt', 'sonne', 'licht', 'lampe', 'decke', 'schwebe', 'ring', 'pfeiler', 'dorn', 'insel', 'ruhefeld'}
 
 
@@ -34,8 +36,9 @@ def ergaenze(b, saat=5):
     # Unruhiger Rand der Pfeiler, einmal fuer die ganze Flaeche
     gx, gz = np.meshgrid(np.arange(-40.0, 41), np.arange(-40.0, 41), indexing='ij')
     rand = arenabau.rausch2(gx, gz, 3.0, 7)
-    pfeiler, zonen, offen = [], [], list(HOEHEN)
-    for radius, abstand, luft in STUFEN:                              # erst grosse mit viel Abstand, in engen Arenen kleinere
+    hoehen, stufen, genug = SCHOLLEN if b.name == 'glutfuerst' else (HOEHEN, STUFEN, 3)
+    pfeiler, zonen, offen = [], [], list(hoehen)
+    for radius, abstand, luft in stufen:                              # erst grosse mit viel Abstand, in engen Arenen kleinere
         for hoch in list(offen):
             for x, z in boden:
                 if any(math.hypot(x - p[0], z - p[2]) < abstand for p in pfeiler) or any(math.hypot(x - q[0], z - q[2]) < radius + 1 for q in feste):
@@ -49,7 +52,7 @@ def ergaenze(b, saat=5):
                 zonen.append(felder)
                 offen.remove(hoch)
                 break
-        if len(pfeiler) >= 3:
+        if len(pfeiler) >= genug:
             break
     b.punkte['landung'] = [list(p) for p in land]
     b.punkte['pfeiler'] = [list(p) for p in pfeiler]

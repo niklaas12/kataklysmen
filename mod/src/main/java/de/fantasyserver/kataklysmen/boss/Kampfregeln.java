@@ -51,10 +51,11 @@ public final class Kampfregeln {
         if (f != null && f.bericht() != null) f.bericht().erlitten(p, e.getNewDamage(), e.getSource().getEntity() instanceof AufgabenBoss b ? b.ursache()
                 : e.getSource().getEntity() instanceof ServerPlayer ? "spieler" : Diener.ist(e.getSource().getEntity()) ? "diener" : e.getSource().getEntity() != null ? "helfer" : "umgebung_" + e.getSource().getMsgId());
         // Auch ein Treffer, den die Schutzherzen ganz schlucken, reisst eine Wunde
-        if (e.getNewDamage() + e.getReduction(net.neoforged.neoforge.common.damagesource.DamageContainer.Reduction.ABSORPTION) > 0 && e.getSource().getEntity() instanceof AufgabenBoss b) b.verwundet(p);
+        if (e.getNewDamage() + e.getReduction(net.neoforged.neoforge.common.damagesource.DamageContainer.Reduction.ABSORPTION) > 0 && f != null && !f.istBesiegt()
+                && f.bossEntity(p.serverLevel()) instanceof AufgabenBoss b && (e.getSource().getEntity() == b || Diener.ist(e.getSource().getEntity()))) b.verwundet(p, e.getSource().getEntity() != b);
     }
 
-    /** Wunde ({@code stufeWundeHeilung}): Wer gerade getroffen wurde, heilt nur langsam und bekommt keine Schutzherzen dazu. */
+    /** Wunde ({@code stufeWundeHeilung}): Wer gerade getroffen wurde, heilt nur langsam. */
     @SubscribeEvent(priority = EventPriority.LOWEST)
     public static void onSpielerHeilt(net.neoforged.neoforge.event.entity.living.LivingHealEvent e) {
         if (!(e.getEntity() instanceof ServerPlayer p)) return;

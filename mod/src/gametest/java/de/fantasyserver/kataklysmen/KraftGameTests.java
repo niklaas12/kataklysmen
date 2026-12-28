@@ -369,7 +369,7 @@ public final class KraftGameTests {
     private static void regeln(boolean alt) {
         // Vergleich mit 0.4.0 (ALT=040): nur die damaligen Werte, die Hinrichtung bleibt gesperrt
         boolean v4 = "040".equals(System.getProperty("kataklysmen.kraftalt"));
-        KataklysmenConfig.PROZENT_SCHADEN_LEBEN.set(alt ? 1e9 : KataklysmenConfig.PROZENT_SCHADEN_LEBEN.getDefault());
+        KataklysmenConfig.STUFE_PROZENT_LEBEN.set(alt ? List.of(1e9) : List.copyOf(KataklysmenConfig.STUFE_PROZENT_LEBEN.getDefault()));
         KataklysmenConfig.STUFE_KAMPF_MINDEST_SEK.set(alt ? List.of(0.0) : List.copyOf(KataklysmenConfig.STUFE_KAMPF_MINDEST_SEK.getDefault()));
         KataklysmenConfig.STUFE_ANGRIFF_PAUSE_SEK.set(alt ? List.of(1.5) : v4 ? List.of(1.5, 1.4, 1.3, 1.2, 1.1) : List.copyOf(KataklysmenConfig.STUFE_ANGRIFF_PAUSE_SEK.getDefault()));
         KataklysmenConfig.STUFE_MINDEST_TREFFER.set(alt ? List.of(0.0) : v4 ? List.of(0.0, 0.0, 0.02, 0.04, 0.06) : List.copyOf(KataklysmenConfig.STUFE_MINDEST_TREFFER.getDefault()));

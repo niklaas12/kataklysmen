@@ -136,12 +136,18 @@ public abstract class AufgabenBoss extends Monster implements GeoEntity, Katakly
     private static final int STEHEN_WARNUNG = 24, WUNDE_TICKS = 80;
     /** So oft hat ihn der Einschlag schon hintereinander getroffen; einmal ausgewichen, faengt es von vorn an. */
     private final Map<UUID, Integer> stehenGetroffen = new HashMap<>();
-    /** Verwundete Spieler: bis wann, wie viel Heilung gerade noch durchgeht und die Schutzherzen, die noch uebrig sind. */
+    /** Verwundete Spieler: bis wann und wie viel Heilung gerade noch durchgeht. */
     private static final class Wunde {
         long bis;
         double frei;
-        float schutz;
     }
+    /** Schutzherzen seit dem ersten Treffer: so viele sind uebrig, bis dahin kommt keins dazu, so viele duerfen gerade nachwachsen. */
+    private static final class Schutz {
+        long sperreBis;
+        float da;
+        double frei;
+    }
+    private final Map<UUID, Schutz> schutz = new HashMap<>();
     private final Map<UUID, Wunde> wunden = new HashMap<>();
     public static final ResourceKey<DamageType> BEDRAENGT = ResourceKey.create(Registries.DAMAGE_TYPE, ResourceLocation.fromNamespaceAndPath(Kataklysmen.MODID, "bedraengt"));
     /** Der Rest auf {@link Skalierung#mindestTreffer}. */
@@ -551,7 +557,7 @@ public abstract class AufgabenBoss extends Monster implements GeoEntity, Katakly
 
     /** Schaden, der nicht aus einem Schlag des Bosses kommt (Zonen, Dornen, Setzlinge), auf der Weltstufe des Kampfes. */
     public float nebenSchaden(ModConfigSpec.DoubleValue grund) {
-        return (float) (grund.get() * Skalierung.stufeSchaden(stufe) * mehrSchaden());
+        return (float) (grund.get() * Skalierung.stufeNebenSchaden(stufe) * mehrSchaden());
     }
 
     /** Eine Regel des Kampfes schlaegt auf den Boss zurueck: Schaden als Anteil an seinem Leben, ohne die Grenze je Treffer. */
@@ -620,12 +626,13 @@ public abstract class AufgabenBoss extends Monster implements GeoEntity, Katakly
             fensterFuehren(l);
             if (!angriffeAus && !abschnitteAus || stehenTesten) unter("stehenbleiben", () -> stehenbleiben(l));
             unter("nachsetzen", () -> nachsetzen(l));
+            luecke(l);
             if (!angriffeAus && !abschnitteAus) diener.tick(l, jetzt, ruht());
         } else standorte.clear();
         if (jetzt % 20 == 0) sekundeIntern(l);
         if (laufend != null && laufend.fertig(jetzt)) {
             laufend = null;
-            naechsteAuswahl = jetzt + Math.round(Skalierung.angriffPause(stufe) * 20);
+            naechsteAuswahl = jetzt + Math.round(Skalierung.angriffPause(stufe) * 20 / werte().druck().get());
         }
         if (!angriffeAus && angreifbar() && laufend == null && jetzt >= naechsteAuswahl && jetzt >= pauseBis && auswahlErlaubt() && !lebende(l).isEmpty())
             waehleAngriff(l);
@@ -912,6 +919,7 @@ public abstract class AufgabenBoss extends Monster implements GeoEntity, Katakly
     // ------------------------------------------------------------------ Bodenzeichen und Beben
 
     protected void zeichen(KampfEffekt.Art art, int farbe, Vec3 ort, double a, double b, float yaw, int ticks) {
+        if (farbe == Telegraph.ROT || farbe == Telegraph.WEISS) drohtBis = Math.max(drohtBis, jetzt + ticks);
         KampfEffekt e = new KampfEffekt(art, farbe, (float) ort.x, (float) ort.y, (float) ort.z, (float) a, (float) b, yaw, Math.max(1, ticks));
         if (angriffeAus || protokoll) zeichenProtokoll.add(Map.entry(jetzt, e));
         if (level() instanceof ServerLevel l) e.an(lebende(l));
@@ -1160,6 +1168,15 @@ public abstract class AufgabenBoss extends Monster implements GeoEntity, Katakly
         if (fehlt > 0) ohneSchutz(p, fehlt / p.getMaxHealth(), ZERMALMT);
     }
 
+    private final Map<UUID, Long> gestuerzt = new HashMap<>();
+
+    /** Wer aus der Arena faellt, zahlt so viel wie fuer eine verfehlte Aufgabe; hoechstens alle drei Sekunden, und es toetet nie. */
+    public void sturzStrafe(ServerPlayer p) {
+        if (!angreifbar() || jetzt - gestuerzt.getOrDefault(p.getUUID(), -100L) < 60) return;
+        gestuerzt.put(p.getUUID(), jetzt);
+        unter("absturz", () -> strafe(p, p.getHealth() + p.getAbsorptionAmount(), 1));
+    }
+
     /** Basisangriff mit genau einer Aufgabe (Stufe 1). */
     protected void einzeln(ServerLevel l, Aufgabe a) {
         AufgabeFenster f = kampf.oeffne(l, a, 1, 10, KataklysmenConfig.anforderung(a, 1), this::geschafft, this::verfehlt);
@@ -1372,7 +1389,7 @@ public abstract class AufgabenBoss extends Monster implements GeoEntity, Katakly
         if (verwundbar()) f *= KataklysmenConfig.VERWUNDBAR_FAKTOR.get().floatValue();
         f *= schadenFaktor(s);
         // Anteil am aktuellen Leben: Sonst waere es gleich, wie viel Leben der Boss hat
-        if (s.typeHolder().is(PROZENT_SCHADEN)) f *= (float) Math.min(1, KataklysmenConfig.PROZENT_SCHADEN_LEBEN.get() / (getMaxHealth() * lebenFaktor));
+        if (s.typeHolder().is(PROZENT_SCHADEN)) f *= (float) Math.min(1, Skalierung.prozentSchadenLeben(stufe) / (getMaxHealth() * lebenFaktor));
         boolean getroffen = mitEigenerPause(s, amount * f);
         if (getroffen && panzerIstHart()) panzerAbnutzen(s, amount * f / Math.max(0.01, KataklysmenConfig.PANZER_HART_FAKTOR.get()));
         return getroffen;
@@ -1506,6 +1523,26 @@ public abstract class AufgabenBoss extends Monster implements GeoEntity, Katakly
     /** Er hat diese Ebene gesperrt, nach {@code ticks} schadet sie: Hier kann Teil fuer Teil von ihr wegbrechen. */
     protected void ebeneBricht(ServerLevel l, PlanArena a, Ebenen.Stock s, int ticks) {}
 
+    /** Kann dort gerade niemand bleiben, obwohl die Ebene nicht gesperrt ist? Dann wirft auch kein Sprungfeld dorthin. */
+    protected boolean unbrauchbar(Vec3 q) {
+        return false;
+    }
+
+    /** Sperrt er den Hallenboden, dann auch die Grube darunter? */
+    protected boolean grubeMit() {
+        return false;
+    }
+
+    /** Steht dort schon jemand? Wer daneben auftaucht, laesst ihm keinen Raum mehr. */
+    protected boolean bedraengt(Vec3 q, double weit) {
+        return level() instanceof ServerLevel l && lebende(l).stream().anyMatch(p -> Math.abs(p.getY() - q.y) < 4 && Math.hypot(p.getX() - q.x, p.getZ() - q.z) < weit);
+    }
+
+    /** Ein kleiner Platz aus Phase 3 (Scholle, Hand, Kristall, Bluete), auf dem schon jemand steht? Von selbst geht er nicht dorthin. */
+    protected boolean kleinUndBesetzt(Vec3 q) {
+        return kampf.layout instanceof PlanArena a && a.gebilde() != null && a.gebilde().darauf(q) && bedraengt(q, 8);
+    }
+
     /** So kommt er an einen Ort auf einer anderen Ebene. */
     protected void geheZu(ServerLevel l, Vec3 ort) {}
 
@@ -1555,7 +1592,7 @@ public abstract class AufgabenBoss extends Monster implements GeoEntity, Katakly
             w.tempo = d.length() > 2 ? Vec3.ZERO : w.tempo.scale(0.7).add(d.scale(0.3));
             w.ort = p.position();
         }
-        int abstand = (int) Math.round(Skalierung.nachsetzenSek(stufe) * 20);
+        int abstand = (int) Math.round(Skalierung.nachsetzenSek(stufe) * 20 / werte().druck().get());
         if (abstand <= 0 || angriffeAus || abschnitteAus) return;
         if (ruht()) {
             nachsetzenAb = Math.max(nachsetzenAb, jetzt + 40);
@@ -1571,6 +1608,36 @@ public abstract class AufgabenBoss extends Monster implements GeoEntity, Katakly
                 for (ServerPlayer p : lebende(l)) nachschlag(l, p, voraus);
             });
         }
+    }
+
+    /** Bis dahin droht laut Zeichen noch etwas. */
+    private long drohtBis;
+
+    /** Drohte eine Weile nichts, legt der Boss etwas Kleines nach. Beim Klettern trifft es nur die, die schon oben sind. */
+    private void luecke(ServerLevel l) {
+        double sek = werte().lueckeSek().get();
+        if (sek <= 0 || angriffeAus || abschnitteAus) return;
+        if (jetzt < pauseBis || aufgabeLaeuft() || gefahren.stream().anyMatch(g -> jetzt - g.seit < 100)) {
+            drohtBis = Math.max(drohtBis, jetzt);
+            return;
+        }
+        if (jetzt - drohtBis < sek * 20 * Skalierung.angriffPause(stufe) / 0.8) return;
+        List<ServerPlayer> alle = new ArrayList<>(lebende(l));
+        if (ebenen() != null) alle.removeIf(p -> ebenen().meidet(p.position()));
+        if (alle.isEmpty()) return;
+        drohtBis = jetzt;
+        if (kampf.bericht() != null) kampf.bericht().angriff("luecke");
+        unter("luecke", () -> fuelleLuecke(l, alle));
+    }
+
+    /** Ein kleiner Angriff zwischen den grossen, je Boss ein anderer. */
+    protected void fuelleLuecke(ServerLevel l, List<ServerPlayer> ziele) {}
+
+    /** Wo dieser Spieler in so vielen Ticks ist, wenn er weiterlaeuft, auf dem Boden dort. */
+    protected Vec3 voraus(ServerLevel l, ServerPlayer p, int ticks) {
+        Lauf w = laeufe.get(p.getUUID());
+        Vec3 v = w == null ? Vec3.ZERO : w.tempo.scale(ticks), m = Boden.auf(l, p.position().add(v.length() > 7 ? v.normalize().scale(7) : v));
+        return Math.abs(m.y - p.getY()) > 4 ? Boden.auf(l, p.position()) : m;
     }
 
     private void nachschlag(ServerLevel l, ServerPlayer p, boolean voraus) {
@@ -1594,13 +1661,17 @@ public abstract class AufgabenBoss extends Monster implements GeoEntity, Katakly
         });
     }
 
-    /** Ein Treffer des Bosses kam an: Die Wunde heilt eine Weile nur langsam. */
-    void verwundet(ServerPlayer p) {
-        if (Skalierung.wundeHeilung(stufe) >= 1) return;
-        boolean schon = wunden.containsKey(p.getUUID());
-        Wunde w = wunden.computeIfAbsent(p.getUUID(), id -> new Wunde());
-        w.bis = jetzt + WUNDE_TICKS;
-        w.schutz = schon ? Math.min(w.schutz, p.getAbsorptionAmount()) : p.getAbsorptionAmount();
+    /** Ein Treffer des Bosses oder eines Helfers kam an: Die Wunde heilt eine Weile nur langsam, und Schutzherzen kommen erst spaet wieder. */
+    void verwundet(ServerPlayer p, boolean helfer) {
+        if (Skalierung.schutzNachwuchs(stufe) < 1) {
+            Schutz s = schutz.computeIfAbsent(p.getUUID(), id -> new Schutz());
+            // Beim ersten Mal zaehlt, was der Treffer uebrig liess
+            s.da = s.sperreBis == 0 ? p.getAbsorptionAmount() : Math.min(s.da, p.getAbsorptionAmount());
+            s.sperreBis = Math.max(1, jetzt + Math.round(Skalierung.schutzSperreSek(stufe) * 20));
+            s.frei = 0;
+        }
+        if (helfer || Skalierung.wundeHeilung(stufe) >= 1) return;
+        wunden.computeIfAbsent(p.getUUID(), id -> new Wunde()).bis = jetzt + WUNDE_TICKS;
     }
 
     /** So viel von dieser Heilung geht durch. Bei vollem Leben verbraucht sie nichts. */
@@ -1612,25 +1683,30 @@ public abstract class AufgabenBoss extends Monster implements GeoEntity, Katakly
         return m;
     }
 
-    /** Solange die Wunde offen ist, wachsen Schutzherzen nicht nach: Was dazukam, verfaellt, was noch da war, bleibt. */
+    /** Schutzherzen, die schneller nachwuchsen als erlaubt, verfallen; was noch da war, bleibt. */
     public void schutzHalten(ServerPlayer p) {
-        Wunde w = wunden.get(p.getUUID());
-        if (w == null) return;
-        if (p.getAbsorptionAmount() > w.schutz) p.setAbsorptionAmount(w.schutz);
-        w.schutz = p.getAbsorptionAmount();
+        Schutz s = schutz.get(p.getUUID());
+        if (s == null) return;
+        float ist = p.getAbsorptionAmount(), darf = s.da + (jetzt < s.sperreBis ? 0 : (float) s.frei);
+        if (ist > darf) p.setAbsorptionAmount(ist = darf);
+        if (ist > s.da) s.frei = Math.max(0, s.frei - (ist - s.da));
+        s.da = ist;
     }
 
-    /** Jeden Tick: Grenze der Heilung auffuellen (hoechstens eine Sekunde voraus), neue Schutzherzen wegnehmen. */
+    /** Jeden Tick: Grenzen fuer Heilung und Schutzherzen auffuellen (hoechstens eine Sekunde voraus). */
     private void wundenTicken(ServerLevel l) {
-        if (wunden.isEmpty()) return;
+        if (wunden.isEmpty() && schutz.isEmpty()) return;
         List<ServerPlayer> alle = lebende(l);
         wunden.entrySet().removeIf(e -> jetzt >= e.getValue().bis || alle.stream().noneMatch(p -> p.getUUID().equals(e.getKey())));
-        double je = Skalierung.wundeHeilung(stufe);
+        double je = Skalierung.wundeHeilung(stufe), nach = Skalierung.schutzNachwuchs(stufe);
         for (ServerPlayer p : alle) {
+            Schutz s = schutz.get(p.getUUID());
+            if (s != null) {
+                if (jetzt >= s.sperreBis) s.frei = Math.min(p.getMaxHealth() * nach, s.frei + p.getMaxHealth() * nach / 20);
+                schutzHalten(p);
+            }
             Wunde w = wunden.get(p.getUUID());
-            if (w == null) continue;
-            schutzHalten(p);
-            w.frei = Math.min(p.getMaxHealth() * je, w.frei + p.getMaxHealth() * je / 20);
+            if (w != null) w.frei = Math.min(p.getMaxHealth() * je, w.frei + p.getMaxHealth() * je / 20);
         }
     }
 

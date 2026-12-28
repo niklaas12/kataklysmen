@@ -3,6 +3,7 @@ package de.fantasyserver.kataklysmen.nacht;
 import de.fantasyserver.kataklysmen.KataklysmenConfig;
 import de.fantasyserver.kataklysmen.arena.ArenaLayout;
 import de.fantasyserver.kataklysmen.arena.ArenaPlan;
+import de.fantasyserver.kataklysmen.arena.Gebilde;
 import de.fantasyserver.kataklysmen.arena.PlanArena;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleOptions;
@@ -154,8 +155,8 @@ public class LichtschlingerArena extends PlanArena {
     }
 
     @Override
-    protected BlockState[] pfeilerBloecke() {
-        return new BlockState[]{Blocks.DEEPSLATE.defaultBlockState(), Blocks.BLACKSTONE.defaultBlockState(), Blocks.DEEPSLATE.defaultBlockState(), Blocks.COBBLED_DEEPSLATE.defaultBlockState(), Blocks.SCULK.defaultBlockState()};
+    protected Gebilde gebilde(ServerLevel l) {
+        return new Haende(l, this);
     }
 
     @Override

@@ -905,15 +905,11 @@ public final class KataklysmenGameTests {
         h.runAfterDelay(130, () -> {
             q.heal(1000f);
             check(h, q.getHealth() == 1000f, "Nach vier Sekunden heilt die Wunde wieder normal, Leben " + q.getHealth());
-            // Ein Treffer, den die Schutzherzen ganz schlucken, reisst trotzdem eine Wunde: Der Rest bleibt, neue kommen nicht dazu
+            // Schutzherzen bleiben laenger weg als die Wunde: Neue fangen den naechsten Treffer nicht ab
             q.setAbsorptionAmount(400f);
             q.invulnerableTime = 0;
             b.treffe(q, b.schaden());
-            float rest = q.getAbsorptionAmount();
-            check(h, q.getHealth() == 1000f && rest < 400f && rest > 0, "Die Schutzherzen schlucken den Treffer, Rest " + rest + ", Leben " + q.getHealth());
-            q.setAbsorptionAmount(500f);
-            b.treffe(q, 1f);
-            check(h, q.getAbsorptionAmount() <= rest, "Nach einem geschluckten Treffer wachsen keine Schutzherzen nach, waren " + q.getAbsorptionAmount() + " statt " + rest);
+            check(h, q.getHealth() < 1000f && q.getAbsorptionAmount() == 0, "Nach einem Treffer wachsen Schutzherzen lange nicht nach, waren " + q.getAbsorptionAmount() + ", Leben " + q.getHealth());
             q.setAbsorptionAmount(0);
         });
         h.runAfterDelay(31, () -> {

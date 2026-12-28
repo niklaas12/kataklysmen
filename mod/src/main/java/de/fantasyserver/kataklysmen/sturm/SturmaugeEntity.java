@@ -1458,10 +1458,10 @@ public class SturmaugeEntity extends AufgabenBoss {
         return false;
     }
 
-    /** Schutz: Resistenz, Absorption oder Iron's fortify. */
+    /** Schutz: Absorption oder Iron's fortify. Resistenz nicht: Die haelt mancher Anhaenger von selbst aufrecht. */
     @Override
     public boolean zaehltBuffEffekt(ServerPlayer ziel, Holder<MobEffect> effekt) {
-        if (effekt.is(MobEffects.DAMAGE_RESISTANCE) || effekt.is(MobEffects.ABSORPTION)) return true;
+        if (effekt.is(MobEffects.ABSORPTION)) return true;
         return effekt.unwrapKey().map(k -> k.location().toString().equals("irons_spellbooks:fortify")).orElse(false);
     }
 

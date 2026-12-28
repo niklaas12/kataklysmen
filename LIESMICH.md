@@ -1,4 +1,4 @@
-# Kataklysmen 0.5.2
+# Kataklysmen 0.5.3
 
 Eigener NeoForge-Mod (1.21.1, NeoForge 21.1.268) für seltene Weltkatastrophen. Das Konzept steht in [kataklysmen-konzept.md](kataklysmen-konzept.md), der Weg zur fertigen Version in [PLAN.md](PLAN.md). Alle fünf Events sind gebaut (Meilensteine M1 bis M6), das Fundament ist mit 0.2.0 überarbeitet, 0.3.0 bringt größere Arenen, mehr Angriffe und stärkere Bosse, 0.4.0 und 0.4.1 Kampfregeln gegen sehr starke Ausrüstung. Dazu gehören seit dem 2026-12-24 fünf neue Arenen mit mehreren Ebenen und fünf neu gebaute Bosse, siehe „Arenen“ und „Bosse“.
 
@@ -191,6 +191,73 @@ Die Boss-Tests (M4, M5, M6), `wucherung_ranken` und `nacht_spawner` erzwingen di
 Fellkleidung, Wohlbehagen, warme Mahlzeiten (Tag-Inhalte aus Meadow und Farmer's Delight) und Iron's Spellbooks sowie Getränke aus Brewery, Herbal Brews und Farmer's Delight sind im GameTest-Server nicht installiert und werden dort nicht geprüft. Damit sind auch die Natur-Resistenz des Urwuchses und `blight` als Gift nicht getestet.
 
 Optional: `arena` (Slots, N ohne Doppelzählung, Tod ohne Drop mit Rückgabe am selben Platz, Rückkehr, Kampf ohne Sieg). Der Vanilla-GameTest-Server lädt keine Datapack-Dimensionen, deshalb schlägt er dort mit Hinweis fehl. Im Dev-Server (`gradlew.bat runServer`, Konsoleneingabe ist durchgereicht) mit `test runall` in der Konsole: alle 10 Tests grün (Stand 2026-12-12). Am 2026-12-13 lief `arena` mit allen 44 Tests bis zum letzten Schritt durch. Das Ergebnis meldet `test runall` im Dev-Server nur im Chat an Spieler, nicht in der Konsole. Fehlgeschlagene Prüfungen schreiben die Tests dort zusätzlich als Warnung „GameTest fehlgeschlagen“ ins Log. Nach dem letzten Test bleibt der Server einfach stehen: mit `stop` beenden. Danach den Dev-Server neu starten, weil die Tests den normalen Sekundentakt abschalten.
+
+## Stand 0.5.3 (2026-12-28)
+
+Rückmeldung aus dem Spieltest von 0.5.2. Kompiliert, Daten geprüft, Formen und Wege offline nachgerechnet; GameTests auf Wunsch nicht gelaufen.
+
+**Phase 3, in jeder Arena etwas Eigenes** (`arena/Gebilde`, ersetzt die Pfeiler). Die Plätze sucht weiter `gen/pfeiler.py`.
+
+| Boss | Was aus dem Boden kommt | Besonderheit |
+|---|---|---|
+| Ascheschmied (`asche/Schollen`) | sechs Schollen, Standhöhe 4 | Sie treiben auf der Lava, einen Block je 2 Sekunden, mit allen darauf. Statt die ganze mittlere Ebene zu sperren, lässt er die vollste Scholle glühen und schmelzen. Steht er selbst darauf, liegt sie fest. |
+| Lichtschlinger (`nacht/Haende`) | vier Schattenhände | Etwa alle 16 Sekunden schließt sich eine und zieht alles hinab, nie seine. |
+| Urwuchs (`wucherung/Blueten`) | drei Riesenblüten mit Wurzelwegen | Etwa alle 21 Sekunden welkt eine. |
+| Winterherz (`winter/Kristalle`) | drei Eiskristalle mit Schneebrücken | Die Brücken brechen 1,5 Sekunden nach dem Betreten und frieren nach 8 Sekunden wieder zu. |
+
+Das Sturmauge bleibt, wie es war. Während einer Aufgabe und solange alle klettern müssen, beginnt kein neuer Untergang.
+
+**Sprungfelder** (`PlanArena.felderLaden`): Die kleinen Felder (`ruhefeld`, Phase 3) taten nichts, solange ihre Ebene nicht gesperrt war, und solche unter einer niedrigen Decke warfen dagegen. Beide werfen jetzt immer auf ein Ziel, mindestens 9 Blöcke vom Boss entfernt. Nur wo man weg muss, leuchtet der hohe Strahl.
+
+**Abstand:** Beim Ebenenwechsel nimmt der Boss keinen Platz, auf dem schon jemand steht, wenn es einen anderen gibt. Von selbst taucht er nicht auf einem besetzten Phase-3-Platz auf (der Ascheschmied springt seltener dorthin).
+
+**Lichtschlinger:** Kein Feld wirft mehr dorthin, wo der schwarze Nebel steht. Sperrt er den Boden, gilt auch die Grube als gesperrt.
+
+**Mehr Druck** (`druck`, `lueckeSek` je Boss): Beim Lichtschlinger folgen Angriffe 1,5-mal so dicht, beim Urwuchs 1,25-mal. Droht länger nichts, greifen Schattenhände oder brechen Wurzeln auf. Der Schaden je Treffer ist gleich geblieben.
+
+**Sturmauge:** Resistenz zählt nicht mehr für die Buff-Aufgabe. Wer herunterfällt und zurückgebracht wird, verliert so viel wie bei einer verfehlten Aufgabe (nie tödlich, höchstens alle 3 Sekunden). `absturzSchaden` entfällt.
+
+**Schutzherzen (Absorption):** Nach jedem Treffer des Bosses oder seiner Helfer kommen eine Zeit lang keine dazu, danach bis zum Ende des Kampfs nur langsam.
+
+| | Haven | 1 | 2 | 3 | Pinnacle | Config |
+|---|---|---|---|---|---|---|
+| Sperre in Sekunden | 0 | 6 | 10 | 15 | 20 | `stufeSchutzherzenSperreSek` |
+| Nachwuchs je Sekunde, Anteil am Leben | ohne Grenze | 4 % | 2 % | 1 % | 0,5 % | `stufeSchutzherzenNachwuchsAnteil` |
+
+**Weltstufen Haven bis Summit neu abgestimmt**
+
+Maßstab ist immer ein Spieler am Ende der Stufe: mit der Ausrüstung, die Apotheosis zum Freischalten der nächsten verlangt. Verzaubert ist sie auf Haven leicht, auf Ascent im oberen Mittelfeld, auf Summit sehr gut. Pinnacle ist erspielt und bleibt, wie es war. Bis 0.5.2 galten die Verhältnisse der Erstgeborenen aus „Wesen der Fremde“, damit wären die unteren Stufen kaum zu schaffen gewesen.
+
+| | Haven | Frontier | Ascent | Summit | Pinnacle | Schlüssel in `[bosse]` |
+|---|---|---|---|---|---|---|
+| Ausrüstung am Ende der Stufe | voll Common, Kette/Eisen | voll Uncommon, Eisen | voll Rare, Diamant | Epic, teils Mythic, Diamant/Netherit | voll Mythic | |
+| Verzauberung (Schärfe / Schutz) | II / I–II | III / II–III | V / IV | VIII / VII | | |
+| Leben, Vielfaches | 0,45 | 0,66 | 1,35 | 4,8 | 32,4 | `stufeLebenFaktor` (ersetzt `stufeLeben`) |
+| Leben im Mittel, ein Spieler | 1.116 | 1.637 | 3.348 | 11.904 | 80.352 | |
+| Schaden, Vielfaches | 0,33 | 0,53 | 0,87 | 1,55 | 5,29 | `stufeSchadenFaktor` (ersetzt `stufeSchaden`) |
+| Hitzezonen, Lava, Dornen, Setzlinge | 0,55 | 0,95 | 1,5 | 2,7 | 5,29 | `stufeNebenSchadenFaktor` (neu) |
+| Eigener Rüstungsdurchschlag | 0 | 0 | 0 | 0 | 15 | `stufeRuestungsdurchschlagWert` (ersetzt `stufeRuestungsdurchschlag`) |
+| Eigener Schutzdurchschlag | 0 | 0 | 0 | 0 | 10 | `stufeSchutzdurchschlagWert` (ersetzt `stufeSchutzdurchschlag`) |
+| Prozentschaden zählt höchstens von … Leben | 100 | 150 | 250 | 350 | 2000 | `stufeProzentSchadenLeben` (ersetzt `prozentSchadenLeben`) |
+| Gerechnet: Kampf allein, je nach Boss | 3:35–5:15 | 4:10–6:00 | 4:50–6:50 | 5:15–7:10 | erspielt | |
+| Gerechnet: voller Treffer, Anteil am Leben | 33–38 % | 35–41 % | 35–41 % | 38–46 % | erspielt | |
+
+Dafür weniger Druck unterhalb von Pinnacle:
+
+| | Haven | Frontier | Ascent | Summit | Pinnacle | Schlüssel in `[bosse]` |
+|---|---|---|---|---|---|---|
+| Pause zwischen zwei Angriffen in Sekunden (bisher) | 2,4 (1,5) | 1,9 (1,3) | 1,5 (1,1) | 1,1 (0,95) | 0,8 | `stufeAngriffTaktSek` (ersetzt `stufeAngriffAbstandSek`) |
+| Nachsetzen alle … Sekunden (bisher) | – | 16 (10) | 12 (8) | 8 (7) | 6 | `stufeNachsetzenAlleSek` (ersetzt `stufeNachsetzenSek`) |
+| Helfer höchstens gleichzeitig (bisher) | 1 (2) | 1 (2) | 2 (3) | 3 | 4 | `stufeDienerHoechstzahl` (ersetzt `stufeDienerAnzahl`) |
+| Sekunden zwischen zwei Wellen (bisher) | 60 (45) | 50 (40) | 40 (35) | 32 (30) | 28 | `stufeDienerWelleSek` (ersetzt `stufeDienerSek`) |
+
+Der Lückenfüller (`lueckeSek`) wartet im selben Verhältnis wie die Pause länger, auf Haven also dreimal so lang wie auf Pinnacle.
+
+- **Annahmen:** Der Spieler trifft gut die halbe Zeit, ohne Auftritt und Phasenwechsel. Er hat 23 / 29 / 38 / 66 Leben und 14 / 17 / 26 / 33 Rüstung, sein Schlag macht 10 / 14 / 22 / 42 Schaden. Mit deutlich besserer Ausrüstung dauert es gut halb so lang, mit knapper auf Summit bis zu 16 Minuten.
+- **Apotheosis verstärkt unsere Bosse mit**, wie jedes Monster: Rüstung +4 / +8 / +12 / +16 ab Frontier, dazu Durchschlag ab Ascent. Das ist eingerechnet, deshalb entfällt unser eigener Durchschlag unterhalb von Pinnacle.
+- **Unverändert** sind die Mindestdauer und alle Strafen als Anteil am Leben, sie waren schon gestaffelt.
+- `weltstufen = false` und ein Spiel ohne Apotheosis rechnen mit Haven.
+- Der Sprung von Summit auf Pinnacle ist groß (Leben mal 7). Das ist gewollt: Der Boss dort passt zum Ende von Pinnacle, nicht zum Anfang.
 
 ## Stand 0.5.2 (2026-12-28)
 

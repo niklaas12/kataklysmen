@@ -21,7 +21,7 @@ import java.util.Set;
 /**
  * Der Boss verlaesst seine Ebene und macht sie eine Zeit lang unbrauchbar: Sie glueht (friert, wuchert) auf, und ihre Sprungfelder
  * werfen die Spieler zu ihm.
- * Ab Phase 3 ist der Boden verdorben, gekaempft wird auf den Pfeilern und den oberen Ebenen. Waehrend einer Aufgabe ruht das Feld.
+ * Ab Phase 3 ist der Boden verdorben, gekaempft wird auf dem, was aus ihm kam (Schollen, Kristalle, Haende, Blueten), und den oberen Ebenen. Waehrend einer Aufgabe ruht das Feld.
  * Das Sturmauge hat eine eigene Fassung, weil sein Platz ganz wegbricht.
  */
 public final class Ebenen {
@@ -64,6 +64,8 @@ public final class Ebenen {
     private final List<Feld> felder = new ArrayList<>();
     private long geladenAb, geladenBis, wechselAb = -1, folgtAb;
     private int verzug;
+    /** Bis dahin ist er auf dem Weg zu seinem Ziel, danach zaehlt, wo er steht. */
+    private long zielBis;
     @Nullable private Vec3 ziel, gemieden;
 
     public Ebenen(AufgabenBoss b, ParticleOptions funken, SoundEvent ton) {
@@ -92,8 +94,8 @@ public final class Ebenen {
 
     /** Liegt diese Stelle auf einer Ebene, die gerade unbrauchbar ist oder es gleich wird? */
     public boolean meidet(Vec3 q) {
-        PlanArena a = geladen.isEmpty() ? null : arena();
-        return a != null && geladen.contains(stock(a, q.y + 0.5));
+        PlanArena a = arena();
+        return a != null && (geladen.contains(stock(a, q.y + 0.5)) || b.unbrauchbar(q));
     }
 
     /** Jetzt keine neue Aufgabe: Erst muessen alle die Ebene wechseln. */
@@ -135,6 +137,8 @@ public final class Ebenen {
         orte.removeIf(q -> !wo.contains(stock(a, q.y)) || !b.gleitet() && !b.kommtHin(q));
         // Wer schwebt, nimmt lieber einen Ort ohne Mauer auf dem Weg
         if (b.gleitet() && orte.stream().anyMatch(b::kommtHin)) orte.removeIf(q -> !b.kommtHin(q));
+        // Nicht dorthin, wo schon einer steht: Der kaeme sonst nicht mehr weg
+        if (orte.stream().anyMatch(q -> !b.bedraengt(q, ABSTAND))) orte.removeIf(q -> b.bedraengt(q, ABSTAND));
         orte.sort(Comparator.comparingDouble(q -> Math.hypot(q.x - bei.x, q.z - bei.z) + (b.gleitet() ? q.distanceTo(b.position()) : 0)));
         return orte.isEmpty() ? null : orte.get(b.getRandom().nextInt(Math.min(3, orte.size())));
     }
@@ -153,12 +157,21 @@ public final class Ebenen {
         for (ServerPlayer p : alle) zahl[stock(a, p.getY() + 0.5).ordinal()]++;
         Stock voll = stock(a, b.getY() + 0.5);
         for (Stock s : Stock.values()) if (zahl[s.ordinal()] > zahl[voll.ordinal()]) voll = s;
+        // Auf den Schollen sperrt er nicht die ganze Ebene: Die vollste geht unter
+        boolean eine = b.phase() >= 3 && voll == Stock.MITTE && a.gebilde() != null && a.gebilde().stattEbene() && alle.stream().anyMatch(p -> a.gebilde().darauf(p.position())) && untergang(l, a, WARNUNG);
         Set<Stock> weg = verdorben(), frei = EnumSet.complementOf(EnumSet.copyOf(weg.isEmpty() ? EnumSet.noneOf(Stock.class) : weg));
         frei.remove(voll);
+        if (b.grubeMit() && voll == Stock.BODEN) {
+            weg.add(Stock.TIEF);
+            frei.remove(Stock.TIEF);
+        }
         ziel = platz(l, a, frei);
-        if (ziel == null) {
+        if (eine) {
+            if (ziel == null) ziel = platz(l, a, EnumSet.of(voll));
+        } else if (ziel == null) {
             // Sonst gibt es fuer ihn keine Ebene: Dann bleibt die der Spieler heil
             weg.remove(voll);
+            weg.retainAll(verdorben());
             ziel = platz(l, a, EnumSet.of(voll));
         } else weg.add(voll);
         wechselAb = b.jetzt + WARNUNG + AN + BLEIBT[b.phase() - 1];
@@ -175,7 +188,32 @@ public final class Ebenen {
             p.playNotifySound(ton, SoundSource.HOSTILE, 1.2f, 0.7f);
             p.displayClientMessage(Component.translatable("kataklysmen.ebene." + b.figur() + (ziel.y > p.getY() ? ".hoch" : ".runter")).withStyle(ChatFormatting.LIGHT_PURPLE, ChatFormatting.BOLD), true);
         }
+        zielBis = b.jetzt + 100;
         b.geheZu(l, ziel);
+    }
+
+    private long untergangAb;
+
+    /** Einer der Plaetze aus Phase 3 geht unter, am liebsten der vollste, nie seiner. */
+    private boolean untergang(ServerLevel l, PlanArena a, int warnung) {
+        List<ServerPlayer> alle = b.lebende(l);
+        Vec3 m = a.gebilde().untergang(l, alle, ziel != null && b.jetzt < zielBis ? List.of(b.position(), ziel) : List.of(b.position()), warnung);
+        if (m == null) return false;
+        b.kreis(m, 4.8, Telegraph.VIOLETT, warnung);
+        if (b.kampf.bericht() != null) b.kampf.bericht().angriff("untergang");
+        for (ServerPlayer p : alle) if (Math.abs(p.getY() - m.y) < 4 && Math.hypot(p.getX() - m.x, p.getZ() - m.z) < 7) {
+            p.playNotifySound(ton, SoundSource.HOSTILE, 1.2f, 0.7f);
+            p.displayClientMessage(Component.translatable("kataklysmen.ebene." + b.figur() + ".sinkt").withStyle(ChatFormatting.LIGHT_PURPLE, ChatFormatting.BOLD), true);
+        }
+        return true;
+    }
+
+    /** Ab und zu geht einer unter, auch ohne dass er die Ebene wechselt. Aufgaben und Kletterpausen bleiben frei. */
+    private void untergaenge(ServerLevel l, PlanArena a) {
+        int takt = b.phase() < 3 || a.gebilde() == null ? 0 : a.gebilde().untergangTakt();
+        if (takt <= 0 || b.angriffeAus) return;
+        if (b.aufgabeLaeuft() || warnt() || b.jetzt < b.pauseBis) untergangAb = Math.max(untergangAb, b.jetzt + 60);
+        else if (b.jetzt >= untergangAb) untergangAb = b.jetzt + (untergang(l, a, 90) ? takt : 60);
     }
 
     private void folge(ServerLevel l) {
@@ -188,10 +226,11 @@ public final class Ebenen {
             return;
         }
         ziel = q;
+        zielBis = b.jetzt + 100;
         b.geheZu(l, q);
     }
 
-    /** Phase 3 beginnt: Nach {@code platzt} Ticks brechen die Pfeiler aus dem Boden. */
+    /** Phase 3 beginnt: Nach {@code platzt} Ticks kommt aus dem Boden, worauf man dann kaempft. */
     void phase(ServerLevel l, int neu, int platzt) {
         PlanArena a = arena();
         ende();
@@ -204,13 +243,14 @@ public final class Ebenen {
         for (Vec3 p : a.orte("pfeiler")) b.zeichen(KampfEffekt.Art.RING, Telegraph.GRUEN, new Vec3(p.x, a.ursprung().getY() + 1, p.z), 4, 3.2, 0, platzt);
         b.pauseBis = Math.max(b.pauseBis, b.jetzt + platzt + a.pfeilerDauer());
         wechselAb = b.pauseBis;
+        untergangAb = b.pauseBis + 200;
         for (ServerPlayer p : b.lebende(l)) p.displayClientMessage(Component.translatable("kataklysmen.ebene." + b.figur() + ".bricht").withStyle(ChatFormatting.LIGHT_PURPLE, ChatFormatting.BOLD), true);
-        // Erst stehen die Pfeiler, dann veraendert sich alles um sie herum
+        // Erst steht alles, dann veraendert sich alles um sie herum
         b.spaeterFest(platzt + a.pfeilerDauer() + 5, () -> a.umbau(l, 3));
         b.spaeterFest(platzt, () -> {
             a.pfeiler(l);
             b.beben(1.2, 60, a.pfeilerDauer());
-            // Wer schwebt, macht den Pfeilern Platz
+            // Wer schwebt, macht Platz
             Vec3 q = b.gleitet() ? platz(l, a, EnumSet.of(Stock.MITTE, Stock.HOCH)) : null;
             if (q != null) b.geheZu(l, q);
         });
@@ -219,7 +259,6 @@ public final class Ebenen {
     void ende() {
         geladen.clear();
         felder.clear();
-        if (b.kampf != null && b.kampf.layout instanceof PlanArena a) a.felderEntladen();
     }
 
     /** Der Boden, auf oder dicht ueber dem ein Spieler gerade ist. Ein Huepfer hilft nicht, ein Aufwind schon. */
@@ -234,12 +273,13 @@ public final class Ebenen {
         if (a == null) return;
         long jetzt = b.jetzt;
         if (wechselAb < 0) wechselAb = jetzt + BLEIBT[0];
+        felder(l, a);
+        untergaenge(l, a);
         if (geladen.isEmpty()) return;
         if (jetzt >= geladenBis && b.phase() < 3) {
             ende();
             return;
         }
-        felder(l, a);
         // Solange er selbst noch auf der Ebene ist, beginnt sie nicht zu schaden
         if (b.phase() < 3 && jetzt == geladenAb - 1 && verzug < 80 && !b.aufgabeLaeuft() && geladen.contains(stock(a, b.getY() + 0.5))) {
             verzug++;
@@ -279,22 +319,24 @@ public final class Ebenen {
         }
     }
 
-    /** Laedt die Sprungfelder der gesperrten Ebenen: Sie werfen auf eine sichere Ebene, am liebsten zu ihm. */
+    /**
+     * Fuehrt die Sprungfelder: Von gesperrten Ebenen werfen sie auf eine sichere, die kleinen werfen immer. Nie landet man direkt vor ihm;
+     * jedes dritte (wo sie sich verteilen) oder jedes ausser dem dritten fuehrt aber in seine Naehe, damit man an ihn herankommt.
+     */
     private void felder(ServerLevel l, PlanArena a) {
-        Vec3 er = ziel == null ? b.position() : ziel;
+        Vec3 er = ziel != null && b.jetzt < zielBis ? ziel : b.position();
         Stock dort = stock(a, er.y);
-        if (a.verteilt()) {
-            if (!er.equals(gemieden)) a.felderMeiden(er, ABSTAND);
+        if (gemieden == null || er.distanceTo(gemieden) > 4) {
+            a.felderMeiden(er, ABSTAND);
             gemieden = er;
-            List<Vec3> alle = a.sprungfelder();
-            a.felderLaden(l, this::meidet, (von, q) -> {
-                double weit = Math.hypot(q.x - von.x, q.z - von.z), bei = q.distanceTo(er);
-                // Mitten zu ihm nur, wenn es nicht anders geht, und nicht viele Felder auf dieselbe Stelle
-                double r = weit + (bei < ABSTAND ? 60 : 0) + 18 * a.geladeneFelder().stream().filter(w -> !w.ort().equals(von) && w.ziel().distanceTo(q) < 6).count();
-                // Jedes dritte Feld fuehrt in seine Naehe, damit man auch wieder an ihn herankommt
-                return alle.indexOf(von) % 3 == 0 ? r + 0.9 * bei + (stock(a, q.y) == dort ? 0 : 8) : r;
-            });
-        } else a.felderLaden(l, this::meidet, (von, q) -> Math.hypot(q.x - von.x, q.z - von.z) + 0.7 * Math.hypot(q.x - er.x, q.z - er.z) + (stock(a, q.y) == dort ? 0 : 14));
+        }
+        List<Vec3> alle = a.sprungfelder();
+        a.felderLaden(l, this::meidet, (von, q) -> {
+            double weit = Math.hypot(q.x - von.x, q.z - von.z), bei = q.distanceTo(er);
+            // Mitten zu ihm nur, wenn es nicht anders geht, und nicht viele Felder auf dieselbe Stelle
+            double r = weit + (bei < ABSTAND ? 60 : 0) + 18 * a.naheZiele(von, q);
+            return alle.indexOf(von) % 3 == 0 == a.verteilt() ? r + 0.9 * bei + (stock(a, q.y) == dort ? 0 : 8) : r;
+        });
         if (b.jetzt % 20 == 0) for (PlanArena.Wurf w : a.geladeneFelder()) b.zeichen(KampfEffekt.Art.RING, Telegraph.GRUEN, w.ort(), PlanArena.FELD_R + 0.4, 0.9, 0, 20);
     }
 }

@@ -5,6 +5,7 @@ import de.fantasyserver.kataklysmen.arena.Arena;
 import de.fantasyserver.kataklysmen.arena.ArenaLayout;
 import de.fantasyserver.kataklysmen.arena.ArenaPlan;
 import de.fantasyserver.kataklysmen.arena.PlanArena;
+import de.fantasyserver.kataklysmen.boss.AufgabenBoss;
 import de.fantasyserver.kataklysmen.boss.BossFight;
 import de.fantasyserver.kataklysmen.boss.EffektEntity;
 import de.fantasyserver.kataklysmen.boss.Skalierung;
@@ -282,7 +283,7 @@ public class SturmaugeArena extends PlanArena {
         return p.getY() < o.getY() - 5 && p.getDeltaMovement().y <= 0 && imKrater(p.getX(), p.getZ()) && seitWurf(p) >= 8;
     }
 
-    /** Wer in den Schacht faellt, den wirft der Wind auf eine der Schollen; es kostet nur Ladung. */
+    /** Wer in den Schacht faellt, den wirft der Wind auf eine der Schollen; es kostet so viel wie eine verfehlte Aufgabe. */
     private void auffangen(ServerLevel l, ServerPlayer p) {
         List<Vec3> ziele = new ArrayList<>(super.orte("landung3"));
         Collections.shuffle(ziele, new Random(l.random.nextLong()));
@@ -298,7 +299,7 @@ public class SturmaugeArena extends PlanArena {
         }
         wirf(l, p, v == null ? new Vec3(0, 0.9, 0) : v);
         BossFight f = Arena.kampf(p.level());
-        if (v != null && (f == null || !f.istBesiegt())) Aufgeladen.laden(p, 0.5f);
+        if (v != null && (f == null || !f.istBesiegt())) strafe(l, f, p);
     }
 
     /** Ausserhalb des Auges: zu tief oder zu weit weg. */
@@ -306,7 +307,7 @@ public class SturmaugeArena extends PlanArena {
         return p.y < o.getY() - TIEF || Math.max(Math.abs(p.x - o.getX() - 0.5), Math.abs(p.z - o.getZ() - 0.5)) > RAND;
     }
 
-    /** Absturz: zurueck an den Eingang, bis zum Sieg mit Schaden und Ladung. */
+    /** Absturz: zurueck an den Eingang, bis zum Sieg mit so viel Schaden wie fuer eine verfehlte Aufgabe. */
     public void absturz(ServerPlayer p) {
         BlockPos s = spawn(o);
         p.teleportTo(p.serverLevel(), s.getX() + 0.5, s.getY(), s.getZ() + 0.5, p.getYRot(), p.getXRot());
@@ -315,7 +316,11 @@ public class SturmaugeArena extends PlanArena {
         p.hurtMarked = true;
         BossFight f = Arena.kampf(p.level());
         if (f != null && f.istBesiegt()) return;
-        p.hurt(p.damageSources().fall(), (float) (KataklysmenConfig.STURZ_SCHADEN.get() * Skalierung.stufeSchaden(f == null ? 0 : f.weltstufe())));
+        strafe(p.serverLevel(), f, p);
+    }
+
+    private static void strafe(ServerLevel l, @Nullable BossFight f, ServerPlayer p) {
         Aufgeladen.laden(p, 0.5f);
+        if (f != null && f.bossEntity(l) instanceof AufgabenBoss b) b.sturzStrafe(p);
     }
 }
