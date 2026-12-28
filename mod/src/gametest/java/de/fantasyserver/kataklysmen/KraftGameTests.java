@@ -322,8 +322,10 @@ public final class KraftGameTests {
             boolean fern = Math.hypot(p.getX() - b.getX(), p.getZ() - b.getZ()) > b.getBbWidth() / 2 + 3.2 || Math.abs(p.getY() - b.getY()) > 4;
             t[1] = fern ? t[1] + 1 : 0;
             // Ist der Boss auf einer anderen Ebene, nimmt er nach zwei Sekunden den naechsten Wurfwind
-            if (t[1] > 0 && t[5] % 40 == 0 && Math.abs(p.getY() - b.getY()) > 4 && a instanceof de.fantasyserver.kataklysmen.sturm.SturmaugeArena st)
-                st.wurfwinde().stream().filter(w -> w.ort().distanceTo(p.position()) < 10).min(java.util.Comparator.comparingDouble(w -> w.ort().distanceToSqr(p.position())))
+            // Ebenso, wenn seine Ebene violett wird
+            boolean weg = b.ebenen() != null && b.ebenen().meidet(p.position());
+            if ((t[1] > 0 && Math.abs(p.getY() - b.getY()) > 4 || weg) && t[5] % 40 == 0 && a instanceof de.fantasyserver.kataklysmen.arena.PlanArena st)
+                st.wurfwinde().stream().filter(w -> w.ort().distanceTo(p.position()) < de.fantasyserver.kataklysmen.boss.Ebenen.WIND_NAH + 1 && (b.ebenen() == null || !b.ebenen().meidet(w.ziel()))).min(java.util.Comparator.comparingDouble(w -> w.ort().distanceToSqr(p.position())))
                         .ifPresent(w -> p.teleportTo(l, w.ziel().x, w.ziel().y, w.ziel().z, 0, 0));
             // Er laeuft ihm nach (gut eine Sekunde)
             if (t[1] > 25) {
