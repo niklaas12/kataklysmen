@@ -9,6 +9,7 @@ import de.fantasyserver.kataklysmen.boss.Boden;
 import de.fantasyserver.kataklysmen.boss.BossFight;
 import de.fantasyserver.kataklysmen.boss.Ebenen;
 import de.fantasyserver.kataklysmen.boss.EffektEntity;
+import de.fantasyserver.kataklysmen.boss.Grossangriff;
 import de.fantasyserver.kataklysmen.boss.Skalierung;
 import de.fantasyserver.kataklysmen.boss.Telegraph;
 import de.fantasyserver.kataklysmen.core.EventType;
@@ -78,6 +79,8 @@ public class UrwuchsEntity extends AufgabenBoss {
     public static final int STOCK = 8, HAELT = 16, VOLLBLUETE = 32, GEHT = 64, EINGEGRABEN = 128;
     /** Farbe der Leuchtadern zwischen Wurzelknoten und Boss. */
     static final int FARBE_ADER = 0xB8FF7A;
+    private static final BlockState BOMBE = Blocks.FLOWERING_AZALEA_LEAVES.defaultBlockState();
+    private static final BlockState[] SPLITTER = {Blocks.MANGROVE_WOOD.defaultBlockState(), Blocks.FLOWERING_AZALEA_LEAVES.defaultBlockState(), Blocks.MOSS_BLOCK.defaultBlockState()};
     private static final BlockState WURZELHOLZ = Blocks.MANGROVE_WOOD.defaultBlockState(), DORN = Blocks.STRIPPED_MANGROVE_WOOD.defaultBlockState(), KAPSEL = Blocks.SNIFFER_EGG.defaultBlockState(),
             SAMEN = Blocks.OCHRE_FROGLIGHT.defaultBlockState();
     private static final BlockState[] ERDE = {Blocks.ROOTED_DIRT.defaultBlockState(), Blocks.MOSS_BLOCK.defaultBlockState(), Blocks.COARSE_DIRT.defaultBlockState()};
@@ -540,7 +543,7 @@ public class UrwuchsEntity extends AufgabenBoss {
         UrwuchsArena a = arena();
         for (ServerPlayer p : lebende) {
             if (wolken.stream().anyMatch(w -> w.drin(p.position()))) Pollen.belasten(p, pollen);
-            if (a != null && !zonen.isEmpty() && a.inDornen(l, p.position())) {
+            if (a != null && (!zonen.isEmpty() || a.dornig()) && a.inDornen(l, p.position())) {
                 p.invulnerableTime = 0;
                 Debuffs.hurt(p, damageSources().thorns(this), nebenSchaden(KataklysmenConfig.KAMPFDORNEN_SCHADEN));
             }
@@ -1186,6 +1189,22 @@ public class UrwuchsEntity extends AufgabenBoss {
             if (!Double.isNaN(y)) EffektEntity.stachel(l, new Vec3(p.x, y, p.z), 1 + i * (WURZEL_LAUF - 1) / n, 14, WURZELHOLZ, 1.1f + 0.7f * i / n);
         }
         erdeBricht(l, von, 6);
+    }
+
+    @Override
+    protected Grossangriff.Stoff stoff() {
+        return new Grossangriff.Stoff(BOMBE, SPLITTER, WURZELHOLZ, ParticleTypes.COMPOSTER, SoundEvents.SPORE_BLOSSOM_STEP, SoundEvents.MANGROVE_ROOTS_BREAK, SoundEvents.WOOD_BREAK);
+    }
+
+    @Override
+    protected Grossangriff.Bild grossangriff(ServerLevel l, AufgabeFenster f) {
+        return switch (f.aufgabe) {
+            // Eine Sporenbombe in der Bluete, ein Wurzelwald aus dem Boden, eine Dornenknospe ueber dem Gefangenen
+            case FERNKAMPF -> ladungAnMir(getBbHeight() * 0.48 / getScale(), 2.5, 1.5, "speien", "los", 7);
+            case NAHKAMPF -> new Grossangriff.Bild(null, null, 0, null, "emporreissen", "los", 0);
+            case BUFFEN -> new Grossangriff.Bild(ziel(l, f), new Vec3(0, 3.8, 0), 1.2f, WURZELHOLZ, "emporreissen", "los", 4);
+            default -> super.grossangriff(l, f);
+        };
     }
 
     @Override

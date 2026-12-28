@@ -217,8 +217,8 @@ public final class KampfprobeGameTests {
             r.fest.merge(BlockPos.containing(wo).toShortString() + " an " + q.subtract(o).toShortString() + " " + l.getBlockState(q).getBlock().getDescriptionId().replace("block.minecraft.", ""), 1, Integer::sum);
             break;
         }
-        // Wer Beine hat, steht auf etwas
-        if ((f.type == EventType.ASCHESOMMER || f.type == EventType.WUCHERUNG) && !b.unterwegs() && !b.verborgen() && !(Math.abs(y - b.getY()) < 1.6)) r.schwebt++;
+        // Wer Beine hat, steht auf etwas. Steigt die Lava, steht der Schmied noch kurz bis zur Huefte darin
+        if ((f.type == EventType.ASCHESOMMER || f.type == EventType.WUCHERUNG) && !b.unterwegs() && !b.verborgen() && !Boden.lava(l, b.position()) && !(Math.abs(y - b.getY()) < 1.6)) r.schwebt++;
         for (AufgabeFenster w : f.alleFenster()) {
             r.fensterEnden.add(w.ende);
             if (f.now() >= w.start + 30 && f.now() < w.ende && r.geprueft.add(w)) erreichbar(l, o, b, spieler, w, r);

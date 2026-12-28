@@ -15,14 +15,12 @@ import org.jetbrains.annotations.Nullable;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.EnumSet;
-import java.util.HashMap;
 import java.util.List;
-import java.util.Map;
 import java.util.Set;
-import java.util.UUID;
 
 /**
- * Der Boss verlaesst seine Ebene und macht sie eine Zeit lang unbrauchbar: Violett liegt sie da, gruene Winde tragen die Spieler zu ihm.
+ * Der Boss verlaesst seine Ebene und macht sie eine Zeit lang unbrauchbar: Sie glueht (friert, wuchert) auf, und ihre Sprungfelder
+ * werfen die Spieler zu ihm.
  * Ab Phase 3 ist der Boden verdorben, gekaempft wird auf den Pfeilern und den oberen Ebenen. Waehrend einer Aufgabe ruht das Feld.
  * Das Sturmauge hat eine eigene Fassung, weil sein Platz ganz wegbricht.
  */
@@ -34,10 +32,18 @@ public final class Ebenen {
         public static Stock von(double y) {
             return y < -1 ? TIEF : y < 3.5 ? BODEN : y < 10 ? MITTE : HOCH;
         }
+
+        private double ab() {
+            return new double[]{-24, -1, 3.5, 10}[ordinal()];
+        }
+
+        private double bis() {
+            return new double[]{-1, 3.5, 10, 45}[ordinal()];
+        }
     }
 
     public static final String NAME = "ebene";
-    private static final int WARNUNG = 100, AN = 160, TAKT = 10, FRIST = 20;
+    private static final int WARNUNG = 120, AN = 160, TAKT = 10, FRIST = 20;
     /** So lange bleibt er danach auf einer Ebene (Phase 1 bis 3). */
     private static final int[] BLEIBT = {560, 460, 340};
     private static final double FELD_R = 12;
@@ -55,6 +61,7 @@ public final class Ebenen {
     private final Set<Stock> geladen = EnumSet.noneOf(Stock.class);
     private final List<Feld> felder = new ArrayList<>();
     private long geladenAb, geladenBis, wechselAb = -1, folgtAb;
+    private int verzug;
     @Nullable private Vec3 ziel;
 
     public Ebenen(AufgabenBoss b, ParticleOptions funken, SoundEvent ton) {
@@ -74,6 +81,11 @@ public final class Ebenen {
 
     public boolean geladen(Stock s) {
         return geladen.contains(s) && b.jetzt >= geladenAb;
+    }
+
+    /** Ist diese Ebene gesperrt oder wird sie es gleich? */
+    public boolean sperrt(Stock s) {
+        return geladen.contains(s);
     }
 
     /** Liegt diese Stelle auf einer Ebene, die gerade unbrauchbar ist oder es gleich wird? */
@@ -153,6 +165,8 @@ public final class Ebenen {
         geladenAb = b.jetzt + WARNUNG;
         geladenBis = b.phase() >= 3 ? wechselAb : geladenAb + AN;
         folgtAb = geladenAb + 60;
+        verzug = 0;
+        for (Stock s : geladen) b.ebeneBricht(l, a, s, WARNUNG);
         l.playSound(null, b.getX(), b.getY(), b.getZ(), ton, SoundSource.HOSTILE, 6f, 0.5f);
         for (ServerPlayer p : alle) {
             if (!geladen.contains(stock(a, p.getY() + 0.5))) continue;
@@ -166,7 +180,11 @@ public final class Ebenen {
         PlanArena a = arena();
         folgtAb = b.jetzt + 120;
         Vec3 q = a == null ? null : platz(l, a, EnumSet.complementOf(EnumSet.copyOf(geladen)));
-        if (q == null) return;
+        if (q == null) {
+            // Er kommt nicht weg: Dann wird die Ebene wieder frei, statt dass er auf ihr sitzen bleibt
+            if (b.phase() < 3) ende();
+            return;
+        }
         ziel = q;
         b.geheZu(l, q);
     }
@@ -177,11 +195,16 @@ public final class Ebenen {
         ende();
         if (a == null) return;
         wechselAb = b.pauseBis + (neu == 3 ? 0 : 160);
-        if (neu != 3) return;
+        if (neu != 3) {
+            b.spaeterFest(platzt, () -> a.umbau(l, neu));
+            return;
+        }
         for (Vec3 p : a.orte("pfeiler")) b.zeichen(KampfEffekt.Art.RING, Telegraph.GRUEN, new Vec3(p.x, a.ursprung().getY() + 1, p.z), 4, 3.2, 0, platzt);
         b.pauseBis = Math.max(b.pauseBis, b.jetzt + platzt + a.pfeilerDauer());
         wechselAb = b.pauseBis;
         for (ServerPlayer p : b.lebende(l)) p.displayClientMessage(Component.translatable("kataklysmen.ebene." + b.figur() + ".bricht").withStyle(ChatFormatting.LIGHT_PURPLE, ChatFormatting.BOLD), true);
+        // Erst stehen die Pfeiler, dann veraendert sich alles um sie herum
+        b.spaeterFest(platzt + a.pfeilerDauer() + 5, () -> a.umbau(l, 3));
         b.spaeterFest(platzt, () -> {
             a.pfeiler(l);
             b.beben(1.2, 60, a.pfeilerDauer());
@@ -194,7 +217,7 @@ public final class Ebenen {
     void ende() {
         geladen.clear();
         felder.clear();
-        if (b.kampf != null && b.kampf.layout instanceof PlanArena a) a.windeWeg();
+        if (b.kampf != null && b.kampf.layout instanceof PlanArena a) a.felderEntladen();
     }
 
     /** Der Boden, auf oder dicht ueber dem ein Spieler gerade ist. Ein Huepfer hilft nicht, ein Aufwind schon. */
@@ -214,6 +237,16 @@ public final class Ebenen {
             ende();
             return;
         }
+        felder(l, a);
+        // Solange er selbst noch auf der Ebene ist, beginnt sie nicht zu schaden
+        if (b.phase() < 3 && jetzt == geladenAb - 1 && verzug < 80 && !b.aufgabeLaeuft() && geladen.contains(stock(a, b.getY() + 0.5))) {
+            verzug++;
+            geladenAb++;
+            geladenBis++;
+        }
+        // Waehrend einer Aufgabe glimmt es nur
+        double staerke = b.aufgabeLaeuft() ? 0.25 : Math.clamp(1 - (geladenAb - jetzt) / (double) WARNUNG, 0.1, 1);
+        if (jetzt % AufgabenBoss.BELAG_TAKT == 0) for (Stock s : geladen) b.ebeneZeigen(l, Vec3.atLowerCornerOf(a.ursprung()), s.ab(), s.bis(), staerke);
         if (b.aufgabeLaeuft()) {
             // Wer eine Aufgabe loest, darf dafuer ueberall hin. Danach warnt es neu
             felder.clear();
@@ -234,7 +267,6 @@ public final class Ebenen {
                 if (warnt) b.kreis(s, FELD_R, Telegraph.VIOLETT, ticks);
                 else b.zeichen(KampfEffekt.Art.FELD, Telegraph.VIOLETT, s, FELD_R, 0, 0, ticks);
             }
-            if (jetzt % 5 == 0) windFuer(l, a, p, s);
             if (jetzt < geladenAb) continue;
             if (jetzt % 4 == 0) l.sendParticles(funken, s.x, s.y + 0.15, s.z, 8, 2.5, 0.05, 2.5, 0.05);
             // Wer eben erst hier landete, hat noch Zeit, am Eingang mehr
@@ -243,49 +275,13 @@ public final class Ebenen {
             b.unter(NAME, () -> b.ohneSchutz(p, Skalierung.spannung(b.kampf.weltstufe()) * TAKT / 20.0, AufgabenBoss.SPANNUNG));
             if (jetzt % 20 == 0) l.playSound(null, s.x, s.y, s.z, ton, SoundSource.HOSTILE, 0.6f, 1.6f);
         }
-        if (jetzt % 20 == 0) for (PlanArena.Wurfwind w : a.wurfwinde()) windZeichen(w.ort());
     }
 
-    private void windZeichen(Vec3 ort) {
-        b.zeichen(KampfEffekt.Art.RING, Telegraph.GRUEN, ort, PlanArena.WIND_R + 0.4, 0.9, 0, 20);
-    }
-
-    /** So weit vom Spieler darf ein Wind hoechstens wehen, so weit traegt er hoechstens. */
-    public static final double WIND_NAH = 16;
-    private static final double WIND_WEIT = 40;
-    private static final int VERSUCHE = 14;
-    /** Je Spieler: So viele Bahnen sind schon geprueft, ohne dass eine frei war. */
-    private final Map<UUID, Integer> versucht = new HashMap<>();
-
-    /** Sorgt dafuer, dass in der Naehe dieses Spielers ein Wurfwind auf eine sichere Ebene weht, moeglichst zu der des Bosses. */
-    private void windFuer(ServerLevel l, PlanArena a, ServerPlayer p, Vec3 s) {
-        if (a.wurfwinde().stream().anyMatch(w -> Math.abs(w.ort().y - s.y) < 2.5 && w.ort().distanceTo(s) < 12 && !meidet(w.ziel()))) return;
+    /** Laedt die Sprungfelder der gesperrten Ebenen: Sie werfen auf eine sichere Ebene, am liebsten zu ihm. */
+    private void felder(ServerLevel l, PlanArena a) {
         Vec3 er = ziel == null ? b.position() : ziel;
         Stock dort = stock(a, er.y);
-        // Erst ein paar Schritte weg, dann von einem freien Platz in der Naehe, sonst dort, wo er steht
-        List<Vec3> von = new ArrayList<>(), plaetze = a.orte("landung"), ziele = new ArrayList<>(plaetze);
-        for (int i = 0; i < 2; i++) {
-            Vec3 ort = b.sichererOrt(l, p);
-            if (ort != null) von.add(ort);
-        }
-        plaetze.removeIf(q -> Math.abs(q.y - s.y) > 1.5 || q.distanceTo(s) > WIND_NAH - 1);
-        plaetze.sort(Comparator.comparingDouble(q -> q.distanceTo(s)));
-        von.addAll(plaetze.subList(0, Math.min(6, plaetze.size())));
-        von.add(s);
-        // Aus Lava traegt kein Wind weit genug. Nur wenn ringsum alles ueberflutet ist, weht er auch dort
-        if (von.stream().anyMatch(q -> !Boden.lava(l, q))) von.removeIf(q -> Boden.lava(l, q));
-        else von.replaceAll(q -> new Vec3(q.x, Math.floor(q.y - 0.2) + 1.05, q.z));
-        ziele.removeIf(q -> meidet(q) || Math.hypot(q.x - s.x, q.z - s.z) > WIND_WEIT);
-        ziele.sort(Comparator.comparingDouble(q -> Math.hypot(q.x - s.x, q.z - s.z) + 0.7 * Math.hypot(q.x - er.x, q.z - er.z) + (stock(a, q.y) == dort ? 0 : 14)));
-        // Bahnen zu pruefen kostet Zeit: je Aufruf nur einige, beim naechsten Mal geht es dort weiter
-        int ab = ziele.isEmpty() ? 0 : versucht.getOrDefault(p.getUUID(), 0);
-        for (int n = ab; n < ab + VERSUCHE && !ziele.isEmpty(); n++) {
-            Vec3 ort = von.get(n % von.size()), z = ziele.get(n / von.size() % ziele.size());
-            if (Math.hypot(z.x - ort.x, z.z - ort.z) < 2.5 || Double.isNaN(Boden.unter(l, z.x, z.y + 0.5, z.z, 1)) || !a.wurfwind(l, ort, z, 160)) continue;
-            windZeichen(ort);
-            versucht.remove(p.getUUID());
-            return;
-        }
-        versucht.put(p.getUUID(), ab + VERSUCHE);
+        a.felderLaden(l, this::meidet, (von, q) -> Math.hypot(q.x - von.x, q.z - von.z) + 0.7 * Math.hypot(q.x - er.x, q.z - er.z) + (stock(a, q.y) == dort ? 0 : 14));
+        if (b.jetzt % 20 == 0) for (PlanArena.Wurf w : a.geladeneFelder()) b.zeichen(KampfEffekt.Art.RING, Telegraph.GRUEN, w.ort(), PlanArena.FELD_R + 0.4, 0.9, 0, 20);
     }
 }

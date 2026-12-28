@@ -110,6 +110,8 @@ public abstract class AufgabenBoss extends Monster implements GeoEntity, Katakly
     private long gewandert;
     /** pauseBis: bis dahin keine eigenen Angriffe (Auftritt, Phasenwechsel), auch nicht aus den Zeitplaenen der Bosse. */
     protected long jetzt, pauseBis, naechsteAuswahl, verwundbarBis;
+    /** So viel haelt der Panzer noch aus, der nach einer verfehlten Aufgabe ausgehaertet ist (1 = ganz, 0 = keiner da). */
+    private double hart;
     private long abschnittBis, abpraller;
     @Nullable protected AufgabeFenster panzerFenster;
     private double lebenFaktor = 1.0;
@@ -602,6 +604,7 @@ public abstract class AufgabenBoss extends Monster implements GeoEntity, Katakly
             vorratFuellen();
             wundenTicken(l);
             if (ebenen() != null) ebenen().tick(l);
+            if (jetzt % STURM_TAKT == 0) sturmZeigen(l);
             fensterFuehren(l);
             if (!angriffeAus && !abschnitteAus || stehenTesten) unter("stehenbleiben", () -> stehenbleiben(l));
             unter("nachsetzen", () -> nachsetzen(l));
@@ -676,6 +679,8 @@ public abstract class AufgabenBoss extends Monster implements GeoEntity, Katakly
             anzeigen(l, f, AufgabeAnzeige.Stand.ABGEBROCHEN);
             if (gestartet.remove(f) == null) continue;
             zielZeichen(l, f, false);
+            Grossangriff g = grossangriffe.remove(f);
+            if (g != null) g.raeumen();
             aufraeumen(l, f);
             if (kampf.bericht() != null) kampf.bericht().aufgabeAbgebrochen(f.aufgabe);
         }
@@ -724,13 +729,13 @@ public abstract class AufgabenBoss extends Monster implements GeoEntity, Katakly
         // Sein Leuchten zeigt er nur, wenn es jemand sieht
         Vec3 mitte = position().add(0, getBbHeight() * 0.6, 0);
         boolean gesehen = alle.stream().anyMatch(p -> freieSicht(mitte, p));
-        for (Aufgabe a : Aufgabe.values()) o.add("einzeln_" + a.id(), !aufgaben || a == Aufgabe.FERNKAMPF && !gesehen ? 0 : einzelGewicht(ph), () -> einzeln(l, a));
+        for (Aufgabe a : Aufgabe.values()) o.add("einzeln_" + a.id(), !aufgaben || a == Aufgabe.FERNKAMPF && !gesehen || a == Aufgabe.DEBUFFEN && panzerIstHart() ? 0 : einzelGewicht(ph), () -> einzeln(l, a));
         // In der Gruppe kommt der naechste gemeinsame Angriff immer eher, je laenger der letzte her ist
         int hs = kampf.hoechsteStufe();
         double koop = koopGewicht(ph) * Math.min(6, 1 + 0.25 * (wahlen - letzterKoop));
         for (int k = 2; k <= hs; k++) {
             int stufe = k;
-            if (aufgaben) o.add("koop" + k, koop, () -> koop(l, stufe));
+            if (aufgaben && (gesehen || !koopFolge(k).contains(Aufgabe.FERNKAMPF))) o.add("koop" + k, koop, () -> koop(l, stufe));
         }
         int i = o.namen.indexOf(letzterAngriff);
         if (i >= 0 && o.namen.size() > 1) {
@@ -900,6 +905,14 @@ public abstract class AufgabenBoss extends Monster implements GeoEntity, Katakly
         if (level() instanceof ServerLevel l) e.an(lebende(l));
     }
 
+    /** So oft (Ticks) erneuert {@link #ebeneZeigen} den Belag einer Ebene; bleibt es aus, verblasst er. */
+    protected static final int BELAG_TAKT = 5;
+
+    /** Der ganze Boden zwischen diesen Hoehen zeigt, dass er unbrauchbar ist oder wird. @param staerke 0 bis 1 */
+    protected void ebeneZeigen(ServerLevel l, Vec3 mitte, double ab, double bis, double staerke) {
+        new KampfEffekt(KampfEffekt.Art.EBENE, kampf.type.ordinal(), (float) mitte.x, (float) (mitte.y + ab), (float) mitte.z, (float) (bis - ab), (float) staerke, 0, 3 * BELAG_TAKT).an(lebende(l));
+    }
+
     /** Warnkreis auf dem Boden, der sich in {@code ticks} fuellt. */
     protected void kreis(Vec3 ort, double r, int farbe, int ticks) {
         zeichen(KampfEffekt.Art.KREIS, farbe, ort, r, 0, 0, ticks);
@@ -959,13 +972,15 @@ public abstract class AufgabenBoss extends Monster implements GeoEntity, Katakly
 
     /** Rote Streifen auf allem, was gleich einstuerzt (Kaesten dieses Namens): laengs der laengeren Seite. */
     protected void einsturzZeichen(PlanArena a, String name, int ticks) {
+        for (int[] k : a.plan().kaesten().getOrDefault(name, List.of())) einsturzZeichen(a, k, ticks);
+    }
+
+    protected void einsturzZeichen(PlanArena a, int[] k, int ticks) {
         Vec3 o = Vec3.atLowerCornerOf(a.ursprung());
-        for (int[] k : a.plan().kaesten().getOrDefault(name, List.of())) {
-            double x = k[3] - k[0] + 1, z = k[5] - k[2] + 1;
-            boolean ost = x > z;
-            Vec3 ab = Boden.auf(level(), o.add(ost ? k[0] + 0.5 : k[0] + x / 2, k[4] - 0.5, ost ? k[2] + z / 2 : k[2] + 0.5));
-            zeichen(KampfEffekt.Art.STREIFEN, Telegraph.ROT, ab, ost ? x : z, (ost ? z : x) / 2, ost ? -90 : 0, ticks);
-        }
+        double x = k[3] - k[0] + 1, z = k[5] - k[2] + 1;
+        boolean ost = x > z;
+        Vec3 ab = Boden.auf(level(), o.add(ost ? k[0] + 0.5 : k[0] + x / 2, k[4] - 0.5, ost ? k[2] + z / 2 : k[2] + 0.5));
+        zeichen(KampfEffekt.Art.STREIFEN, Telegraph.ROT, ab, ost ? x : z, (ost ? z : x) / 2, ost ? -90 : 0, ticks);
     }
 
     /** Ein Ring um seine Fuesse, der mit ihm wandert. */
@@ -1063,13 +1078,49 @@ public abstract class AufgabenBoss extends Monster implements GeoEntity, Katakly
         return laufend.fenster();
     }
 
+    /** Der Angriff, den der Boss hinter jeder offenen Aufgabe auflaedt. */
+    private final Map<AufgabeFenster, Grossangriff> grossangriffe = new IdentityHashMap<>();
+
+    /** Woraus dieser Boss seine Angriffe macht. */
+    protected abstract Grossangriff.Stoff stoff();
+
+    /** Wie der Angriff hinter dieser Aufgabe aussieht. Beim Blocken (eigene Lanze) und beim Panzer waechst keine Ladung. */
+    protected Grossangriff.Bild grossangriff(ServerLevel l, AufgabeFenster f) {
+        if (f.aufgabe != Aufgabe.BUFFEN) return new Grossangriff.Bild(null, null, 0, null, null, "", 0);
+        ServerPlayer t = ziel(l, f);
+        return new Grossangriff.Bild(t, new Vec3(0, 3.6, 0), 1f, null, null, "", 4);
+    }
+
+    /** Eine Ladung am Koerper. */
+    protected Grossangriff.Bild ladungAnMir(double y, double vor, double groesse, String clip, String marke, int flug) {
+        return new Grossangriff.Bild(this, new Vec3(0, y, -vor), (float) (groesse * getScale()), null, clip, marke, flug);
+    }
+
+    /** Er bricht seinen grossen Angriff ab. */
+    protected String abbruchClip() {
+        return "abbruch";
+    }
+
+    /** Was beim Einschlag bei jedem Getroffenen noch zu sehen ist. */
+    protected void schlaegtEin(ServerLevel l, AufgabeFenster f, ServerPlayer p) {}
+
     private void geschafft(AufgabeFenster f) {
         if (kampf.bericht() != null) kampf.bericht().aufgabe(f.aufgabe, true);
+        Grossangriff g = grossangriffe.remove(f);
+        if (g != null) g.abbruch((ServerLevel) level());
         erfolg(f);
     }
 
     private void verfehlt(AufgabeFenster f) {
         if (kampf.bericht() != null) kampf.bericht().aufgabe(f.aufgabe, false);
+        Grossangriff g = grossangriffe.remove(f);
+        if (f.aufgabe == Aufgabe.DEBUFFEN) {
+            // Kein Schaden: Der Panzer bleibt stehen und haertet aus
+            aufraeumen((ServerLevel) level(), f);
+            panzerHart();
+            return;
+        }
+        if (g != null) g.einschlag((ServerLevel) level());
         unter("verfehlt_" + f.aufgabe.id(), () -> {
             ServerLevel l = (ServerLevel) level();
             Map<ServerPlayer, Float> vorher = new HashMap<>();
@@ -1136,12 +1187,15 @@ public abstract class AufgabenBoss extends Monster implements GeoEntity, Katakly
                     gestartet.put(f, true);
                     zielZeichen(l, f, true);
                     start(l, f);
+                    grossangriffe.put(f, new Grossangriff(l, this, f));
                 }
                 if (jetzt % 4 == 0) {
                     telegraph(l, f, now);
                     if (f == panzerFenster) panzerLeiste.setProgress(1f - f.fortschritt / (float) f.benoetigt);
                 }
                 fensterTick(l, f, now);
+                Grossangriff g = grossangriffe.get(f);
+                if (g != null) g.tick(l, now);
             });
             if (!f.beendet()) anzeigen(l, f, AufgabeAnzeige.Stand.LAEUFT);
         }
@@ -1196,10 +1250,49 @@ public abstract class AufgabenBoss extends Monster implements GeoEntity, Katakly
 
     /** Debuffen-Auspraegung: Der Panzer steht mit Anzeige des Schutzwerts. */
     protected void panzerAn(AufgabeFenster f) {
+        panzerWeich();
         flag(PANZER, true);
         panzerFenster = f;
         panzerLeiste.setProgress(1f);
         panzerLeiste.setVisible(true);
+    }
+
+    private void panzerHart() {
+        if (KataklysmenConfig.PANZER_HART_LEBEN.get() <= 0) return;
+        hart = 1;
+        flag(PANZER, true);
+        panzerLeiste.setColor(BossEvent.BossBarColor.RED);
+        panzerLeiste.setProgress(1f);
+        panzerLeiste.setVisible(true);
+        level().playSound(null, getX(), getY(), getZ(), SoundEvents.ANVIL_USE, SoundSource.HOSTILE, 4f, 0.5f);
+    }
+
+    /** Ist der Panzer nach einer verfehlten Aufgabe ausgehaertet? */
+    public boolean panzerIstHart() {
+        return hart > 0;
+    }
+
+    private static final double PASST = 3;
+
+    /** Jeder Treffer nutzt den harten Panzer ab, einer, der auch die Aufgabe loesen wuerde, dreifach. */
+    private void panzerAbnutzen(DamageSource s, double menge) {
+        hart -= menge * (zaehltDebuffTreffer(s) ? PASST : 1) / (getMaxHealth() * lebenFaktor * KataklysmenConfig.PANZER_HART_LEBEN.get());
+        if (hart > 0) {
+            panzerLeiste.setProgress((float) hart);
+            return;
+        }
+        panzerWeich();
+        if (!(level() instanceof ServerLevel l)) return;
+        EffektEntity.truemmer(l, position().add(0, getBbHeight() * 0.5, 0), 14, 0.5, net.minecraft.world.level.block.Blocks.STONE.defaultBlockState());
+        l.playSound(null, getX(), getY(), getZ(), SoundEvents.SHIELD_BREAK, SoundSource.HOSTILE, 4f, 0.6f);
+    }
+
+    private void panzerWeich() {
+        if (hart == 0) return;
+        hart = 0;
+        flag(PANZER, false);
+        panzerLeiste.setColor(BossEvent.BossBarColor.WHITE);
+        panzerLeiste.setVisible(false);
     }
 
     protected void erfolg(AufgabeFenster f) {
@@ -1263,12 +1356,14 @@ public abstract class AufgabenBoss extends Monster implements GeoEntity, Katakly
         float f = 1f;
         if (resistent(s)) f *= KataklysmenConfig.SCHULE_RESISTENZ.get().floatValue();
         if (schwach(s)) f *= KataklysmenConfig.SCHULE_SCHWAECHE.get().floatValue();
-        if (hat(PANZER)) f *= KataklysmenConfig.PANZER_SCHADEN_FAKTOR.get().floatValue();
+        if (hat(PANZER)) f *= (panzerIstHart() ? KataklysmenConfig.PANZER_HART_FAKTOR : KataklysmenConfig.PANZER_SCHADEN_FAKTOR).get().floatValue();
         if (verwundbar()) f *= KataklysmenConfig.VERWUNDBAR_FAKTOR.get().floatValue();
         f *= schadenFaktor(s);
         // Anteil am aktuellen Leben: Sonst waere es gleich, wie viel Leben der Boss hat
         if (s.typeHolder().is(PROZENT_SCHADEN)) f *= (float) Math.min(1, KataklysmenConfig.PROZENT_SCHADEN_LEBEN.get() / (getMaxHealth() * lebenFaktor));
-        return mitEigenerPause(s, amount * f);
+        boolean getroffen = mitEigenerPause(s, amount * f);
+        if (getroffen && panzerIstHart()) panzerAbnutzen(s, amount * f / Math.max(0.01, KataklysmenConfig.PANZER_HART_FAKTOR.get()));
+        return getroffen;
     }
 
     @Override
@@ -1374,6 +1469,30 @@ public abstract class AufgabenBoss extends Monster implements GeoEntity, Katakly
     public Ebenen ebenen() {
         return null;
     }
+
+    private static final int STURM_TAKT = 10;
+
+    /** Der Sturm seines Events zieht in die Arena: ab Phase 2 schwach, in Phase 3 mit voller Kraft. Bleibt das Zeichen aus, legt er sich. */
+    private void sturmZeigen(ServerLevel l) {
+        double k = sturmStaerke();
+        if (k <= 0) return;
+        net.minecraft.core.BlockPos o = kampf.origin;
+        new KampfEffekt(KampfEffekt.Art.STURM, kampf.type.ordinal(), o.getX() + 0.5f, o.getY(), o.getZ() + 0.5f, (float) k, (float) schwarzerNebel(), 0, 3 * STURM_TAKT).an(lebende(l));
+    }
+
+    public double sturmStaerke() {
+        return phase() == 3 ? 1 : phase() == 2 ? 0.4 : 0;
+    }
+
+    /** So hoch (Bloecke ueber dem Ursprung) steht undurchsichtiger Nebel, {@link #KEIN_NEBEL} = keiner. */
+    protected double schwarzerNebel() {
+        return KEIN_NEBEL;
+    }
+
+    public static final double KEIN_NEBEL = -99;
+
+    /** Er hat diese Ebene gesperrt, nach {@code ticks} schadet sie: Hier kann Teil fuer Teil von ihr wegbrechen. */
+    protected void ebeneBricht(ServerLevel l, PlanArena a, Ebenen.Stock s, int ticks) {}
 
     /** So kommt er an einen Ort auf einer anderen Ebene. */
     protected void geheZu(ServerLevel l, Vec3 ort) {}

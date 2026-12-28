@@ -55,7 +55,7 @@ public final class ArenaGameTests {
     private ArenaGameTests() {}
 
     /** Baut weit weg von den anderen Tests und bei jedem Lauf woanders, damit nie Reste eines alten Laufs stehen. */
-    private static BlockPos bauen(GameTestHelper h, EventType e, ArenaLayout a) {
+    static BlockPos bauen(GameTestHelper h, EventType e, ArenaLayout a) {
         reset(h.getLevel().getServer());
         // Nicht weiter als 2 Millionen Bloecke hinaus: Die Zeichen rechnen mit float und werden sonst ungenau
         Random r = new Random();
@@ -194,7 +194,46 @@ public final class ArenaGameTests {
         check(h, n == vorher.size() && n > 1200, "Lavaschub fuellt " + n + " von " + vorher.size() + " Bloecken");
         a.zurueck(l, a.alles());
         vorher.forEach((p, s) -> check(h, l.getBlockState(p) == s, "Boden nach dem Lavaschub: " + l.getBlockState(p) + " statt " + s));
-        check(h, a.einsturz(l, "bruecke") > 250, "Bogenbruecke und Kran stuerzen ein");
+        check(h, a.einsturz(l, "kran") > 150 && a.einsturz(l, "bruecke") > 60, "Kran und Bogenbruecke stuerzen ein");
+        for (String s : List.of("steg0", "steg1", "steg2", "steg3", "bahn0", "bahn1")) check(h, a.einsturz(l, s) > 20, "Kein Teil zum Wegbrechen: " + s);
+        // Eine versunkene Platte kommt nach dem naechsten Lavaschub nicht wieder
+        check(h, a.bruechig().size() >= 5, "Zu wenige bruechige Platten: " + a.bruechig());
+        int platte = a.bruechig().get(0);
+        check(h, a.versinke(l, platte) > 20 && !a.bruechig().contains(platte), "Die Platte versinkt");
+        a.zuLava(l, a.alles());
+        a.zurueck(l, a.alles());
+        BlockPos weg = a.platte(platte).get(a.platte(platte).size() / 2);
+        check(h, l.getFluidState(weg).is(net.minecraft.tags.FluidTags.LAVA), "Sie bleibt versunken, ist " + l.getBlockState(weg));
+        h.succeed();
+    }
+
+    /** Arenen kommen nie auf die Platte, andere Welten schon. */
+    @GameTest(template = "leer", batch = "arena_speicher", timeoutTicks = 100)
+    public static void arena_speicher(GameTestHelper h) throws Exception {
+        for (var d : List.of(Arena.DIMENSION, net.minecraft.world.level.Level.OVERWORLD)) {
+            java.nio.file.Path ordner = java.nio.file.Files.createTempDirectory("kataklysmen");
+            var k = net.minecraft.world.level.chunk.storage.RegionFileStorage.class.getDeclaredConstructor(net.minecraft.world.level.chunk.storage.RegionStorageInfo.class, java.nio.file.Path.class, boolean.class);
+            k.setAccessible(true);
+            net.minecraft.nbt.CompoundTag n = new net.minecraft.nbt.CompoundTag(), wieder;
+            n.putInt("probe", 7);
+            var p = new net.minecraft.world.level.ChunkPos(3, 4);
+            try (var s = k.newInstance(new net.minecraft.world.level.chunk.storage.RegionStorageInfo("test", d, "chunk"), ordner, false)) {
+                var schreibt = s.getClass().getDeclaredMethod("write", net.minecraft.world.level.ChunkPos.class, net.minecraft.nbt.CompoundTag.class);
+                schreibt.setAccessible(true);
+                schreibt.invoke(s, p, n);
+                wieder = s.read(p);
+            }
+            long dateien;
+            try (var alle = java.nio.file.Files.list(ordner)) {
+                dateien = alle.count();
+            }
+            boolean arena = d == Arena.DIMENSION;
+            check(h, arena ? wieder == null && dateien == 0 : wieder != null && wieder.getInt("probe") == 7 && dateien == 1, d.location() + ": " + dateien + " Dateien, gelesen " + wieder);
+            try (var alle = java.nio.file.Files.list(ordner)) {
+                for (var x : alle.toList()) java.nio.file.Files.delete(x);
+            }
+            java.nio.file.Files.delete(ordner);
+        }
         h.succeed();
     }
 

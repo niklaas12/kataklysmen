@@ -87,6 +87,7 @@ public final class KataklysmenClient {
             e.registerBelowAll(Kataklysmen.id("asche"), AscheClient::renderOverlay);
             e.registerBelowAll(Kataklysmen.id("wucherung"), WucherungClient::renderOverlay);
             e.registerBelowAll(Kataklysmen.id("nacht"), NachtClient::renderOverlay);
+            e.registerBelowAll(Kataklysmen.id("arena_sturm"), ArenaSturm::renderOverlay);
             e.registerAbove(VanillaGuiLayers.CROSSHAIR, Kataklysmen.id("debuffs"), DebuffHud::render);
             e.registerAbove(VanillaGuiLayers.CROSSHAIR, Kataklysmen.id("ziel"), ZielHud::render);
         }

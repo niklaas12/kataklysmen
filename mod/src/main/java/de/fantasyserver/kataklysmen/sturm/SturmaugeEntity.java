@@ -8,6 +8,7 @@ import de.fantasyserver.kataklysmen.boss.AufgabenBoss;
 import de.fantasyserver.kataklysmen.boss.Boden;
 import de.fantasyserver.kataklysmen.boss.BossFight;
 import de.fantasyserver.kataklysmen.boss.EffektEntity;
+import de.fantasyserver.kataklysmen.boss.Grossangriff;
 import de.fantasyserver.kataklysmen.boss.Skalierung;
 import de.fantasyserver.kataklysmen.boss.Telegraph;
 import de.fantasyserver.kataklysmen.core.EventType;
@@ -75,6 +76,7 @@ public class SturmaugeEntity extends AufgabenBoss {
     static final int ARME = 4;
     /** Die Pupille ueber den Fuessen. */
     private static final double AUGE = 2.75;
+    private static final BlockState[] SPLITTER = {Blocks.SEA_LANTERN.defaultBlockState(), Blocks.LIGHT_GRAY_CONCRETE_POWDER.defaultBlockState(), Blocks.CYAN_TERRACOTTA.defaultBlockState()};
     private static final int WIND = 0xDDEBEA, FUNKE = 0xFFE27A;
     private static final BlockState BLITZSTEIN = Blocks.SEA_LANTERN.defaultBlockState();
 
@@ -195,7 +197,9 @@ public class SturmaugeEntity extends AufgabenBoss {
         ServerPlayer p = gegenueber(l);
         if (jetzt < stecktBis) return;
         if (platz == null) platz = position();
-        if (blickIstFest()) {
+        // Von einer gesperrten Ebene muss es weg, auch mitten in einer Aufgabe
+        SturmaugeArena hier = arena();
+        if (blickIstFest() && !(hier != null && jetzt >= geladenAb - 60 && !geladen.isEmpty() && aufGesperrter(hier))) {
             // Steigt ihm beim Umbau eine Scholle in den Leib, weicht es auf den naechsten freien Platz aus
             if (halt == null || stock != null && jetzt % 5 == 0 && !bahnFrei(l, halt, halt)) {
                 Vec3 w = stock == null || bahnFrei(l, position(), position()) ? position() : wegpunkt(l);
@@ -315,7 +319,7 @@ public class SturmaugeEntity extends AufgabenBoss {
     // ------------------------------------------------------------------ Stockwerke
 
     /** So lange warnt es, bevor ein Stockwerk unter Spannung steht; so lange haelt es sich auf einem auf (Phase 1 bis 3). */
-    private static final int SPANNUNG_WARNUNG = 100, FELD_TAKT = 10;
+    private static final int SPANNUNG_WARNUNG = 120, FELD_TAKT = 10;
     private static final int[] BLEIBT = {380, 330, 300};
     private static final double FELD_R = 12;
 
@@ -347,6 +351,16 @@ public class SturmaugeEntity extends AufgabenBoss {
         return geladen.contains(s) && jetzt >= geladenAb;
     }
 
+    /** Ist dieses Stockwerk gesperrt, auch wenn erst gewarnt wird? */
+    public boolean gesperrt(SturmaugeArena.Stock s) {
+        return geladen.contains(s);
+    }
+
+    /** Darf es jetzt die Ebene wechseln? Nicht im Sturzflug, beim Umbau oder im Himmelssturz. Fuer Tests. */
+    public boolean wechseltJetzt() {
+        return angreifbar() && jetzt >= stecktBis && jetzt >= pauseBis && himmelBis < jetzt;
+    }
+
     @Override
     @Nullable
     protected String muss() {
@@ -359,8 +373,31 @@ public class SturmaugeEntity extends AufgabenBoss {
         return !geladen.isEmpty() && jetzt < geladenAb + 30;
     }
 
+    /** Ist es selbst noch auf einer Ebene, die es gesperrt hat? Schwebt es an seinem Platz, zaehlt der, nicht das Schaukeln. */
+    private boolean aufGesperrter(SturmaugeArena a) {
+        double y = platz != null && position().distanceTo(platz) < 3 ? platz.y : getY();
+        return geladen.contains(a.stock(y));
+    }
+
+    /**
+     * Plaetze auf seinem Stockwerk. Unten schwebt es wirklich dicht ueber dem Platz: Haelt es sich hoeher, sieht es aus, als waere es noch auf der
+     * mittleren Ebene.
+     */
+    private List<Vec3> plaetze(SturmaugeArena a) {
+        String vor = a.umgebaut() ? "anlege3_" : "anlege_";
+        List<Vec3> r = new ArrayList<>(a.orte(vor + stock.id()));
+        if (stock == SturmaugeArena.Stock.UNTEN) {
+            r.addAll(a.orte("schwebe"));
+            r.removeIf(q -> q.y - a.ursprung().getY() > UNTEN_HOCH);
+        }
+        r.removeIf(q -> a.stock(q.y) != stock);
+        return r;
+    }
+
+    private static final double UNTEN_HOCH = 4.5;
+
     private Vec3 anlegeplatz(SturmaugeArena a, Vec3 beim) {
-        List<Vec3> orte = a.orte((a.umgebaut() ? "anlege3_" : "anlege_") + stock.id());
+        List<Vec3> orte = plaetze(a);
         if (orte.isEmpty()) return platz;
         Vec3 wahl = platz;
         double bester = -1;
@@ -377,7 +414,7 @@ public class SturmaugeEntity extends AufgabenBoss {
 
     /**
      * Das Auge wechselt das Stockwerk und laedt das verlassene auf: Nach der Warnung steht dort alles unter Spannung, bis es wieder
-     * wechselt. Wurfwinde tragen die Spieler hinauf oder hinunter zu ihm. Ab Phase 3 bleibt der Rand unten immer geladen.
+     * wechselt. Die Sprungfelder werfen dann die Spieler hinauf oder hinunter zu ihm. Ab Phase 3 bleibt der Rand unten immer geladen.
      */
     public void spannung(ServerLevel l) {
         SturmaugeArena a = arena();
@@ -389,6 +426,12 @@ public class SturmaugeEntity extends AufgabenBoss {
             case 2 -> alt == SturmaugeArena.Stock.OBEN ? random.nextInt(3) == 0 ? SturmaugeArena.Stock.UNTEN : SturmaugeArena.Stock.MITTE : SturmaugeArena.Stock.OBEN;
             default -> alt == SturmaugeArena.Stock.MITTE ? SturmaugeArena.Stock.OBEN : SturmaugeArena.Stock.MITTE;
         };
+        // Gibt es dort keinen Platz fuer es, bleibt es und sperrt nichts
+        if (plaetze(a).isEmpty()) {
+            stock = alt;
+            wechselAb = jetzt + 200;
+            return;
+        }
         geladen.add(alt);
         if (phase() >= 3) geladen.add(SturmaugeArena.Stock.UNTEN);
         geladenAb = jetzt + SPANNUNG_WARNUNG;
@@ -409,7 +452,7 @@ public class SturmaugeEntity extends AufgabenBoss {
         geladen.clear();
         felder.clear();
         SturmaugeArena a = arena();
-        if (a != null) a.windeWeg();
+        if (a != null) a.felderEntladen();
     }
 
     /** Der Boden, auf oder dicht ueber dem ein Spieler gerade ist. Ein Huepfer hilft nicht, ein Aufwind schon. */
@@ -428,7 +471,18 @@ public class SturmaugeEntity extends AufgabenBoss {
             angelegt = true;
         }
         if (geladen.isEmpty()) return;
-        boolean an = jetzt >= geladenAb;
+        // Es bleibt nie auf einer Ebene, die es sperrt: Solange es noch dort ist, schadet sie nicht, und es muss weg
+        boolean selbst = aufGesperrter(a);
+        if (geladen.contains(a.stock(platz.y))) platz = anlegeplatz(a, position());
+        if (selbst && geladenAb - jetzt <= 1) geladenAb++;
+        boolean an = jetzt >= geladenAb && !selbst;
+        if (!a.umgebaut() || jetzt >= pauseBis) {
+            Vec3 auge = platz;
+            a.felderLaden(l, q -> geladen.contains(a.stock(q.y)), (von, q) -> Math.hypot(q.x - von.x, q.z - von.z) + 0.7 * Math.hypot(q.x - auge.x, q.z - auge.z) + (a.stock(q.y) == stock ? 0 : 40));
+            if (jetzt % 20 == 0) for (SturmaugeArena.Wurf w : a.geladeneFelder()) zeichen(Art.RING, Telegraph.GRUEN, w.ort(), SturmaugeArena.FELD_R + 0.4, 0.9, 0, 20);
+        }
+        double staerke = Math.clamp(1 - (geladenAb - jetzt) / (double) SPANNUNG_WARNUNG, 0.1, 1);
+        if (jetzt % BELAG_TAKT == 0) for (SturmaugeArena.Stock s : geladen) ebeneZeigen(l, Vec3.atLowerCornerOf(a.ursprung()), s.ab(), s.bis(), staerke);
         felder.removeIf(f -> jetzt > f.bis + 8);
         for (ServerPlayer p : lebende(l)) {
             Vec3 b = bodenVon(l, p);
@@ -443,7 +497,6 @@ public class SturmaugeEntity extends AufgabenBoss {
                 if (warnt) kreis(b, FELD_R, Telegraph.VIOLETT, ticks);
                 else zeichen(Art.FELD, Telegraph.VIOLETT, b, FELD_R, 0, 0, ticks);
             }
-            if (jetzt % 10 == 0) windFuer(l, a, p, b);
             if (!an) continue;
             if (jetzt % 4 == 0) l.sendParticles(ParticleTypes.ELECTRIC_SPARK, b.x, b.y + 0.15, b.z, 8, 2.5, 0.05, 2.5, 0.25);
             // Wer eben erst hier landete, hat noch Zeit, am Eingang mehr
@@ -454,27 +507,6 @@ public class SturmaugeEntity extends AufgabenBoss {
                 Aufgeladen.laden(p, 0.08f);
             });
             if (jetzt % 20 == 0) l.playSound(null, b.x, b.y, b.z, SoundEvents.LIGHTNING_BOLT_IMPACT, SoundSource.HOSTILE, 0.6f, 1.8f);
-        }
-        if (jetzt % 20 == 0) for (SturmaugeArena.Wurfwind w : a.wurfwinde()) zeichen(Art.RING, Telegraph.GRUEN, w.ort(), SturmaugeArena.WIND_R + 0.4, 0.9, 0, 20);
-    }
-
-    /** Sorgt dafuer, dass in der Naehe dieses Spielers ein Wurfwind zum Stockwerk des Auges weht. */
-    private void windFuer(ServerLevel l, SturmaugeArena a, ServerPlayer p, Vec3 b) {
-        if (a.umgebaut() && jetzt < pauseBis) return;
-        if (a.wurfwinde().stream().anyMatch(w -> Math.abs(w.ort().y - b.y) < 2.5 && w.ort().distanceTo(b) < 8 && a.stock(w.ziel().y) == stock)) return;
-        List<Vec3> ziele = new ArrayList<>(a.orte("landung"));
-        ziele.addAll(a.orte("arm"));
-        ziele.removeIf(q -> a.stock(q.y) != stock || Math.hypot(q.x - b.x, q.z - b.z) < 2.5);
-        Vec3 auge = platz == null ? position() : platz;
-        ziele.sort(Comparator.comparingDouble(q -> Math.hypot(q.x - b.x, q.z - b.z) + 0.7 * Math.hypot(q.x - auge.x, q.z - auge.z)));
-        // Erst ein paar Schritte weg, sonst dort, wo er steht
-        for (int i = 0; i < 4; i++) {
-            Vec3 ort = i < 3 ? sichererOrt(l, p) : b;
-            if (ort == null) continue;
-            for (Vec3 z : ziele.subList(0, Math.min(5, ziele.size()))) if (a.wurfwind(l, ort, z, 160)) {
-                zeichen(Art.RING, Telegraph.GRUEN, ort, SturmaugeArena.WIND_R + 0.4, 0.9, 0, 20);
-                return;
-            }
         }
     }
 
@@ -1240,6 +1272,28 @@ public class SturmaugeEntity extends AufgabenBoss {
     }
 
     @Override
+    protected Grossangriff.Stoff stoff() {
+        return new Grossangriff.Stoff(BLITZSTEIN, SPLITTER, null, ParticleTypes.ELECTRIC_SPARK, SoundEvents.BREEZE_CHARGE, SoundEvents.LIGHTNING_BOLT_IMPACT, SoundEvents.BREEZE_WIND_CHARGE_BURST.value());
+    }
+
+    @Override
+    protected Grossangriff.Bild grossangriff(ServerLevel l, AufgabeFenster f) {
+        return switch (f.aufgabe) {
+            // Ein Kugelblitz vor der Pupille, ein Gewitter durch den festgekrallten Arm, eine Ladung ueber dem Ziel
+            case FERNKAMPF -> ladungAnMir(AUGE, 3.4, 1.7, "schiessen", "los", 5);
+            case NAHKAMPF -> new Grossangriff.Bild(nahArm == null ? null : l.getEntity(nahArm), new Vec3(0, 3.4, 0), 1.3f, null, "schiessen", "los", 0);
+            case BUFFEN -> new Grossangriff.Bild(ziel(l, f), new Vec3(0, 3.6, 0), 1f, null, "schiessen", "los", 3);
+            default -> super.grossangriff(l, f);
+        };
+    }
+
+    /** In jeden schlaegt ein Blitz ein. */
+    @Override
+    protected void schlaegtEin(ServerLevel l, AufgabeFenster f, ServerPlayer p) {
+        if (f.aufgabe != Aufgabe.BLOCKEN) Blitz.sichtbar(l, p.position());
+    }
+
+    @Override
     protected void start(ServerLevel l, AufgabeFenster f) {
         switch (f.aufgabe) {
             case BLOCKEN -> l.playSound(null, getX(), getY(), getZ(), SoundEvents.TRIDENT_THUNDER.value(), SoundSource.HOSTILE, 2f, 1.4f);
@@ -1247,8 +1301,6 @@ public class SturmaugeEntity extends AufgabenBoss {
                 ServerPlayer t = ziel(l, f);
                 if (t == null) return;
                 if (aktionName().isEmpty()) aktion("ladung");
-                Vec3 a = auge();
-                EffektEntity.wurf(l, a, t.position().add(0, 1, 0), 8, 2, BLITZSTEIN, 0.6f);
                 t.addEffect(new MobEffectInstance(ModRegistry.UEBERLADEN, (int) (f.ende - f.start) + 20, 0), this);
                 Debuffs.set(t, DebuffType.AUFGELADEN, Debuffs.maxStage(t, DebuffType.AUFGELADEN) - 0.5f);
                 l.playSound(null, t.getX(), t.getY(), t.getZ(), SoundEvents.BREEZE_WIND_CHARGE_BURST.value(), SoundSource.HOSTILE, 2f, 1.6f);

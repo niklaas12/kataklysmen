@@ -1,0 +1,82 @@
+# Umbau der Arenen und Sturm in Phase 2 und 3 (Teil 2)
+# Aufruf: GRENZE=500 bash werkzeuge/sicht.sh ../gen/sicht_umbau1.txt ../gen/sicht_umbau2.txt
+welt vorschau 4242
+hud an
+befehl gamemode creative @a
+befehl kataklysmen phase cooldown
+befehl time set 6000
+befehl weather clear
+anker 0 0
+befehl difficulty normal
+befehl kataklysmen phase cooldown
+befehl effect clear @a
+warte 8
+befehl kataklysmen start ewige_nacht
+befehl kataklysmen phase active
+befehl kataklysmen arena
+warte 25
+befehl kataklysmen boss 100
+angriff -
+warte 105
+ort 0 15 -40 0 22
+warte 6
+bild um_lichtschlinger_1
+befehl kataklysmen boss 50
+warte 230
+ort 0 15 -40 0 22
+warte 6
+bild um_lichtschlinger_2
+befehl kataklysmen boss 15
+warte 130
+bild um_lichtschlinger_3a
+warte 60
+bild um_lichtschlinger_3b
+warte 200
+gesund
+ort 0 15 -40 0 22
+warte 10
+bild um_lichtschlinger_3c
+ort -14 7 -25 -40 12
+warte 14
+bild um_lichtschlinger_3d
+gesund
+angriff ebene
+warte 100
+ort 18 0 -24 30 0
+warte 30
+bild um_lichtschlinger_nebel
+ort 0 16 -30 0 35
+warte 12
+bild um_lichtschlinger_oben
+befehl kataklysmen phase cooldown
+befehl effect clear @a
+warte 8
+befehl kataklysmen start sturmfront
+befehl kataklysmen phase active
+befehl kataklysmen arena
+warte 25
+befehl kataklysmen boss 100
+angriff -
+warte 105
+ort 0 18 -30 0 20
+warte 6
+bild um_sturmauge_1
+befehl kataklysmen boss 50
+warte 230
+ort 0 18 -30 0 20
+warte 6
+bild um_sturmauge_2
+befehl kataklysmen boss 15
+warte 130
+bild um_sturmauge_3a
+warte 60
+bild um_sturmauge_3b
+warte 200
+gesund
+ort 0 18 -30 0 20
+warte 10
+bild um_sturmauge_3c
+ort 0 24 -20 0 40
+warte 14
+bild um_sturmauge_3d
+ende

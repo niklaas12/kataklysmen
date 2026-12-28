@@ -1,5 +1,6 @@
 package de.fantasyserver.kataklysmen.asche;
 
+import de.fantasyserver.kataklysmen.arena.PlanArena;
 import de.fantasyserver.kataklysmen.KataklysmenConfig;
 import de.fantasyserver.kataklysmen.ModRegistry;
 import de.fantasyserver.kataklysmen.boss.Aufgabe;
@@ -9,6 +10,7 @@ import de.fantasyserver.kataklysmen.boss.Boden;
 import de.fantasyserver.kataklysmen.boss.BossFight;
 import de.fantasyserver.kataklysmen.boss.Ebenen;
 import de.fantasyserver.kataklysmen.boss.EffektEntity;
+import de.fantasyserver.kataklysmen.boss.Grossangriff;
 import de.fantasyserver.kataklysmen.boss.Telegraph;
 import de.fantasyserver.kataklysmen.core.EventType;
 import de.fantasyserver.kataklysmen.debuff.DebuffType;
@@ -48,6 +50,8 @@ import java.util.Collections;
 import java.util.HashSet;
 import java.util.Iterator;
 import java.util.List;
+import java.util.HashMap;
+import java.util.function.Predicate;
 import java.util.Map;
 import java.util.Random;
 import java.util.Set;
@@ -205,12 +209,12 @@ public class GlutfuerstEntity extends AufgabenBoss {
 
     @Override
     protected float grundTempo() {
-        return hat(GEHT) ? (float) laufTempo() : 1f;
+        return hat(GEHT) && !hat(LEUCHTET) && !hat(FUESSE) ? (float) laufTempo() : 1f;
     }
 
     @Override
     protected String grundhaltung() {
-        return hat(GEHT) ? "gehen" : "ruhe";
+        return hat(LEUCHTET) ? "laden" : hat(FUESSE) ? "stemmen" : hat(GEHT) ? "gehen" : "ruhe";
     }
 
     @Override
@@ -251,6 +255,7 @@ public class GlutfuerstEntity extends AufgabenBoss {
                 naechsterSchub = Math.max(naechsterSchub, jetzt + 20L * (phase() == 1 ? KataklysmenConfig.LAVA_SCHUB_P1_SEK.get() : KataklysmenConfig.LAVA_SCHUB_P2_SEK.get()));
             }
         }
+        if (a != null) ausDerLava(l, a);
         zonen.removeIf(z -> jetzt >= z.bis);
         if (jetzt % 4 == 0) for (Feuerzone z : zonen) {
             double r = KataklysmenConfig.FEUERZONE_RADIUS.get();
@@ -258,6 +263,33 @@ public class GlutfuerstEntity extends AufgabenBoss {
             l.sendParticles(ParticleTypes.LARGE_SMOKE, z.mitte.x, z.mitte.y + 0.3, z.mitte.z, 1, r * 0.4, 0.1, r * 0.4, 0.01);
         }
     }
+
+    /** So viele Ticks steckt dieser Spieler schon in der Lava. */
+    private final Map<UUID, Integer> inLava = new HashMap<>();
+
+    /**
+     * Wer in der Lava steckt, kaeme zu Fuss kaum lebend heraus: Sie spuckt ihn nach kurzer Zeit auf den naechsten trockenen Platz.
+     * Es brennt trotzdem, aber nicht mehr bis zum Tod.
+     */
+    private void ausDerLava(ServerLevel l, GlutfuerstArena a) {
+        int frist = KataklysmenConfig.LAVA_AUSWURF_TICKS.get();
+        if (frist <= 0) return;
+        for (ServerPlayer p : lebende(l)) {
+            if (!p.isInLava() && !l.getFluidState(p.blockPosition()).is(net.minecraft.tags.FluidTags.LAVA) || p.getAbilities().flying) {
+                inLava.remove(p.getUUID());
+                continue;
+            }
+            int t = inLava.merge(p.getUUID(), 1, Integer::sum);
+            // Bahnen zu pruefen kostet Zeit: ohne Erfolg erst wieder nach einer halben Sekunde
+            if (t < frist || (t - frist) % 10 != 0) continue;
+            Predicate<Vec3> bleibt = q -> schuebe.stream().noneMatch(s -> s.zellen.contains(BlockPos.containing(q.x, q.y - 0.5, q.z)));
+            if (!a.ausLava(l, p, q -> bleibt.test(q) && (ebenen() == null || !ebenen().meidet(q)), false) && !a.ausLava(l, p, bleibt, t >= frist + 20)) continue;
+            p.setRemainingFireTicks(Math.min(p.getRemainingFireTicks(), LAVA_NACHBRENNEN));
+            inLava.remove(p.getUUID());
+        }
+    }
+
+    private static final int LAVA_NACHBRENNEN = 40;
 
     private static final double WELLE_WEIT = 36;
 
@@ -271,7 +303,8 @@ public class GlutfuerstEntity extends AufgabenBoss {
     }
 
     public void lavaSchub(List<BlockPos> zellen, int warnung, int dauer) {
-        if (zellen.isEmpty()) return;
+        // Steht die Halle schon unter Lava, gibt es nichts mehr zu ueberfluten
+        if (zellen.isEmpty() || arena() != null && arena().geflutet()) return;
         schuebe.add(new Schub(List.copyOf(zellen), jetzt + warnung, jetzt + warnung + dauer));
     }
 
@@ -293,22 +326,67 @@ public class GlutfuerstEntity extends AufgabenBoss {
         hitzeAb = pauseBis + 25;
         l.playSound(null, getX(), getY(), getZ(), SoundEvents.LAVA_EXTINGUISH, SoundSource.HOSTILE, 4f, 0.4f);
         int platzt = abschnittMarke("platzt");
-        if (neu == 3 && arena() != null && platzt > 1) einsturzZeichen(arena(), "bruecke", platzt);
+        // Phase 2: Der Kran reisst ab und die Giesspfanne laeuft aus. Phase 3: Die Bogenbruecke faellt, der Boden bricht auf
+        String teil = neu == 2 ? "kran" : "bruecke";
+        if (arena() != null && platzt > 1) einsturzZeichen(arena(), teil, platzt);
         spaeterFest(platzt, () -> {
             l.playSound(null, getX(), getY(), getZ(), SoundEvents.RAVAGER_ROAR, SoundSource.HOSTILE, 5f, 0.4f);
             l.sendParticles(ParticleTypes.LAVA, getX(), getY() + 3, getZ(), 60, 2, 2, 2, 0.2);
             EffektEntity.truemmer(l, position().add(0, 3, 0), neu == 3 ? 24 : 12, 0.6, neu == 3 ? Blocks.IRON_BLOCK.defaultBlockState() : TRUEMMER[0], TRUEMMER[1], TRUEMMER[2]);
             beben(1.4, 60, 30);
             GlutfuerstArena a = arena();
-            if (neu != 3 || a == null) return;
-            // Das Bruellen reisst Bogenbruecke und Kran aus der Verankerung, unter der Giesspfanne steht danach die Lava
-            if (a.einsturz(l, "bruecke") > 0) l.playSound(null, getX(), getY() + 6, getZ(), SoundEvents.ANVIL_DESTROY, SoundSource.HOSTILE, 5f, 0.5f);
+            if (a == null) return;
+            if (a.einsturz(l, teil) > 0) l.playSound(null, getX(), getY() + 6, getZ(), SoundEvents.ANVIL_DESTROY, SoundSource.HOSTILE, 5f, 0.5f);
+            if (neu != 2) return;
             for (Vec3 p : a.orte("pfanne")) {
                 EffektEntity.truemmer(l, p.add(0, 1, 0), 20, 0.8, TRUEMMER);
                 l.sendParticles(ParticleTypes.LAVA, p.x, p.y + 1, p.z, 80, 3, 0.5, 3, 0.2);
                 if (schuebe.isEmpty()) lavaSchub(a.umkreis(p, 6.5), 1, 160);
             }
         });
+    }
+
+    /** Jedes Mal, wenn er eine Ebene sperrt, geht ein Stueck von ihr fuer immer verloren: unten zwei Platten, in der Mitte ein Steg, oben ein Stueck Bahn. */
+    @Override
+    protected void ebeneBricht(ServerLevel l, PlanArena pa, Ebenen.Stock s, int ticks) {
+        GlutfuerstArena a = arena();
+        if (a == null) return;
+        if (s == Ebenen.Stock.BODEN) {
+            if (a.geflutet() || phase() == 3) return;
+            List<Integer> platten = new ArrayList<>(a.bruechig());
+            Collections.shuffle(platten, new Random(random.nextLong()));
+            for (int i : platten.subList(0, Math.min(2, platten.size()))) {
+                int[] k = a.kasten(i);
+                einsturzZeichen(a, k, ticks);
+                Vec3 m = Vec3.atLowerCornerOf(a.ursprung()).add((k[0] + k[3] + 1) / 2.0, 1, (k[2] + k[5] + 1) / 2.0);
+                spaeterFest(ticks, () -> {
+                    if (a.versinke(l, i) > 0) bruch(l, m);
+                });
+            }
+            return;
+        }
+        String vor = s == Ebenen.Stock.MITTE ? "steg" : "bahn";
+        List<String> teile = new ArrayList<>();
+        for (String n : a.plan().kaesten().keySet()) if (n.startsWith(vor) && !gefallen.contains(n)) teile.add(n);
+        if (teile.isEmpty()) return;
+        String n = teile.get(random.nextInt(teile.size()));
+        gefallen.add(n);
+        einsturzZeichen(a, n, ticks);
+        int[] k = a.plan().kaesten().get(n).get(0);
+        Vec3 m = Vec3.atLowerCornerOf(a.ursprung()).add((k[0] + k[3] + 1) / 2.0, k[1], (k[2] + k[5] + 1) / 2.0);
+        spaeterFest(ticks, () -> {
+            if (a.einsturz(l, n) > 0) bruch(l, m);
+        });
+    }
+
+    private final Set<String> gefallen = new HashSet<>();
+
+    private void bruch(ServerLevel l, Vec3 m) {
+        l.sendParticles(ParticleTypes.LAVA, m.x, m.y + 0.5, m.z, 50, 4, 0.4, 4, 0.2);
+        l.sendParticles(ParticleTypes.CAMPFIRE_COSY_SMOKE, m.x, m.y + 0.5, m.z, 30, 4, 0.5, 4, 0.03);
+        l.playSound(null, m.x, m.y, m.z, SoundEvents.GENERIC_EXPLODE.value(), SoundSource.HOSTILE, 4f, 0.5f);
+        l.playSound(null, m.x, m.y, m.z, SoundEvents.LAVA_EXTINGUISH, SoundSource.HOSTILE, 4f, 0.5f);
+        beben(0.8, 50, 16);
     }
 
     @Override
@@ -765,7 +843,8 @@ public class GlutfuerstEntity extends AufgabenBoss {
         for (BlockPos p : boden) reihen.computeIfAbsent(p.getZ(), z -> new ArrayList<>()).add(p);
         int west = boden.stream().mapToInt(BlockPos::getX).min().getAsInt(), ost = boden.stream().mapToInt(BlockPos::getX).max().getAsInt(),
                 sued = reihen.firstKey(), nord = reihen.lastKey();
-        double y = boden.get(0).getY() + 1;
+        // Die Welle rollt auf der Lava, wenn sie schon in der Halle steht: Dann ist man erst weiter oben sicher
+        double y = boden.get(0).getY() + (a.geflutet() ? 3 : 1);
         spaeter(warten, () -> {
             wende(a.ort("start"));
             blickFest(aktion("guss"));
@@ -795,7 +874,7 @@ public class GlutfuerstEntity extends AufgabenBoss {
     /** Eine Reihe der Welle: Die Zellen werden zu Lava, darueber schwappt sie bis {@link #GUSS_HOCH}. */
     private void gussReihe(ServerLevel l, List<BlockPos> zellen, double y, Set<UUID> getroffen) {
         int z = zellen.get(0).getZ();
-        schuebe.add(new Schub(zellen, jetzt + 1, jetzt + 70));
+        if (arena() == null || !arena().geflutet()) schuebe.add(new Schub(zellen, jetzt + 1, jetzt + 70));
         for (int i = 0; i < 3; i++) {
             BlockPos p = zellen.get(random.nextInt(zellen.size()));
             EffektEntity.stachel(l, new Vec3(p.getX() + 0.5, y - 0.2, p.getZ() + 0.5), 0, 9, BROCKEN, 3f);
@@ -876,6 +955,22 @@ public class GlutfuerstEntity extends AufgabenBoss {
     }
 
     @Override
+    protected Grossangriff.Stoff stoff() {
+        return new Grossangriff.Stoff(BROCKEN, TRUEMMER, BROCKEN, ParticleTypes.LAVA, SoundEvents.FIRE_AMBIENT, SoundEvents.GENERIC_EXPLODE.value(), SoundEvents.FIRE_EXTINGUISH);
+    }
+
+    @Override
+    protected Grossangriff.Bild grossangriff(ServerLevel l, AufgabeFenster f) {
+        return switch (f.aufgabe) {
+            // Ein Feuerball ueber dem Kopf, eine Eruption aus dem Boden, eine Sonne ueber dem Ziel
+            case FERNKAMPF -> ladungAnMir(8.1, 0.6, 1.9, "werfen", "los", 7);
+            case NAHKAMPF -> new Grossangriff.Bild(null, null, 0, null, "eruption", "los", 0);
+            case BUFFEN -> new Grossangriff.Bild(ziel(l, f), new Vec3(0, 3.8, 0), 1.2f, null, "eruption", "los", 4);
+            default -> super.grossangriff(l, f);
+        };
+    }
+
+    @Override
     protected void start(ServerLevel l, AufgabeFenster f) {
         switch (f.aufgabe) {
             case BLOCKEN -> l.playSound(null, getX(), getY(), getZ(), SoundEvents.RAVAGER_ROAR, SoundSource.HOSTILE, 2f, 0.8f);
@@ -883,14 +978,16 @@ public class GlutfuerstEntity extends AufgabenBoss {
                 ServerPlayer t = ziel(l, f);
                 if (t != null) l.playSound(null, t.getX(), t.getY(), t.getZ(), SoundEvents.BLAZE_AMBIENT, SoundSource.HOSTILE, 2f, 0.5f);
             }
-            case FERNKAMPF -> flag(LEUCHTET, true);
+            case FERNKAMPF -> {
+                flag(LEUCHTET, true);
+                stehtBis = jetzt + (f.ende - f.start);
+            }
             case NAHKAMPF -> {
                 // Die Fussplatten springen auf, er steht solange
                 l.playSound(null, getX(), getY(), getZ(), SoundEvents.IRON_TRAPDOOR_OPEN, SoundSource.HOSTILE, 3f, 0.6f);
                 l.sendParticles(ParticleTypes.LAVA, getX(), getY(), getZ(), 15, 1.5, 0.1, 1.5, 0.1);
                 flag(FUESSE, true);
                 stehtBis = jetzt + (f.ende - f.start);
-                if (f.stufe == 1) aktion("panzer");
             }
             case DEBUFFEN -> {
                 panzerAn(f);

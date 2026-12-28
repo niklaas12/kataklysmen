@@ -388,6 +388,40 @@ def bewege(f):
     c.pose(36, brust=(-2, 0, 0)).pose(50, **STAND)
     c.zittern("brust", 1.4, 14, 34, saat=9)
 
+    # Grosser Angriff hinter der Aufgabe Fernkampf: beide Arme stemmen einen wachsenden Feuerball ueber den Kopf, dann schleudert er ihn
+    traegt = stand(becken=dict(p=(0, -3, 3), d=(-6, 0, 0)), rumpf=(-6, 0, 0), brust=(-14, 0, 0), kopf=(-16, 0, 0), kiefer=(22, 0, 0), gitter=(0, -80, 0),
+                   arm_r=(-134, 0, 14), unterarm_r=(-14, 0, 0), hand_r=(64, 0, 0), arm_l=(-134, 0, -14), unterarm_l=(-14, 0, 0), hand_l=(-30, 0, 0))
+    c = f.clip("laden", 32, True)
+    c.pose(0, **traegt)
+    c.welle("becken", "p", 1, 1.4, dauer=16, mitte=-1).welle("brust", "d", 0, 3, dauer=16, versatz=0.2).welle("arm_r", "d", 0, 4, dauer=16, versatz=0.3).welle("arm_l", "d", 0, 4, dauer=16, versatz=0.35).welle("kopf", "d", 1, 6, dauer=32)
+    c.zittern("brust", 1.2, saat=71).zittern("arm_r", 1.0, saat=72).zittern("arm_l", 1.0, saat=73)
+    c = f.clip("werfen", 40, marken={"los": 14})
+    c.pose(0, **traegt)
+    c.pose(9, "aus", **dict(traegt, becken=dict(p=(0, -5, 7), d=(-14, 0, 0)), brust=(-26, 0, 0), kopf=(0, 0, 0), kiefer=(34, 0, 0), arm_r=(-150, 0, 14), arm_l=(-150, 0, -14)))
+    c.pose(14, "ein", **dict(traegt, becken=dict(p=(0, -6, -8), d=(14, 0, 0)), rumpf=(14, 0, 0), brust=(20, 0, 0), kopf=(-36, 0, 0), kiefer=(40, 0, 0), arm_r=(-92, 0, -4), unterarm_r=(-8, 0, 0), arm_l=(-92, 0, 4), unterarm_l=(-8, 0, 0)))
+    c.pose(20, "aus", arm_r=(-66, 0, 6), arm_l=(-60, 0, -10), brust=(24, 0, 0)).pose(40, **STAND)
+
+    # Hinter der Aufgabe Nahkampf: Er stemmt sich in den Boden und pumpt Glut hinein, dann reisst er sie hoch
+    presst = stand(becken=dict(p=(0, -12, -3), d=(20, 0, 0)), rumpf=(20, 0, 0), brust=(22, 0, 0), kopf=(-48, 0, 0), kiefer=(20, 0, 0), gitter=(0, -60, 0),
+                   arm_r=(-82, 0, 20), unterarm_r=(-14, 0, 0), hand_r=(14, 0, 0), arm_l=(-82, 0, -20), unterarm_l=(-14, 0, 0), hand_l=(-40, 0, 0))
+    c = f.clip("stemmen", 24, True)
+    c.pose(0, **presst).pose(8, "ein", becken=dict(p=(0, -15, -3), d=(24, 0, 0)), brust=(28, 0, 0)).pose(24, "weich", **presst)
+    c.welle("kopf", "d", 1, 7, dauer=24).zittern("brust", 1.4, saat=74).zittern("arm_l", 1.4, saat=75)
+    c = f.clip("eruption", 46, marken={"los": 18})
+    c.pose(0, **presst)
+    c.pose(12, "aus", **dict(presst, becken=dict(p=(0, -17, -2), d=(26, 0, 0)), brust=(32, 0, 0), kopf=(-30, 0, 0)))
+    c.pose(18, "schnapp", **stand(becken=dict(p=(0, 2, 0), d=(-10, 0, 0)), rumpf=(-10, 0, 0), brust=(-22, 0, 0), kopf=(2, 0, 0), kiefer=(42, 0, 0), gitter=(0, -95, 0), arm_r=(-150, 0, 40), unterarm_r=(-20, 0, 0), arm_l=(-150, 0, -40), unterarm_l=(-20, 0, 0)))
+    c.pose(30, brust=(-18, 0, 0)).pose(46, **STAND)
+    c.zittern("brust", 2.0, 4, 16, saat=76)
+
+    # Abgebrochen: Es platzt ihm in den Haenden, er taumelt und faengt sich
+    c = f.clip("abbruch", 56, marken={"faengt": 40})
+    c.pose(0, **STAND)
+    c.pose(4, "schnapp", **stand(becken=dict(p=(0, -2, 8), d=(-18, 10, 0)), rumpf=(-16, 0, 0), brust=(-28, 12, 0), kopf=(-20, -20, 0), kiefer=(40, 0, 0), arm_r=(-70, 0, 60), unterarm_r=(-40, 0, 0), arm_l=(-90, 0, -70), unterarm_l=(-30, 0, 0)))
+    c.pose(16, "aus", **stand(becken=dict(p=(0, -14, 2), d=(20, -10, 6)), rumpf=(20, 0, 0), brust=(26, -8, 0), kopf=(4, 14, 0), kiefer=(20, 0, 0), arm_r=(-70, 0, 16), unterarm_r=(-24, 0, 0), arm_l=(-100, 0, 30), unterarm_l=(-90, 0, 20)))
+    c.pose(28, becken=dict(p=(0, -12, 2), d=(16, 8, -5)), brust=(28, 8, 0), kopf=(8, -14, 0)).pose(40, becken=dict(p=(0, -13, 1), d=(18, 0, 0)), brust=(24, 0, 0), kopf=(0, 0, 0)).pose(56, **STAND)
+    c.zittern("kopf", 2.6, 4, 36, saat=77)
+
     # Auftritt: zieht sich aus der Lava, bruellt
     c = f.clip("auftritt", 80, marken={"rand": 14, "steht": 44, "bruellt": 52})
     griff = stand(becken=dict(p=(0, -8, 0), d=(18, 0, 0)), rumpf=(12, 0, 0), brust=(14, 0, 0), kopf=(-52, 0, 0), arm_r=(-150, 0, 20), unterarm_r=(-20, 0, 0), hand_r=(-30, 0, 0), arm_l=(-150, 0, -20), unterarm_l=(-20, 0, 0), hand_l=(-40, 0, 0))
@@ -520,6 +554,7 @@ def main():
         film(f, P["p1"], ["hoch", "sprung", "amboss", "bolzen"], os.path.join(o, "schmied_film2.png"), yaw=55, pitch=6, **b)
         film(f, P["p1"], ["lauf", "haken", "wirbel"], os.path.join(o, "schmied_film4.png"), bilder=12, yaw=55, pitch=6, **b)
         film(f, P["p1"], ["regen", "guss"], os.path.join(o, "schmied_film5.png"), yaw=55, pitch=6, **b)
+        film(f, P["p1"], ["laden", "werfen", "stemmen", "eruption", "abbruch"], os.path.join(o, "schmied_film6.png"), yaw=55, pitch=6, **b)
         film(f, P["p1"], ["auftritt", "wechsel", "sterben"], os.path.join(o, "schmied_film3.png"), yaw=35, pitch=6, **b)
 
 

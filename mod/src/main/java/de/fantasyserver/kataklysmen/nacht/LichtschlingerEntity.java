@@ -11,6 +11,7 @@ import de.fantasyserver.kataklysmen.boss.Boden;
 import de.fantasyserver.kataklysmen.boss.BossFight;
 import de.fantasyserver.kataklysmen.boss.Ebenen;
 import de.fantasyserver.kataklysmen.boss.EffektEntity;
+import de.fantasyserver.kataklysmen.boss.Grossangriff;
 import de.fantasyserver.kataklysmen.boss.Skalierung;
 import de.fantasyserver.kataklysmen.boss.Takt;
 import de.fantasyserver.kataklysmen.boss.Telegraph;
@@ -575,6 +576,7 @@ public class LichtschlingerEntity extends AufgabenBoss {
 
     @Override
     protected void teileFuehren(ServerLevel l) {
+        nebelFuehren(l);
         if (landung != null && ablauf() == Ablauf.KAMPF) {
             // Der Auftritt ist vorbei, spaetestens jetzt steht er unten
             flag(HAENGT, false);
@@ -715,6 +717,40 @@ public class LichtschlingerEntity extends AufgabenBoss {
         // Leiser Herzschlag und Fluestern (Platzhalter-Sounds), die Tonhoehe faellt mit dem gefressenen Licht
         if (tickCount % 40 < 20) ton(l, SoundEvents.WARDEN_HEARTBEAT, 1.5f, 1f);
         if (random.nextInt(4) == 0) ton(l, ModRegistry.SOUND_FLUESTERN.get(), 2f, 1f);
+    }
+
+    // ------------------------------------------------------------------ Schwarzer Nebel
+
+    /** Hoehen ueber dem Ursprung: So weit steigt er ueber dem Boden und ueber der mittleren Ebene, darunter ist er versunken. */
+    private static final double NEBEL_BODEN = 3.2, NEBEL_MITTE = 9.7, NEBEL_AUS = -8, NEBEL_TEMPO = 0.09;
+    /** Ab diesem Blocklicht weicht der Nebel: neben Altaeren, Fackeln und Laternen. */
+    public static final int NEBEL_LICHT = 9;
+    private double nebel = NEBEL_AUS;
+
+    /** Ab Phase 2 quillt er aus der Grube ueber jede Ebene, die gesperrt ist. In Phase 3 faellt er nicht mehr unter den Boden. */
+    private void nebelFuehren(ServerLevel l) {
+        LichtschlingerArena a = arena();
+        if (a == null || !a.mitEbenen()) return;
+        boolean unten = phase() == 3 && jetzt >= pauseBis || phase() >= 2 && ebenen().sperrt(Ebenen.Stock.BODEN);
+        double soll = !unten ? NEBEL_AUS : ebenen().sperrt(Ebenen.Stock.MITTE) ? NEBEL_MITTE : NEBEL_BODEN;
+        nebel += Mth.clamp(soll - nebel, -NEBEL_TEMPO, NEBEL_TEMPO);
+        if (nebel <= NEBEL_AUS || jetzt % 10 != 0 || !kampf.alleFenster().stream().allMatch(AufgabeFenster::beendet)) return;
+        for (ServerPlayer p : lebende(l)) {
+            if (!imNebel(p) || l.getBrightness(net.minecraft.world.level.LightLayer.BLOCK, BlockPos.containing(p.getEyePosition())) >= NEBEL_LICHT) continue;
+            p.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, 50, 1, false, false, true), this);
+            if (jetzt % 20 == 0) Debuffs.add(p, DebuffType.SCHLAFLOS, 0.04f);
+            if (jetzt % 40 == 0) p.playNotifySound(ModRegistry.SOUND_FLUESTERN.get(), SoundSource.HOSTILE, 1.5f, 0.6f);
+        }
+    }
+
+    /** Steckt dieser Spieler bis ueber die Augen im schwarzen Nebel? */
+    public boolean imNebel(ServerPlayer p) {
+        return nebel > NEBEL_AUS && p.getEyeY() < kampf.origin.getY() + nebel;
+    }
+
+    @Override
+    protected double schwarzerNebel() {
+        return nebel <= NEBEL_AUS ? KEIN_NEBEL : nebel;
     }
 
     @Override
@@ -1480,6 +1516,27 @@ public class LichtschlingerEntity extends AufgabenBoss {
     private static final int ZUNGE_LAUF = 5;
 
     @Override
+    protected Grossangriff.Stoff stoff() {
+        return new Grossangriff.Stoff(SCHWARZ[2], SCHWARZ, SCHWARZ[1], ParticleTypes.SCULK_SOUL, SoundEvents.WARDEN_HEARTBEAT, SoundEvents.WARDEN_ATTACK_IMPACT, SoundEvents.AMETHYST_CLUSTER_BREAK);
+    }
+
+    @Override
+    protected Grossangriff.Bild grossangriff(ServerLevel l, AufgabeFenster f) {
+        return switch (f.aufgabe) {
+            // Eine schwarze Sonne ueber dem Kopf, Haende, die gleich zudruecken, und das gestohlene Licht in seiner Klaue
+            case FERNKAMPF -> ladungAnMir(7.4, 0.6, 1.8, "schmettern", "los", 7);
+            case NAHKAMPF -> new Grossangriff.Bild(null, null, 0, null, "zerdruecken", "los", 0);
+            case BUFFEN -> new Grossangriff.Bild(this, takt().clip("blendet").orte().get("hand"), 0.9f * getScale(), Blocks.GLOWSTONE.defaultBlockState(), "zerdruecken", "los", 0);
+            default -> super.grossangriff(l, f);
+        };
+    }
+
+    @Override
+    protected String abbruchClip() {
+        return "verschluckt";
+    }
+
+    @Override
     protected void start(ServerLevel l, AufgabeFenster f) {
         switch (f.aufgabe) {
             case BLOCKEN -> {
@@ -1603,8 +1660,6 @@ public class LichtschlingerEntity extends AufgabenBoss {
             }
             default -> {}
         }
-        // Getroffen: Er taumelt, solange keine andere Aufgabe laeuft
-        if (f.stufe == 1 && (f.aufgabe == Aufgabe.FERNKAMPF || f.aufgabe == Aufgabe.DEBUFFEN)) aktion("verschluckt");
     }
 
     /** Misserfolg: Gruppenschaden und Schlaflos, nie ein sofortiger Tod. */

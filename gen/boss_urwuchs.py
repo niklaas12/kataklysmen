@@ -509,6 +509,30 @@ def bewege(f):
     atmen(c, 24)
     c.welle("arm_r", "d", 2, 6, versatz=0.1).welle("arm_l", "d", 2, -6, versatz=0.1).welle("kopf", "d", 2, 6, versatz=0.4)
 
+    # Der grosse Angriff dahinter: Die Bluete speit die Sporenbombe aus
+    c = clip("speien", 44, marken={"los": 16})
+    auf = stand(becken=(-8, 0, 0), rumpf=(-10, 0, 0), brust=(-16, 0, 0), kopf=(-8, 0, 0), kiefer=(20, 0, 0), arm_r=(-30, 0, 62), unterarm_r=(-40, 0, 0), arm_l=(-30, 0, -62), unterarm_l=(-50, 0, 0), krallen=(0, 0, -30))
+    c.pose(0, **auf, **wurzeln(4, 6))
+    c.pose(11, "aus", **stand(becken=(10, 0, 0), rumpf=(16, 0, 0), brust=dict(d=(20, 0, 0), s=(1.08, 1.0, 1.08)), kopf=(-30, 0, 0), kiefer=(4, 0, 0), arm_r=(-60, 0, 20), unterarm_r=(-60, 0, 0), arm_l=(-60, 0, -20), unterarm_l=(-70, 0, 0)), **wurzeln(8, 14))
+    c.pose(16, "schnapp", **dict(auf, becken=(-14, 0, 0), rumpf=(-14, 0, 0), brust=dict(d=(-24, 0, 0), s=1.0), kiefer=(42, 0, 0), arm_r=(-20, 0, 86), arm_l=(-20, 0, -86)), **wurzeln(0, 0))
+    c.pose(26, brust=dict(d=(-18, 0, 0), s=1.0)).pose(44, **STAND, **FEST)
+
+    # Hinter Nahkampf und Buffen: Er reisst die Wurzeln aus dem Boden hoch
+    c = clip("emporreissen", 50, marken={"los": 20})
+    c.pose(0, **dict(steckt, becken=(20, -6, 0)), **wurzeln(8, 14))
+    c.pose(13, "aus", **dict(steckt, becken=(26, 0, 0), rumpf=(26, 0, 0), brust=(30, 0, 0), arm_r=(-92, 0, 6), arm_l=(-92, 0, -6), unterarm_l=(-6, 0, 0)), **wurzeln(14, 26, 6))
+    c.pose(20, "schnapp", **dict(hoch, arm_r=(-160, 0, 34), arm_l=(-160, 0, -34), krallen=(0, 0, -34)), **wurzeln(26, 34, -8))
+    c.pose(32, brust=(-12, 0, 0)).pose(50, **STAND, **FEST)
+    c.zittern("brust", 1.8, 3, 18, saat=41)
+
+    # Abgebrochen: Es platzt vor ihm, er knickt ein und stuetzt sich auf die Faust
+    c = clip("abbruch", 58)
+    c.pose(0, **STAND, **FEST)
+    c.pose(5, "schnapp", **stand(becken=(-16, 10, 0), rumpf=(-14, 0, 0), brust=(-24, 14, 0), kopf=(-20, -20, 0), kiefer=(40, 0, 0), arm_r=(-60, 0, 70), unterarm_r=(-30, 0, 0), arm_l=(-80, 0, -70), unterarm_l=(-30, 0, 0)), **wurzeln(10, 10, 8))
+    c.pose(18, "aus", **stand(becken=(18, -8, 6), rumpf=(22, 0, 0), brust=(26, -10, 0), kopf=(6, 16, 0), kiefer=(24, 0, 0), arm_r=(-80, 0, 6), unterarm_r=(-10, 0, 0), arm_l=(-110, 0, 20), unterarm_l=(-90, 0, 30)), **wurzeln(-2, 2))
+    c.pose(30, becken=(16, 8, -5), brust=(28, 8, 0), kopf=(8, -14, 0)).pose(42, becken=(16, 0, 0), brust=(24, 0, 0), kopf=(0, 0, 0)).pose(58, **STAND, **FEST)
+    c.zittern("kopf", 2.8, 5, 38, saat=42)
+
     # Wurzelgriff (Aufgabe Buffen): die Krallenhand schliesst sich langsam
     c = clip("greifen", 40, True)
     c.pose(0, **stand(becken=(2, -8, 0), brust=(8, -12, 0), kopf=(-22, 12, 0), kiefer=(14, 0, 0), arm_l=(-104, 0, -6), unterarm_l=(-26, 0, 0), hand_l=(-70, 0, 0), krallen=(0, 0, -4), daumen=(0, 0, 0)), **FEST)
@@ -574,6 +598,7 @@ def main():
             film(f, P["p1"], ["graben", "auftauchen", "auftritt", "wechsel", "sterben"], os.path.join(o, "urwuchs_film3.png"), yaw=35, pitch=6, **b)
             film(f, P["p2"], ["anlauf", "stampfen", "peitsche", "knaeuel"], os.path.join(o, "urwuchs_film5.png"), bilder=12, yaw=50, pitch=6, **b)
             film(f, P["p3"], ["fruehling"], os.path.join(o, "urwuchs_film6.png"), bilder=14, yaw=50, pitch=6, **b)
+            film(f, P["p1"], ["bluehen", "speien", "offen", "emporreissen", "abbruch"], os.path.join(o, "urwuchs_film7.png"), yaw=50, pitch=6, **b)
             film(f, P["p1"], ["panzer", "offen", "bluehen", "greifen"], os.path.join(o, "urwuchs_film4.png"), yaw=35, pitch=6, **b)
 
 

@@ -20,6 +20,22 @@
   "orte": {},
   "werte": {}
  },
+ "schleudern": {
+  "dauer": 42,
+  "schleife": false,
+  "marken": {
+   "los": 15
+  },
+  "orte": {},
+  "werte": {}
+ },
+ "abbruch": {
+  "dauer": 56,
+  "schleife": false,
+  "marken": {},
+  "orte": {},
+  "werte": {}
+ },
  "wurzel": {
   "dauer": 40,
   "schleife": true,

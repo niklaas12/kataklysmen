@@ -72,6 +72,35 @@ final class ArenaHimmel {
     /** Nach dem Sieg: heller Morgen. */
     private static final Stimmung KLAR = new Stimmung(0x6FA9E6, 0xB4D6F2, 0xF6E3C2, 0xA9B4B8, 0xFFF6E6, 0.95f, 0.08f, 160f, 0.4f, 0, null);
 
+    /** Tobt der Pulssturm in der Arena ({@link ArenaSturm}): dunkler, truebe, und man sieht nicht mehr weit. Der Boss bleibt auf Kampfweite zu sehen. */
+    private static final Map<EventType, Stimmung> STURM = new EnumMap<>(Map.of(
+            EventType.EWIGER_WINTER, new Stimmung(0x4C5F75, 0x7C91A6, 0xB9C9D6, 0x8FA3B3, 0xCFE4FF, 0.62f, 0.07f, 34f, 0.08f, 0, null),
+            EventType.ASCHESOMMER, new Stimmung(0x0E0505, 0x3A100A, 0x8A2E12, 0x4A1206, 0xFF9A66, 0.40f, 0.07f, 62f, 0.12f, 0, null),
+            EventType.STURMFRONT, new Stimmung(0x161F27, 0x2B3A42, 0x58686B, 0x36444A, 0xB9CBD0, 0.48f, 0.07f, 70f, 0.14f, 0, null),
+            EventType.WUCHERUNG, new Stimmung(0x4E6A3A, 0x86964A, 0xB9B25A, 0x5D6B2C, 0xF0E9A8, 0.66f, 0.07f, 56f, 0.10f, 0, null),
+            EventType.EWIGE_NACHT, new Stimmung(0x050309, 0x0D0818, 0x1D1233, 0x050309, 0xA08CD0, 0.36f, 0.06f, 66f, 0.14f, 0, null)));
+
+    private static int misch(int a, int b, float k) {
+        Vector3f f = farbe(a, b, k);
+        return (int) (f.x * 255) << 16 | (int) (f.y * 255) << 8 | (int) (f.z * 255);
+    }
+
+    private static Stimmung mitSturm(EventType e) {
+        Stimmung a = STIMMUNGEN.get(e), b = STURM.get(e);
+        float k = ArenaSturm.staerke();
+        if (a == null || b == null || k <= 0.001f) return a;
+        // Mit jeder Boe wird es dichter und wieder klarer
+        float sicht = Nebel.weite(k, a.sicht, b.sicht) * (1 + 0.25f * k * (0.5f - ArenaSturm.boe()));
+        return new Stimmung(misch(a.zenit, b.zenit, k), misch(a.mitte, b.mitte, k), misch(a.horizont, b.horizont, k), misch(a.tiefe, b.tiefe, k), misch(a.licht, b.licht, k),
+                Mth.lerp(k, a.hell, b.hell), Mth.lerp(k, a.grund, b.grund), sicht, Mth.lerp(k, a.beginn, b.beginn), a.sterne, a.gestirn);
+    }
+
+    /** Im schwarzen Nebel des Lichtschlingers endet die Sicht nach wenigen Bloecken. */
+    static Nebel.Weite blind(Nebel.Weite w) {
+        float k = ArenaSturm.blind();
+        return k <= 0 ? w : new Nebel.Weite(Mth.lerp(k, w.start(), 0.5f), Nebel.weite(k, w.ende(), Math.min(w.ende(), ArenaSturm.blindSicht())));
+    }
+
     /** Hoehen der Farbstufen in Grad, von unten nach oben. */
     private static final float[] STUFEN = {-90f, -40f, -4f, 3f, 14f, 30f, 55f, 90f};
     private static final int TEILE = 24;
@@ -91,7 +120,7 @@ final class ArenaHimmel {
         Minecraft mc = Minecraft.getInstance();
         if (mc.level == null || mc.level.dimension() != Arena.DIMENSION || Shader.aktiv(tick)) return null;
         if (ClientState.event() != null) letztes = ClientState.event();
-        return letztes == null ? null : STIMMUNGEN.get(letztes);
+        return letztes == null ? null : mitSturm(letztes);
     }
 
     static boolean aktiv() {
@@ -146,7 +175,7 @@ final class ArenaHimmel {
     public static void onFogColor(ViewportEvent.ComputeFogColor e) {
         Stimmung s = stimmung();
         if (s == null || e.getCamera().getFluidInCamera() != FogType.NONE || Nebel.geblendet(e.getCamera())) return;
-        Vector3f f = farbe(s.horizont, KLAR.horizont, klar());
+        Vector3f f = farbe(s.horizont, KLAR.horizont, klar()).lerp(new Vector3f(0.02f, 0.012f, 0.035f), ArenaSturm.blind());
         e.setRed(f.x);
         e.setGreen(f.y);
         e.setBlue(f.z);
@@ -179,8 +208,16 @@ final class ArenaHimmel {
         RenderSystem.depthMask(false);
         RenderSystem.disableCull();
         kuppel(sicht, s, k);
+        // Im schwarzen Nebel ist vom Himmel nichts zu sehen
+        if (ArenaSturm.blind() > 0.6f) {
+            RenderSystem.enableCull();
+            RenderSystem.depthMask(true);
+            return true;
+        }
         RenderSystem.enableBlend();
         RenderSystem.blendFuncSeparate(GlStateManager.SourceFactor.SRC_ALPHA, GlStateManager.DestFactor.ONE, GlStateManager.SourceFactor.ONE, GlStateManager.DestFactor.ZERO);
+        // Der Sturm verdeckt, was am Himmel steht
+        k = Math.max(k, 0.8f * ArenaSturm.staerke());
         if (s.sterne > 0 && k < 0.99f) sterne(sicht, s.sterne, 1f - k);
         if (s.gestirn != null) gestirn(sicht, s.gestirn, 1f - 0.4f * k);
         Himmelsbilder.zeichnen(sicht, letztes, kamera.getPosition(), zeit + Minecraft.getInstance().getTimer().getGameTimeDeltaPartialTick(false), k);
@@ -195,6 +232,7 @@ final class ArenaHimmel {
     /** Kugel um die Kamera mit einem Farbverlauf von unten nach oben. */
     private static void kuppel(Matrix4f m, Stimmung s, float k) {
         Vector3f zenit = farbe(s.zenit, KLAR.zenit, k), mitte = farbe(s.mitte, KLAR.mitte, k), horizont = farbe(s.horizont, KLAR.horizont, k), tiefe = farbe(s.tiefe, KLAR.tiefe, k);
+        for (Vector3f f : new Vector3f[]{zenit, mitte, horizont, tiefe}) f.lerp(new Vector3f(0.02f, 0.012f, 0.035f), ArenaSturm.blind());
         Vector3f[] farben = {tiefe, tiefe, horizont, horizont, new Vector3f(horizont).lerp(mitte, 0.55f), mitte, new Vector3f(mitte).lerp(zenit, 0.6f), zenit};
         RenderSystem.setShader(GameRenderer::getPositionColorShader);
         BufferBuilder b = Tesselator.getInstance().begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_COLOR);

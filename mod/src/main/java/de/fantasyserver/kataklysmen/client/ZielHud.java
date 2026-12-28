@@ -70,7 +70,7 @@ public final class ZielHud {
     public static void tick(ClientTickEvent.Post ev) {
         if (Minecraft.getInstance().isPaused()) return;
         // Etwas Nachsicht am Ende: Das Ergebnis kommt mit der Verzoegerung der Leitung
-        ZEILEN.removeIf(z -> ++z.alter > (z.laeuft() ? z.a.rest() + 20 : NACH));
+        ZEILEN.removeIf(z -> ++z.alter > (z.laeuft() ? z.a.rest() + 20 : z.a.aufgabe() == Aufgabe.DEBUFFEN ? 3 * NACH : NACH));
     }
 
     @SubscribeEvent
@@ -114,7 +114,7 @@ public final class ZielHud {
             else {
                 boolean gut = a.stand() == AufgabeAnzeige.Stand.GESCHAFFT;
                 farbe = gut ? 0xFF7CFF6B : 0xFFFF3030;
-                text = Component.translatable(gut ? "kataklysmen.ziel.geschafft" : "kataklysmen.ziel.verfehlt", Component.translatable("kataklysmen.aufgabe." + a.aufgabe().id()));
+                text = !gut && a.aufgabe() == Aufgabe.DEBUFFEN ? Component.translatable("kataklysmen.ziel.panzer_hart") : Component.translatable(gut ? "kataklysmen.ziel.geschafft" : "kataklysmen.ziel.verfehlt", Component.translatable("kataklysmen.aufgabe." + a.aufgabe().id()));
                 stand = "";
             }
             int textBreit = mc.font.width(text), breit = BILD + 5 + Math.max(BREIT, textBreit + mc.font.width(stand));

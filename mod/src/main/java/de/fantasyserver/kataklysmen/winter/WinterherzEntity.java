@@ -9,6 +9,7 @@ import de.fantasyserver.kataklysmen.boss.Boden;
 import de.fantasyserver.kataklysmen.boss.BossFight;
 import de.fantasyserver.kataklysmen.boss.Ebenen;
 import de.fantasyserver.kataklysmen.boss.EffektEntity;
+import de.fantasyserver.kataklysmen.boss.Grossangriff;
 import de.fantasyserver.kataklysmen.boss.Skalierung;
 import de.fantasyserver.kataklysmen.boss.Telegraph;
 import de.fantasyserver.kataklysmen.core.EventType;
@@ -421,9 +422,12 @@ public class WinterherzEntity extends AufgabenBoss {
             }
             float v = Debuffs.get(p).get(DebuffType.UNTERKUEHLUNG);
             if (warm) Debuffs.set(p, DebuffType.UNTERKUEHLUNG, v - abbau);
-            else Debuffs.add(p, DebuffType.UNTERKUEHLUNG, kalt);
+            else Debuffs.add(p, DebuffType.UNTERKUEHLUNG, phase() == 3 ? kalt * STURM_KAELTE : kalt);
         }
     }
+
+    /** Ist die Kathedrale zerfallen, kuehlt man abseits der Becken so viel schneller aus. */
+    private static final float STURM_KAELTE = 1.5f;
 
     private static final int BOE_WARNUNG = 30, BOE_DAUER = 20;
 
@@ -431,7 +435,8 @@ public class WinterherzEntity extends AufgabenBoss {
     private void blizzard(ServerLevel l) {
         if (phase() < 2 || angriffeAus || !angreifbar()) return;
         if (jetzt >= naechsteBoe) {
-            naechsteBoe = jetzt + 180 + random.nextInt(80);
+            // Ohne Dach kommt der Wind oefter durch
+            naechsteBoe = jetzt + (phase() == 3 ? 120 : 180) + random.nextInt(80);
             boeAb = jetzt + BOE_WARNUNG;
             windYaw = random.nextFloat() * 360f;
             for (ServerPlayer p : lebende(l)) p.playNotifySound(SoundEvents.ELYTRA_FLYING, SoundSource.HOSTILE, 0.5f, 0.7f);
@@ -1168,6 +1173,22 @@ public class WinterherzEntity extends AufgabenBoss {
             Debuffs.add(getroffen, DebuffType.UNTERKUEHLUNG, 1f);
             getroffen.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 60, 2), this);
         }
+    }
+
+    @Override
+    protected Grossangriff.Stoff stoff() {
+        return new Grossangriff.Stoff(BLAUEIS, SCHERBEN, PACKEIS, ParticleTypes.SNOWFLAKE, SoundEvents.AMETHYST_BLOCK_RESONATE, SoundEvents.PLAYER_HURT_FREEZE, SoundEvents.GLASS_BREAK);
+    }
+
+    @Override
+    protected Grossangriff.Bild grossangriff(ServerLevel l, AufgabeFenster f) {
+        return switch (f.aufgabe) {
+            // Ein Eiskomet ueber den Rippen, Eisstacheln durch die Adern, ein Zapfen ueber dem Gefangenen
+            case FERNKAMPF -> ladungAnMir(7.2, 0.4, 1.8, "schleudern", "los", 7);
+            case NAHKAMPF -> new Grossangriff.Bild(null, null, 0, null, "puls", "treffer", 0);
+            case BUFFEN -> new Grossangriff.Bild(ziel(l, f), new Vec3(0, 3.8, 0), 1.2f, null, "puls", "treffer", 4);
+            default -> super.grossangriff(l, f);
+        };
     }
 
     @Override

@@ -144,6 +144,8 @@ public final class KataklysmenConfig {
             STUFE_DIENER_ANZAHL, STUFE_DIENER_SEK, STUFE_DIENER_LEBEN, STUFE_DIENER_TREFFER;
     public static final ModConfigSpec.DoubleValue PROZENT_SCHADEN_LEBEN, STEHEN_SEK;
     public static final ModConfigSpec.DoubleValue PANZER_SCHADEN_FAKTOR;
+    public static final ModConfigSpec.DoubleValue PANZER_HART_FAKTOR;
+    public static final ModConfigSpec.DoubleValue PANZER_HART_LEBEN;
     public static final ModConfigSpec.DoubleValue VERWUNDBAR_SEK;
     public static final ModConfigSpec.DoubleValue VERWUNDBAR_FAKTOR;
     public static final ModConfigSpec.DoubleValue STURZ_SCHADEN;
@@ -213,6 +215,7 @@ public final class KataklysmenConfig {
     public static final ModConfigSpec.IntValue LAVA_SCHUB_P1_SEK;
     public static final ModConfigSpec.IntValue LAVA_SCHUB_P2_SEK;
     public static final ModConfigSpec.DoubleValue LAVA_HITZSCHLAG_PRO_SEK;
+    public static final ModConfigSpec.IntValue LAVA_AUSWURF_TICKS;
     public static final ModConfigSpec.DoubleValue HITZEZONE_RADIUS;
     public static final ModConfigSpec.DoubleValue HITZEZONE_PRO_SEK;
     public static final ModConfigSpec.DoubleValue HITZEZONE_SCHADEN;
@@ -492,6 +495,8 @@ public final class KataklysmenConfig {
         STUFE_DIENER_LEBEN = b.comment("Vielfaches ihres normalen Lebens je Weltstufe").defineList("stufeDienerLeben", List.of(1.0, 1.5, 2.5, 4.0, 6.0), () -> 1.0, o -> o instanceof Number);
         STUFE_DIENER_TREFFER = b.comment("Ein Treffer eines Dieners nimmt je Weltstufe mindestens diesen Anteil am Leben des Spielers, geblockte nehmen nichts")
                 .defineList("stufeDienerTrefferAnteil", List.of(0.0, 0.01, 0.02, 0.03, 0.04), () -> 0.0, o -> o instanceof Number);
+        PANZER_HART_FAKTOR = b.comment("Debuffen verfehlt: Der Panzer haertet aus und laesst nur noch diesen Anteil des Schadens durch, bis er zerbricht. Die Spieler verlieren dafuer kein Leben.").defineInRange("panzerHartFaktor", 0.1, 0.0, 1.0);
+        PANZER_HART_LEBEN = b.comment("So viel haelt der harte Panzer aus, als Anteil am Leben des Bosses. Erst wenn er zerbricht, nimmt der Boss wieder normal Schaden (0 = kein harter Panzer).").defineInRange("panzerHartLeben", 0.08, 0.0, 1.0);
         PANZER_SCHADEN_FAKTOR = b.comment("Schadensfaktor, solange der Panzer der Aufgabe Debuffen steht (Wolkenpanzer, Eishuelle ...)").defineInRange("panzerSchadenFaktor", 0.25, 0.0, 1.0);
         VERWUNDBAR_SEK = b.comment("So lange ist der Boss nach einer erfuellten Aufgabe verwundbar").defineInRange("verwundbarSek", 5.0, 0.0, 60.0);
         VERWUNDBAR_FAKTOR = b.comment("Schadensfaktor, solange der Boss verwundbar ist").defineInRange("verwundbarFaktor", 1.5, 1.0, 10.0);
@@ -607,6 +612,7 @@ public final class KataklysmenConfig {
         LAVA_DAUER_TICKS = b.comment("Lavaschub: so lange bleibt der Boden Lava (Ticks)").defineInRange("lavaDauerTicks", 200, 20, 6000);
         LAVA_SCHUB_P1_SEK = b.comment("Phase 1: Abstand der Lavaschuebe (je drei Platten)").defineInRange("lavaSchubP1Sek", 14, 2, 600);
         LAVA_SCHUB_P2_SEK = b.comment("Phase 2 und 3: Abstand der Lavaschuebe (der ganze Hallenboden)").defineInRange("lavaSchubP2Sek", 18, 2, 600);
+        LAVA_AUSWURF_TICKS = b.comment("Nach so vielen Ticks in der Lava spuckt sie den Spieler auf den naechsten trockenen Platz (0 = nie)").defineInRange("lavaAuswurfTicks", 10, 0, 1200);
         LAVA_HITZSCHLAG_PRO_SEK = b.comment("Hitzschlag pro Sekunde fuer Spieler in Lava (auch feuerimmune Origins)").defineInRange("lavaHitzschlagProSek", 0.3, 0.0, 4.0);
         HITZEZONE_RADIUS = b.comment("Ab Phase 2: Hitzezone um den Boss").defineInRange("hitzeringRadius", 5.0, 0.0, 32.0);
         HITZEZONE_PRO_SEK = b.comment("Hitzschlag pro Sekunde in der Hitzezone (Feuerresistenz: x feuerresistenzFaktor)").defineInRange("hitzezoneProSek", 0.15, 0.0, 4.0);

@@ -525,9 +525,25 @@ def bewege(f):
 
     # Freier Kern (Aufgabe Fernkampf): Brust heraus, Arme weit
     c = clip("offen", 48, True)
-    c.pose(0, **stand(huefte=(-10, 0, 0), rumpf=(-14, 0, 0), brust=(-22, 0, 0), kopf=(4, 0, 0), **beide((-30, 0, 78), (-36, 0, 0), (0, 0, 0), (0, 0, 26)), **maul(30)))
+    sonne = stand(huefte=(-10, 0, 0), rumpf=(-14, 0, 0), brust=(-22, 0, 0), kopf=(4, 0, 0), **beide((-128, 0, 18), (-16, 0, 0), (-20, 0, 0), (0, 0, 22)), **maul(30))
+    c.pose(0, **sonne)
     atmen(c, 24)
-    c.welle("arm_r", "d", 2, 7, versatz=0.1).welle("arm_l", "d", 2, -7, versatz=0.1).welle("kopf", "d", 2, 7, versatz=0.4).welle("root", "p", 1, 1.5, dauer=48, mitte=2)
+    c.welle("arm_r", "d", 2, 5, dauer=24, versatz=0.1).welle("arm_l", "d", 2, -5, dauer=24, versatz=0.1).welle("kopf", "d", 2, 7, versatz=0.4).welle("root", "p", 1, 1.5, dauer=48, mitte=2)
+
+    # Der grosse Angriff dahinter: Die Krallen halten eine schwarze Sonne ueber dem Kopf und schmettern sie herunter
+    c = clip("schmettern", 44, marken={"los": 15})
+    c.pose(0, **sonne)
+    c.pose(10, "aus", **dict(sonne, huefte=(-16, 0, 0), brust=(-28, 0, 0), kopf=(12, 0, 0), **beide((-138, 0, 14), (-20, 0, 0), (-30, 0, 0), (0, 0, 24)), **maul(60)))
+    c.pose(15, "ein", **stand(huefte=(18, 0, 0), rumpf=(20, 0, 0), brust=(20, 0, 0), kopf=(-54, 0, 0), **beide((-84, 0, 10), (-6, 0, 0), (20, 0, 0), (0, 0, 10)), **maul(80)))
+    c.pose(24, "aus", brust=(24, 0, 0), arm_r=(-60, 0, 20), arm_l=(-60, 0, -20)).pose(44, **STAND)
+
+    # Hinter Nahkampf und Buffen: Er ballt die Klauen zusammen, was sie halten, wird zerdrueckt
+    c = clip("zerdruecken", 46, marken={"los": 17})
+    c.pose(0, **STAND)
+    c.pose(11, "aus", **stand(huefte=(-6, 0, 0), rumpf=(-6, 0, 0), brust=(-12, 0, 0), kopf=(-8, 0, 0), **beide((-96, 0, 62), (-30, 0, 0), (-30, 0, 0), (0, 0, 30)), **maul(24)))
+    c.pose(17, "schnapp", **stand(huefte=(12, 0, 0), rumpf=(14, 0, 0), brust=(18, 0, 0), kopf=(-46, 0, 0), **beide((-88, 0, -16), (-40, 0, -14), (10, 0, 0), (0, 0, -14)), **maul(56)))
+    c.pose(28, brust=(20, 0, 0)).pose(46, **STAND)
+    c.zittern("arm_r", 1.6, 17, 28, saat=51).zittern("arm_l", 1.6, 17, 28, saat=52)
 
     # Blenden (Aufgabe Buffen): Eine Klaue zeigt auf das Ziel und schliesst sich langsam um dessen Licht
     c = clip("blendet", 40, True, marken={"hand": 0}, orte={"hand": ("krallen_l", (-16, 2, 0))})
@@ -623,6 +639,7 @@ def main():
             film(f, P["p1"], ["verschluckt", "zunge", "panzer", "offen", "blendet", "greift"], os.path.join(o, "lichtschlinger_film4.png"), yaw=40, pitch=6, **b)
             film(f, P["p2"], ["schere", "faecher", "flut", "finsternis"], os.path.join(o, "lichtschlinger_film6.png"), bilder=12, yaw=40, pitch=6, **b)
             film(f, P["p1"], ["auftritt", "wechsel2", "wechsel3", "sterben"], os.path.join(o, "lichtschlinger_film5.png"), yaw=30, pitch=6, **b)
+            film(f, P["p1"], ["offen", "schmettern", "greift", "zerdruecken", "verschluckt"], os.path.join(o, "lichtschlinger_film7.png"), yaw=40, pitch=6, **b)
 
 
 if __name__ == "__main__":

@@ -180,7 +180,7 @@ public final class AngriffGameTests {
                 case KEGEL -> weit <= e.a() + 0.4 && (weit < 0.8 || (x * v.x + y * v.z) / weit >= Math.cos(Math.toRadians(e.b() + 4)));
                 case STREIFEN -> x * v.x + y * v.z >= -0.4 && x * v.x + y * v.z <= e.a() + 0.4 && Math.abs(x * v.z - y * v.x) <= e.b() + 0.4;
                 case WELLE -> weit <= e.b() + 1;
-                case BEBEN, ZIEL -> false;
+                case BEBEN, ZIEL, EBENE, STURM -> false;
             };
             if (da) return true;
         }

@@ -71,6 +71,30 @@ public class EffektRenderer extends EntityRenderer<EffektEntity> {
                     }
                 }
             }
+            case LADUNG -> {
+                float d = e.dicke(t), k = Mth.clamp(t / e.dauer(), 0, 1);
+                // Kurz vor dem Schlag bebt sie
+                if (rest < 18) ps.translate(Mth.sin(t * 5.1f) * 0.05f * d, Mth.sin(t * 6.3f) * 0.05f * d, Mth.sin(t * 4.7f) * 0.05f * d);
+                for (int i = 0; i < 3; i++) {
+                    ps.pushPose();
+                    ps.mulPose(Axis.YP.rotationDegrees(t * (3 + 5 * k) + i * 40));
+                    ps.mulPose(Axis.XP.rotationDegrees(i * 45 + t * 2));
+                    ps.mulPose(Axis.ZP.rotationDegrees(i * 30));
+                    block(b, ps, buf, licht, d * 0.74f, d * 0.74f, d * 0.74f, -0.5f);
+                    ps.popPose();
+                }
+                // Brocken kreisen heran und verschwinden in ihr
+                for (int i = 0; i < 9; i++) {
+                    float w = (t * 0.035f + i / 9f) % 1f, weit = g * (1.9f - 1.5f * w), klein = g * 0.2f * Mth.sin((float) Math.PI * w);
+                    ps.pushPose();
+                    ps.mulPose(Axis.ZP.rotationDegrees(i * 67));
+                    ps.mulPose(Axis.YP.rotationDegrees(i * 131 + t * 6 + w * 180));
+                    ps.translate(weit, 0, 0);
+                    ps.mulPose(Axis.XP.rotationDegrees(t * 11));
+                    block(b, ps, buf, licht, klein, klein, klein, -0.5f);
+                    ps.popPose();
+                }
+            }
             case STRANG -> strang(e, b, t, ps, buf, licht);
             case TRUEMMER -> {
                 float k = g * Mth.clamp(rest / 6, 0, 1);

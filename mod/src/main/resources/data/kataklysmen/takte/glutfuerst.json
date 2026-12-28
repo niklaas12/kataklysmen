@@ -161,6 +161,47 @@
   "orte": {},
   "werte": {}
  },
+ "laden": {
+  "dauer": 32,
+  "schleife": true,
+  "marken": {},
+  "orte": {},
+  "werte": {}
+ },
+ "werfen": {
+  "dauer": 40,
+  "schleife": false,
+  "marken": {
+   "los": 14
+  },
+  "orte": {},
+  "werte": {}
+ },
+ "stemmen": {
+  "dauer": 24,
+  "schleife": true,
+  "marken": {},
+  "orte": {},
+  "werte": {}
+ },
+ "eruption": {
+  "dauer": 46,
+  "schleife": false,
+  "marken": {
+   "los": 18
+  },
+  "orte": {},
+  "werte": {}
+ },
+ "abbruch": {
+  "dauer": 56,
+  "schleife": false,
+  "marken": {
+   "faengt": 40
+  },
+  "orte": {},
+  "werte": {}
+ },
  "auftritt": {
   "dauer": 80,
   "schleife": false,

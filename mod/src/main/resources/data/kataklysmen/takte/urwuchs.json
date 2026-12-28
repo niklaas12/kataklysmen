@@ -268,6 +268,31 @@
   "orte": {},
   "werte": {}
  },
+ "speien": {
+  "dauer": 44,
+  "schleife": false,
+  "marken": {
+   "los": 16
+  },
+  "orte": {},
+  "werte": {}
+ },
+ "emporreissen": {
+  "dauer": 50,
+  "schleife": false,
+  "marken": {
+   "los": 20
+  },
+  "orte": {},
+  "werte": {}
+ },
+ "abbruch": {
+  "dauer": 58,
+  "schleife": false,
+  "marken": {},
+  "orte": {},
+  "werte": {}
+ },
  "greifen": {
   "dauer": 40,
   "schleife": true,

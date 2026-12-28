@@ -88,6 +88,7 @@ public class UrwuchsArena extends PlanArena {
     public void vorlageGebaut(ServerLevel arena, BlockPos o) {
         super.vorlageGebaut(arena, o);
         bewachsen.clear();
+        dornig = false;
     }
 
     /** Stellen der Wurzelknoten, verteilt auf mehrere Ebenen: so viele wie eingestellt, hoechstens so viele, wie es gibt. */
@@ -144,6 +145,108 @@ public class UrwuchsArena extends PlanArena {
             if (s.is(Blocks.SWEET_BERRY_BUSH) && s.getValue(SweetBerryBushBlock.AGE) > 0) return true;
         }
         return false;
+    }
+
+    // ------------------------------------------------------------------ Phase 2 und 3: Der Wald holt sich das Palmenhaus
+
+    /** So dicht wachsen Dornen: unten, wo man in Phase 3 nicht bleiben kann, und auf den oberen Ebenen. */
+    private static final double DICHT_UNTEN = 0.46, DICHT_OBEN = 0.2;
+    private static final int WEIT = 46, TIEF = -4, HOCH = 24;
+    private boolean dornig;
+
+    /** Wachsen Dornen auch ausserhalb der Zonen? */
+    public boolean dornig() {
+        return dornig;
+    }
+
+    @Override
+    public void umbau(ServerLevel l, int phase) {
+        dornig = true;
+        List<Vec3> plaetze = wichtigePlaetze();
+        double anteil = phase == 3 ? 1 : 0.4;
+        int[] nr = {0};
+        // Vom Rand her nach innen, in Phase 3 noch lange nach
+        durchlaufe(WEIT, 0, phase == 3 ? 190 : 140, p -> -Math.hypot(p.getX(), p.getZ()) + 14 * zufall(p.getX(), 3, p.getZ()), (w, x, z) -> {
+            BlockPos.MutableBlockPos p = new BlockPos.MutableBlockPos();
+            for (int y = TIEF; y <= HOCH; y++) {
+                p.setWithOffset(o, x, y, z);
+                BlockState s = w.getBlockState(p);
+                if (s.isAir() || s.is(Blocks.SHORT_GRASS) || s.is(Blocks.FERN) || s.is(Blocks.MOSS_CARPET)) {
+                    if (fleck(x, y, z) + 0.1 * zufall(x, y, z) < (y < 3 ? DICHT_UNTEN : DICHT_OBEN) * anteil + 0.12 * anteil) dorn(w, p.immutable(), plaetze, nr);
+                } else if (fleck(x + 50, y, z + z / 3) < 0.55 * anteil) bewachse(w, p.immutable(), s, plaetze);
+            }
+        }, () -> {
+            if (phase == 3) ranken(l, plaetze);
+        });
+    }
+
+    private void dorn(ServerLevel l, BlockPos p, List<Vec3> plaetze, int[] nr) {
+        BlockPos u = p.below();
+        if (!l.getBlockState(u).isFaceSturdy(l, u, Direction.UP) || !l.getBlockState(p.above()).getCollisionShape(l, p.above()).isEmpty() || nah(plaetze, p, 2.6)) return;
+        l.setBlock(p, DORNEN, STILL);
+        if (nr[0]++ % 25 == 0) {
+            l.sendParticles(ParticleTypes.COMPOSTER, p.getX() + 0.5, p.getY() + 0.5, p.getZ() + 0.5, 8, 0.8, 0.3, 0.8, 0.02);
+            l.playSound(null, p, SoundEvents.SWEET_BERRY_BUSH_PLACE, net.minecraft.sounds.SoundSource.HOSTILE, 3f, 0.5f);
+        }
+    }
+
+    /** Moos und Wurzeln ueberziehen Mauern, Kupfer und Boden. Die Form bleibt, nur das Haus verschwindet darunter. */
+    private void bewachse(ServerLevel l, BlockPos p, BlockState s, List<Vec3> plaetze) {
+        if (!s.isCollisionShapeFullBlock(l, p) || s.hasBlockEntity() || s.is(Blocks.BARRIER) || !s.canOcclude() || s.getLightEmission(l, p) > 0 || nah(sprungfelder(), p.above(), 2.3)) return;
+        boolean frei = false;
+        for (Direction d : Direction.values()) if (d != Direction.DOWN) frei |= !l.getBlockState(p.relative(d)).canOcclude();
+        if (!frei) return;
+        // Meist Moos, in Flecken Erde und Wurzeln
+        double f = fleck(p.getX() - o.getX() - 70, p.getY(), p.getZ() - o.getZ() + 33);
+        l.setBlock(p, (f < 0.66 || l.random.nextInt(4) == 0 ? Blocks.MOSS_BLOCK : f < 0.8 ? Blocks.ROOTED_DIRT : Blocks.MUDDY_MANGROVE_ROOTS).defaultBlockState(), STILL);
+    }
+
+    private static boolean nah(List<Vec3> plaetze, BlockPos p, double r) {
+        for (Vec3 q : plaetze) if (Math.abs(q.y - p.getY()) < 2.5 && Math.hypot(q.x - p.getX() - 0.5, q.z - p.getZ() - 0.5) < r) return true;
+        return false;
+    }
+
+    private static final int RANKEN = 9;
+
+    /** Dicke, dornige Ranken brechen aus dem Boden und biegen sich ueber den Kampfplatz, dort, wo niemand landet oder steht. */
+    private void ranken(ServerLevel l, List<Vec3> plaetze) {
+        java.util.Set<BlockPos> pfeiler = new java.util.HashSet<>();
+        for (String s : plan.zonen().keySet()) if (s.startsWith("pfeiler")) for (BlockPos p : plan.zonen().get(s)) pfeiler.add(p.atY(0));
+        List<BlockPos> frei = new ArrayList<>(plan.zonen().getOrDefault("flur", List.of()));
+        java.util.Collections.shuffle(frei, new java.util.Random(l.random.nextLong()));
+        List<BlockPos> fuesse = new ArrayList<>();
+        for (BlockPos f : frei) {
+            BlockPos p = f.offset(o).atY(o.getY() + 1);
+            if (fuesse.size() >= RANKEN || pfeiler.contains(f.atY(0)) || nah(plaetze, p, 3.4) || fuesse.stream().anyMatch(q -> q.distSqr(p) < 100)) continue;
+            boolean luft = true;
+            for (int i = 1; i < 7; i++) luft &= l.getBlockState(p.above(i)).isAir();
+            if (luft) fuesse.add(p);
+        }
+        for (BlockPos f : fuesse) {
+            double w = l.random.nextDouble() * Math.PI * 2;
+            int lang = 9 + l.random.nextInt(5);
+            // Eine Ranke waechst Glied fuer Glied und neigt sich dabei immer mehr
+            int[] glied = {0};
+            Vec3[] spitze = {Vec3.atCenterOf(f)};
+            durchlaufe(4, l.random.nextInt(20), lang * 4, q -> q.getX() + 4 + (q.getZ() + 4) * 9 < lang ? q.getX() + q.getZ() * 9 : Double.NaN, (lv, x, z) -> {
+                double n = glied[0]++ / (double) lang, neigung = 0.25 + 1.5 * n;
+                spitze[0] = spitze[0].add(Math.cos(w) * Math.sin(neigung), Math.cos(neigung), Math.sin(w) * Math.sin(neigung));
+                BlockPos m = BlockPos.containing(spitze[0]);
+                for (int i = 0; i < (n < 0.5 ? 3 : 1); i++) {
+                    BlockPos b = i == 0 ? m : i == 1 ? m.offset((int) Math.round(-Math.sin(w)), 0, (int) Math.round(Math.cos(w))) : m.below();
+                    ranke(lv, b, plaetze, i == 0 && n > 0.75 ? Blocks.FLOWERING_AZALEA_LEAVES.defaultBlockState() : Blocks.MANGROVE_WOOD.defaultBlockState());
+                }
+                if (glied[0] % 2 == 0) ranke(lv, m.above(), plaetze, Blocks.AZALEA_LEAVES.defaultBlockState());
+                lv.sendParticles(ParticleTypes.CHERRY_LEAVES, spitze[0].x, spitze[0].y, spitze[0].z, 3, 0.5, 0.5, 0.5, 0.02);
+                if (glied[0] == 1) lv.playSound(null, f, SoundEvents.MANGROVE_ROOTS_BREAK, net.minecraft.sounds.SoundSource.HOSTILE, 4f, 0.4f);
+            }, () -> {});
+        }
+    }
+
+    private void ranke(ServerLevel l, BlockPos p, List<Vec3> plaetze, BlockState s) {
+        BlockState da = l.getBlockState(p);
+        if (!da.isAir() && !da.is(Blocks.SWEET_BERRY_BUSH) || nah(plaetze, p, 2.2) || !l.getEntities((net.minecraft.world.entity.Entity) null, new net.minecraft.world.phys.AABB(p), e -> !e.noPhysics).isEmpty()) return;
+        l.setBlock(p, s.hasProperty(net.minecraft.world.level.block.LeavesBlock.PERSISTENT) ? s.setValue(net.minecraft.world.level.block.LeavesBlock.PERSISTENT, true) : s, STILL);
     }
 
     // ------------------------------------------------------------------ Springpilze

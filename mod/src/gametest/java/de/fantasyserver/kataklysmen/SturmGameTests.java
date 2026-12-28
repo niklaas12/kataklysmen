@@ -257,7 +257,7 @@ public final class SturmGameTests {
         ServerPlayer[] s = new ServerPlayer[2];
         SturmaugeEntity[] boss = new SturmaugeEntity[1];
         Vec3 null0 = Vec3.atLowerCornerOf(o), unten = Vec3.atBottomCenterOf(o).add(-4, 1, 4), oben = Vec3.atBottomCenterOf(o).add(-5, 9, 21);
-        java.util.Map<net.minecraft.world.entity.Entity, SturmaugeArena.Wurfwind> flug = new java.util.HashMap<>();
+        java.util.Map<net.minecraft.world.entity.Entity, SturmaugeArena.Wurf> flug = new java.util.HashMap<>();
         // Eine einzige Uhr: Termine aus einem laufenden Schritt heraus vertraegt der Testserver nicht
         int[] uhr = {0};
         h.onEachTick(() -> {
@@ -265,7 +265,7 @@ public final class SturmGameTests {
             if (b == null) return;
             ServerPlayer p = s[0], q = s[1];
             int t = ++uhr[0];
-            if (t < 223) {
+            if (t < 243) {
                 p.teleportTo(l, unten.x, unten.y, unten.z, 0f, 0f);
                 q.teleportTo(l, oben.x, oben.y, oben.z, 0f, 0f);
             }
@@ -281,9 +281,10 @@ public final class SturmGameTests {
             if (t == 120) {
                 check(h, p.getHealth() == p.getMaxHealth(), "Waehrend der Warnung kein Schaden, Leben " + p.getHealth());
                 check(h, a.stock(b.getY()) == SturmaugeArena.Stock.MITTE, "Das Auge ist nach fuenf Sekunden oben, Hoehe " + (b.getY() - o.getY()));
-                check(h, a.wurfwinde().stream().anyMatch(w -> w.ort().distanceTo(p.position()) < 8 && a.stock(w.ziel().y) == SturmaugeArena.Stock.MITTE), "Ein Wurfwind weht in der Naehe: " + a.wurfwinde());
+                check(h, a.geladeneFelder().stream().anyMatch(w -> w.ort().distanceTo(p.position()) < EbenenGameTests.NAH && a.stock(w.ziel().y) == SturmaugeArena.Stock.MITTE), "Ein Sprungfeld in der Naehe ist geladen: " + a.geladeneFelder());
                 // Fliegt wie ein Spieler ohne Tasten: landet auf der anderen Ebene
-                for (SturmaugeArena.Wurfwind w : a.wurfwinde()) {
+                for (SturmaugeArena.Wurf w : a.geladeneFelder()) {
+                    if (w.traegt()) continue;
                     var x = new net.minecraft.world.entity.decoration.ArmorStand(l, w.ort().x, w.ort().y, w.ort().z);
                     x.setOnGround(true);
                     x.setDeltaMovement(w.schwung());
@@ -295,7 +296,7 @@ public final class SturmGameTests {
                 check(h, x.position().distanceTo(w.ziel()) < 2.5, "Der Wurf von " + w.ort().subtract(null0) + " geht daneben: " + x.position().subtract(null0) + " statt " + w.ziel().subtract(null0));
                 x.discard();
             });
-            if (t == 223) {
+            if (t == 243) {
                 double weg = 1 - p.getHealth() / p.getMaxHealth(), jeSek = Skalierung.spannung(4);
                 check(h, weg > jeSek * 3.9 && weg < jeSek * 5.6, "Fuenf Sekunden auf geladenem Boden: " + weg + " des Lebens weg, je Sekunde sollen es " + jeSek + " sein");
                 check(h, q.getHealth() == q.getMaxHealth(), "Auf der Ebene des Auges ist es sicher, Leben " + q.getHealth());
@@ -304,8 +305,8 @@ public final class SturmGameTests {
                 p.teleportTo(l, e.x, e.y, e.z, 0f, 0f);
                 heilen(p);
             }
-            if (t == 268) check(h, p.getHealth() == p.getMaxHealth(), "Am Eingang bleibt Zeit, Leben " + p.getHealth());
-            if (t == 353) {
+            if (t == 288) check(h, p.getHealth() == p.getMaxHealth(), "Am Eingang bleibt Zeit, Leben " + p.getHealth());
+            if (t == 373) {
                 check(h, p.getHealth() < p.getMaxHealth(), "Dann ist auch der Eingang geladen");
                 boss[0] = null;
                 f.beenden(l);
@@ -325,6 +326,80 @@ public final class SturmGameTests {
             SturmaugeEntity b = (SturmaugeEntity) f.bossEntity(l);
             b.angriffeAus = true;
             boss[0] = b;
+        });
+    }
+
+    /**
+     * Das Auge sperrt nie die Ebene, auf der es selbst ist: ueber viele Wechsel in jeder Phase, auch mitten in Aufgaben. Schadet eine Ebene, ist es weg
+     * von ihr, und unten schwebt es wirklich dicht ueber dem Platz.
+     */
+    @GameTest(template = "leer", batch = "sturmauge_ebene", timeoutTicks = 2100 + KataklysmenGameTests.WARTEN)
+    public static void sturmauge_ebene(GameTestHelper h) {
+        MinecraftServer srv = h.getLevel().getServer();
+        reset(srv);
+        KataklysmenGameTests.alteMocksWeg(srv);
+        ServerLevel l = h.getLevel();
+        java.util.Random z = new java.util.Random();
+        BlockPos o = new BlockPos(100_000 + z.nextInt(4000) * 400, 150, 101_000 + z.nextInt(250) * 4000);
+        KampfprobeGameTests.chunks(l, o, true);
+        SturmaugeArena a = new SturmaugeArena();
+        check(h, Arena.vorlageSetzen(l, EventType.STURMFRONT, o, a), "Vorlage fehlt");
+        BossFight f = new BossFight(98, EventType.STURMFRONT, o, a);
+        Arena.testKampf = f;
+        double auftritt = KataklysmenConfig.AUFTRITT_SEK.get();
+        KataklysmenConfig.AUFTRITT_SEK.set(1.0);
+        ServerPlayer[] s = new ServerPlayer[1];
+        SturmaugeEntity[] boss = new SturmaugeEntity[1];
+        // Uhr, Ticks mit gesperrter Ebene, Wechsel, letzte Ebene, so lange ist es schon auf einer gesperrten, laengste Zeit
+        int[] uhr = {0, 0, 0, -1, 0, 0};
+        h.onEachTick(() -> {
+            SturmaugeEntity b = boss[0];
+            if (b == null) return;
+            ServerPlayer p = s[0];
+            int t = ++uhr[0];
+            p.setHealth(p.getMaxHealth());
+            if (t % 60 == 1) {
+                List<Vec3> orte = a.orte("landung");
+                Vec3 q = orte.get(z.nextInt(orte.size()));
+                p.teleportTo(l, q.x, q.y, q.z, 0f, 0f);
+            }
+            f.tick(l);
+            a.tick(l, f);
+            if (t == 23) KataklysmenConfig.AUFTRITT_SEK.set(auftritt);
+            if (t == 490) b.setHealth(b.getMaxHealth() * 0.5f);
+            if (t == 1000) b.setHealth(b.getMaxHealth() * 0.2f);
+            // Schnellere Wechsel als im Kampf, jeder mit voller Warnung
+            if (t > 30 && t % 240 == 0 && b.stockwerk() != null && b.wechseltJetzt()) b.spannung(l);
+            if (b.stockwerk() != null && b.stockwerk().ordinal() != uhr[3]) {
+                uhr[3] = b.stockwerk().ordinal();
+                uhr[2]++;
+            }
+            // Knapp an der Grenze schaukelt es nur
+            SturmaugeArena.Stock hier = a.stock(b.getY() + 0.7);
+            boolean dort = hier == a.stock(b.getY() - 0.7) && b.gesperrt(hier);
+            uhr[4] = dort ? uhr[4] + 1 : 0;
+            uhr[5] = Math.max(uhr[5], uhr[4]);
+            check(h, uhr[4] <= 120, "Tick " + t + ", Phase " + b.phase() + ": Es sperrt " + hier + " und bleibt selbst dort, Hoehe " + (b.getY() - o.getY()) + ", " + b.aktionName());
+            for (SturmaugeArena.Stock x : SturmaugeArena.Stock.values()) if (b.geladen(x)) {
+                uhr[1]++;
+                break;
+            }
+            if (t == 2000) {
+                Kataklysmen.LOGGER.info("EBENE Sturmauge: {} Ticks gesperrt, {} Wechsel, Phase {}, hoechstens {} Ticks selbst dort", uhr[1], uhr[2], b.phase(), uhr[5]);
+                check(h, uhr[1] > 250 && uhr[2] >= 4 && b.phase() == 3, "Zu wenig geprueft: " + uhr[1] + " Ticks, " + uhr[2] + " Wechsel, Phase " + b.phase());
+                boss[0] = null;
+                f.beenden(l);
+                Arena.testKampf = null;
+                KampfprobeGameTests.chunks(l, o, false);
+                h.succeed();
+            }
+        });
+        KataklysmenGameTests.sobaldTickend(h, l, o, 40, () -> {
+            s[0] = mock(h);
+            Testhilfe.zaeh(s[0]);
+            f.betritt(s[0]);
+            f.gong(l);
+            boss[0] = (SturmaugeEntity) f.bossEntity(l);
         });
     }
 
@@ -358,6 +433,7 @@ public final class SturmGameTests {
             AufgabeFenster w = b.starteEinzeln(Aufgabe.FERNKAMPF);
             h.runAfterDelay(Skalierung.fensterTicks(Aufgabe.FERNKAMPF) + 14, () -> {
                 check(h, w.beendet() && !w.erfuellt(), "Die Aufgabe ist verfehlt");
+                check(h, ladungen(l, b).isEmpty(), "Der grosse Angriff ist eingeschlagen, die Ladung ist weg");
                 check(h, Math.abs(p.getHealth() - 1000 * (1 - Skalierung.fehlschlag(4))) < 2, "Der Geruestete verliert " + Skalierung.fehlschlag(4) + " seines Lebens, hat noch " + p.getHealth());
                 check(h, q.isAlive() && q.getHealth() >= KataklysmenConfig.DEBUFF_MIN_LEBEN.get() - 0.01, "Die Strafe toetet nie, Leben " + q.getHealth());
                 f.beenden(l);
@@ -492,13 +568,17 @@ public final class SturmGameTests {
                         check(h, (b.flags() & SturmaugeEntity.LEUCHTET) != 0, "Schwachpunkt muss leuchten");
                         // Fernkampf zaehlt ab fernkampfMinAbstand: Boss senkrecht ueber den Spieler (gleiche Chunks)
                         b.teleportTo(p.getX(), p.getY() + KataklysmenConfig.FERNKAMPF_MIN_ABSTAND.get() + 4, p.getZ());
+                        // Man sieht, was er vorbereitet, und auch ein Treffer auf die Ladung zaehlt
+                        var ladung = ladungen(l, b);
+                        check(h, ladung.size() == 1, "Beim Fernkampf laedt er einen grossen Angriff, Ladungen: " + ladung.size());
                         for (int i = 0; i < fern.benoetigt; i++) {
                             b.invulnerableTime = 0;
-                            b.hurt(b.damageSources().playerAttack(p), 1f);
+                            (i == 0 ? ladung.get(0) : b).hurt(b.damageSources().playerAttack(p), 1f);
                         }
                         check(h, fern.beendet() && fern.erfuellt(), "Treffer aus der Ferne erfuellen den Schwachpunkt");
                         b.setHealth(b.getMaxHealth() * 0.5f);
                         h.runAfterDelay(3, () -> {
+                            check(h, ladungen(l, b).isEmpty(), "Abgebrochen: Die Ladung ist geplatzt");
                             check(h, b.phase() == 2, "Unter phase2Ab: Phase 2, ist " + b.phase());
                             b.kill();
                             check(h, f.istBesiegt(), "Tod des Bosses = Sieg");
@@ -511,5 +591,9 @@ public final class SturmGameTests {
                 });
             });
         });
+    }
+
+    private static java.util.List<de.fantasyserver.kataklysmen.boss.EffektEntity> ladungen(ServerLevel l, SturmaugeEntity b) {
+        return l.getEntitiesOfClass(de.fantasyserver.kataklysmen.boss.EffektEntity.class, b.getBoundingBox().inflate(30), e -> e.art() == de.fantasyserver.kataklysmen.boss.EffektEntity.Art.LADUNG && e.isAlive());
     }
 }

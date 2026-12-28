@@ -20,6 +20,22 @@
   "orte": {},
   "werte": {}
  },
+ "schiessen": {
+  "dauer": 40,
+  "schleife": false,
+  "marken": {
+   "los": 14
+  },
+  "orte": {},
+  "werte": {}
+ },
+ "abbruch": {
+  "dauer": 56,
+  "schleife": false,
+  "marken": {},
+  "orte": {},
+  "werte": {}
+ },
  "blitz": {
   "dauer": 46,
   "schleife": false,

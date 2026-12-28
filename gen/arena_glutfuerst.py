@@ -222,7 +222,7 @@ def buehnen(b):
 
 
 def stege(b):
-    """Laufstege (+7) zwischen den Tuermen und die Bogenbruecke quer durch die Halle, die in Phase 3 einstuerzt."""
+    """Laufstege (+7) zwischen den Tuermen und die Bogenbruecke quer durch die Halle, die in Phase 3 einstuerzt (der Kran schon in Phase 2)."""
     for s in (-1, 1):
         b.quader(28 * s, 7, -13, 33 * s, 7, 10, STEG)
         b.quader(28 * s, 7, -13, 28 * s, 7, 10, 'waxed_weathered_cut_copper')
@@ -240,6 +240,11 @@ def stege(b):
         if abs(x) <= 18 and x % 4 == 0:
             b.block(x, y + 1, -6 if x % 8 == 0 else -4, 'waxed_oxidized_cut_copper_slab[type=bottom]')
     b.kaesten['bruecke'] = [(-18, 6, -7, 18, 12, -3)]
+    # Sperrt der Schmied die Stege, faellt jedes Mal einer davon
+    b.kaesten['steg0'] = [(-19, 7, -23, -1, 9, -21)]
+    b.kaesten['steg1'] = [(2, 7, -23, 19, 9, -21)]
+    b.kaesten['steg2'] = [(-19, 5, 22, -10, 9, 24)]
+    b.kaesten['steg3'] = [(10, 5, 22, 19, 9, 24)]
     # Pfeiler unter den Stegen, zugleich Deckung
     for x, z in ((-10, -23), (9, -23)):
         b.quader(x, 0, z, x + 1, 6, z + 1, ZIEGEL)
@@ -292,7 +297,10 @@ def kranbahn(b):
     b.quader(px - 1, y + 4, 2, px + 1, y + 4, 6, KUPFER)
     b.block(px, y + 5, pz, 'shroomlight')
     pfanne(b, px, py, pz)
-    b.kaesten['bruecke'] += [(-18, y - 2, 2, 18, y + 6, 6), (px - 4, 6, pz - 4, px + 4, y - 1, pz + 4)]
+    b.kaesten['kran'] = [(-18, y - 2, 2, 18, y + 6, 6), (px - 4, 6, pz - 4, px + 4, y - 1, pz + 4)]
+    # Was nach und nach wegbricht, wenn der Schmied die obere Ebene sperrt. Obergeschosse und Rampen bleiben
+    b.kaesten['bahn0'] = [(-21, y - 1, -24, -19, y + 2, -10)]
+    b.kaesten['bahn1'] = [(19, y - 1, 8, 21, y + 2, 21)]
 
 
 def pfanne(b, px, py, pz):

@@ -55,6 +55,14 @@ public class SturmaugeArena extends PlanArena {
         public String id() {
             return name().toLowerCase(Locale.ROOT);
         }
+
+        double ab() {
+            return this == UNTEN ? -24 : this == MITTE ? 5.5 : 13;
+        }
+
+        double bis() {
+            return this == UNTEN ? 5.5 : this == MITTE ? 13 : 48;
+        }
     }
 
     /** Auf welchem Stockwerk jemand steht, dessen Fuesse auf dieser Hoehe sind. */

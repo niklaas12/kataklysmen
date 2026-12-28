@@ -54,6 +54,12 @@ public final class ArenaEvents {
         Arena.deleteDimensionFolder(e.getServer());
     }
 
+    /** Beim Beenden bleibt von den Arenen nichts zurueck. Was andere Mods dann noch offen halten, geht beim naechsten Start. */
+    @SubscribeEvent
+    public static void onStopped(net.neoforged.neoforge.event.server.ServerStoppedEvent e) {
+        Arena.deleteDimensionFolder(e.getServer());
+    }
+
     @SubscribeEvent
     public static void onServerTick(ServerTickEvent.Post e) {
         Arena.fightTick(e.getServer());

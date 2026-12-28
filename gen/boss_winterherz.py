@@ -260,10 +260,26 @@ def bewege(f):
             c.welle("elle_" + n + i, "d", 1, 6 * s, dauer=15, versatz=0.2 * j + 0.2)
 
     # Schwachpunkt offen (Fernkampf): beide Haelften klappen auf, der Kern strahlt
+    greift = rippen(vor=-34, auf=52, elle=26, kralle=10, hoch=-34)
     c = f.clip("offen", 40, True)
-    c.pose(0, **stand(herz=dict(p=(0, 0, 0), d=(-6, 0, 0)), **{**schale(50), **rippen(vor=-26, auf=8, elle=26, kralle=20)}))
+    c.pose(0, **stand(herz=dict(p=(0, 0, 0), d=(-6, 0, 0)), **{**schale(50), **greift}))
     atmen(c, 0.7, 40)
     c.zittern("bis2_schale_r", 0.8, saat=4).zittern("bis2_schale_l", 0.8, saat=5)
+
+    # Der grosse Angriff dahinter: Die Rippen halten einen wachsenden Kometen ueber sich und schleudern ihn
+    c = f.clip("schleudern", 42, marken={"los": 15})
+    c.pose(0, **stand(**{**schale(50), **greift}))
+    c.pose(10, "aus", **stand(herz=dict(p=(0, -3, 8), d=(-26, 0, 0)), **{**schale(56), **rippen(vor=-44, auf=60, elle=30, kralle=16, hoch=-40)}))
+    c.pose(15, "ein", **stand(herz=dict(p=(0, 2, -10), d=(24, 0, 0)), **{**schale(30), **rippen(vor=44, auf=6, elle=0, kralle=16)}))
+    c.pose(22, "aus", herz=dict(p=(0, 0, -7), d=(18, 0, 0)), **schale(20)).pose(42, **stand(**schale(3)))
+
+    # Abgebrochen: Er zerspringt ueber ihm, das Herz sackt durch und zuckt
+    c = f.clip("abbruch", 56)
+    c.pose(0, **stand(**schale(20)))
+    c.pose(4, "schnapp", **stand(herz=dict(p=(0, -10, 8), d=(-24, 0, 14)), **{**schale(60), **rippen(vor=-40, auf=-20, elle=50, kralle=44)}))
+    c.pose(16, "aus", **stand(herz=dict(p=(0, -16, 2), d=(20, 0, -12)), **{**schale(26), **rippen(vor=-6, auf=-34, elle=10, kralle=0)}))
+    c.pose(28, herz=dict(p=(0, -14, 2), d=(16, 0, 10))).pose(40, herz=dict(p=(0, -10, 1), d=(10, 0, -5))).pose(56, **stand(**schale(3)))
+    c.zittern("herz", 2.4, 4, 34, saat=81)
 
     # Verwurzelt (Nahkampf): die Adern stecken im Boden, es haengt fest und zerrt daran
     c = f.clip("wurzel", 40, True)
@@ -576,6 +592,7 @@ def main():
         film(f, P["p2"], ["offen", "wurzel", "puls", "lanze", "panzer"], os.path.join(o, "herz_film2.png"), yaw=40, pitch=6, ohne=offen, **b)
         film(f, P["p1"], ["absturz", "auftritt", "wechsel", "sterben"], os.path.join(o, "herz_film3.png"), bilder=12, yaw=30, pitch=6, ohne=zu, **b)
         film(f, P["p1"], ["krallen", "zapfen", "kiefer", "kranzhieb"], os.path.join(o, "herz_film4.png"), bilder=12, yaw=30, pitch=6, ohne=zu, **b)
+        film(f, P["p2"], ["offen", "schleudern", "wurzel", "puls", "abbruch"], os.path.join(o, "herz_film6.png"), yaw=40, pitch=6, ohne=offen, **b)
         film(f, P["p3"], ["frost"], os.path.join(o, "herz_film5.png"), bilder=14, yaw=30, pitch=6, ohne=nackt, **b)
         for t, var in teile:
             ansichten(t, list(var.values()), os.path.join(o, t.name + ".png"), px=3, breite=60, unten=-8, oben=84 if "saeule" in t.name else 56)

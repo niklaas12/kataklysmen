@@ -124,7 +124,9 @@ public final class Nebel {
     static Weite fern() {
         if (!fernsicht()) return null;
         List<Ziel> z = ziele();
-        return z.isEmpty() ? null : anwenden(DhNebel.normal(), true, z);
+        if (z.isEmpty()) return null;
+        Weite w = anwenden(DhNebel.normal(), true, z);
+        return arena() ? ArenaHimmel.blind(w) : w;
     }
 
     /** Stufe der Texturvarianten hat gewechselt: Die Fernsicht muss ihre gespeicherten Farben neu holen. */
@@ -163,6 +165,7 @@ public final class Nebel {
             } else {
                 w = anwenden(normal, false, ziele);
             }
+            if (arena()) w = ArenaHimmel.blind(w);
             e.setNearPlaneDistance(w.start());
             e.setFarPlaneDistance(w.ende());
             zuletzt = w;

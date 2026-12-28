@@ -78,6 +78,14 @@ public final class BodenZeichen {
     private BodenZeichen() {}
 
     public static void accept(KampfEffekt e) {
+        if (e.art() == KampfEffekt.Art.STURM) {
+            ArenaSturm.accept(e);
+            return;
+        }
+        if (e.art() == KampfEffekt.Art.EBENE) {
+            EbenenBelag.accept(e);
+            return;
+        }
         if (e.art() == KampfEffekt.Art.ZIEL) {
             ZEICHEN.removeIf(z -> z.e.art() == KampfEffekt.Art.ZIEL && z.e.wen() == e.wen() && z.e.farbe() == e.farbe());
             if (e.ticks() <= 0) return;
@@ -149,10 +157,42 @@ public final class BodenZeichen {
             lage(mc, ps, buf.getBuffer(rt), c, pt, lage);
             buf.endBatch(rt);
         }
+        saeulen(ps, buf, c, pt);
         // Nahkampf: ein Schwert ueber jeder Stelle, auf die man schlagen muss
         float gr = (Telegraph.GRUEN >> 16 & 255) / 255f, gg = (Telegraph.GRUEN >> 8 & 255) / 255f, gb = (Telegraph.GRUEN & 255) / 255f;
         for (ZielHud.Stelle s : ZielHud.stellen(pt)) tafelBild(ps, buf.getBuffer(rt), s.ort(), c, pt, SCHWERT, s.anteil(), gr, gg, gb);
         buf.endBatch(rt);
+    }
+
+    /** Ueber jedem geladenen Sprungfeld steht ein gruenes Licht. Es scheint durch Schneesturm und schwarzen Nebel, sonst faende man das Feld nicht. */
+    private static void saeulen(PoseStack ps, MultiBufferSource.BufferSource buf, Vec3 c, float pt) {
+        RenderType rt = RenderType.entityTranslucentEmissive(WEISS);
+        VertexConsumer v = null;
+        for (Zeichen z : ZEICHEN) {
+            if (z.e.art() != KampfEffekt.Art.RING || z.e.farbe() != Telegraph.GRUEN || z.e.wen() >= 0 || z.e.a() > 2 || z.alter > z.e.ticks()) continue;
+            if (v == null) v = buf.getBuffer(rt);
+            double dx = c.x - z.x, dz = c.z - z.z;
+            float puls = 0.8f + 0.2f * Mth.sin((float) (z.alter + pt) * 0.31416f);
+            ps.pushPose();
+            ps.translate(-dx, z.y - c.y, -dz);
+            ps.mulPose(Axis.YP.rotation((float) Math.atan2(dx, dz)));
+            Matrix4f m = ps.last().pose();
+            for (float[] s : new float[][]{{0.55f, 0.22f}, {0.2f, 0.6f}}) {
+                float a = s[1] * puls;
+                ecke(v, ps, m, -s[0], 0, 0, 0.3f, 1, 0.45f, a);
+                ecke(v, ps, m, s[0], 0, 0, 0.3f, 1, 0.45f, a);
+                ecke(v, ps, m, s[0], 11, 0, 0.3f, 1, 0.45f, 0);
+                ecke(v, ps, m, -s[0], 11, 0, 0.3f, 1, 0.45f, 0);
+            }
+            ps.popPose();
+        }
+        if (v == null) return;
+        float von = com.mojang.blaze3d.systems.RenderSystem.getShaderFogStart(), bis = com.mojang.blaze3d.systems.RenderSystem.getShaderFogEnd();
+        com.mojang.blaze3d.systems.RenderSystem.setShaderFogStart(200);
+        com.mojang.blaze3d.systems.RenderSystem.setShaderFogEnd(400);
+        buf.endBatch(rt);
+        com.mojang.blaze3d.systems.RenderSystem.setShaderFogStart(von);
+        com.mojang.blaze3d.systems.RenderSystem.setShaderFogEnd(bis);
     }
 
     /** Violett (gilt ueberall) liegt unten, Gruen (hier ist es sicher) immer obenauf. */
@@ -163,7 +203,7 @@ public final class BodenZeichen {
     private static void lage(Minecraft mc, PoseStack ps, VertexConsumer v, Vec3 c, float pt, int lage) {
         for (Zeichen z : ZEICHEN) {
             KampfEffekt e = z.e;
-            if (lage(e) != lage) continue;
+            if (lage(e) != lage || e.art() == KampfEffekt.Art.FELD && EbenenBelag.liegt(z.y)) continue;
             Entity traeger = e.wen() >= 0 ? mc.level.getEntity(e.wen()) : null;
             if (e.wen() >= 0 && (traeger == null || !traeger.isAlive())) continue;
             int stufe = e.art() == KampfEffekt.Art.WELLE ? z.alter : Math.min(STUFEN, (int) (STUFEN * (z.alter + pt) / Math.max(1, e.ticks())));
@@ -178,11 +218,14 @@ public final class BodenZeichen {
             float hoch = 0.02f + (float) Math.min(0.1, Math.sqrt(c.distanceToSqr(z.x, z.y, z.z)) * 0.0012);
             hoch *= 1 + lage * 0.5f;
             if (e.art() == KampfEffekt.Art.ZIEL && !nach) sinnbild(ps, v, traeger, c, pt, e, (z.alter + pt) / Math.max(1, e.ticks()), r, g, b, mc);
+            // Wo der Belag schon zeigt, was mit der Ebene geschieht, bleibt vom Kreis nur der Rand
+            boolean nurRand = e.art() == KampfEffekt.Art.KREIS && e.farbe() == Telegraph.VIOLETT && e.a() >= 12 && EbenenBelag.kommt(z.y);
             Vec3 mitte = traeger == null ? new Vec3(z.x, 0, z.z) : traeger.getPosition(pt);
             ps.pushPose();
             ps.translate(mitte.x - c.x, -c.y, mitte.z - c.z);
             Matrix4f m = ps.last().pose();
             for (Lauf l : z.laeufe) {
+                if (nurRand && l.klasse >= VOLL) continue;
                 float a = nach ? Math.max(0, blitz) * 0.8f : DECKUNG[l.klasse];
                 float d = l.klasse == DUNKEL ? 0.12f : 1f, y = l.y + hoch;
                 if (a <= 0.01f) continue;

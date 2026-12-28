@@ -73,7 +73,7 @@ neoForge {
                 if (lauf) gameDirectory = file("run-${lauf.toLowerCase()}")
                 jvmArgument '-Xmx2G'
                 // -Pnur=ebenen: nur diese Gruppe
-                systemProperty 'neoforge.enabledGameTestNamespaces', providers.gradleProperty('nur').map { project.mod_id + '_' + it }.getOrElse(project.mod_id + ',' + project.mod_id + '_ebenen')
+                systemProperty 'neoforge.enabledGameTestNamespaces', providers.gradleProperty('nur').map { project.mod_id + '_' + it }.getOrElse(project.mod_id + ',' + project.mod_id + '_ebenen,' + project.mod_id + '_sprung')
             }
         }
         // Dieselben Tests und KompatGameTests mit den echten Jars der Mods, an die Kataklysmen andockt (test.sh kompat)

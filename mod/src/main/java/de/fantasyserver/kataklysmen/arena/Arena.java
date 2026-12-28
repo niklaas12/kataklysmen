@@ -58,7 +58,8 @@ import java.util.stream.Stream;
  * <li>Der Riss ist eine nicht gespeicherte Entity; die Position steht in {@link CataclysmData}, die Entity wird
  * beim Laden des Chunks neu erzeugt. Es entstehen keine Bloecke in der Oberwelt.</li>
  * <li>Jeder Versuch baut die Arena an einem neuen Slot (x = n * arenaSlotAbstand). Alte Slots sind "tot".</li>
- * <li>Beim Serverstart wird der Ordner der Riss-Dimension geloescht, bevor die Welten laden.</li>
+ * <li>Die Arenen kommen nie auf die Platte (mixin/ArenaSpeicherMixin): Solange gekaempft wird, bleibt der ganze Slot geladen,
+ * danach vergisst ihn das Spiel. Den Ordner der Dimension mit den Daten anderer Mods loescht der Mod beim Start und beim Beenden.</li>
  * </ul>
  */
 public final class Arena {
@@ -71,6 +72,23 @@ public final class Arena {
     @Nullable private static BossFight kampf;
     /** Nur fuer GameTests: ein Kampf ausserhalb der Arena-Dimension (Testwelt), sonst null. */
     @Nullable public static BossFight testKampf;
+
+    /** Haelt die ganze Arena geladen, solange gekaempft wird: Von der Platte kaeme nichts zurueck. */
+    private static final TicketType<BlockPos> TICKET = TicketType.create("kataklysmen_arena", Vec3i::compareTo);
+    @Nullable private static BlockPos gehalten;
+    private static int gehaltenWeit;
+
+    private static void halten(ServerLevel arena, BlockPos o, int weit) {
+        loslassen(arena);
+        gehalten = o;
+        gehaltenWeit = weit;
+        arena.getChunkSource().addRegionTicket(TICKET, new ChunkPos(o), weit, o);
+    }
+
+    private static void loslassen(@Nullable ServerLevel arena) {
+        if (gehalten != null && arena != null) arena.getChunkSource().removeRegionTicket(TICKET, new ChunkPos(gehalten), gehaltenWeit, gehalten);
+        gehalten = null;
+    }
 
     private Arena() {}
 
@@ -118,6 +136,7 @@ public final class Arena {
         }
         rissEntity = null;
         kampf = null;
+        gehalten = null;
     }
 
     // ------------------------------------------------------------------ Riss in der Oberwelt
@@ -176,6 +195,7 @@ public final class Arena {
             kampf.berichten(arena, KampfBericht.Ausgang.ALLE_TOT);
             kampf.beenden(arena);
             kampf = null;
+            loslassen(arena);
             d.activeSlot = -1;
             d.setDirty();
         }
@@ -330,6 +350,8 @@ public final class Arena {
         d.activeSlot = d.slotCounter;
         BlockPos o = slotOrigin(d.activeSlot);
         ArenaLayout layout = ArenaLayout.fuer(d.eventType);
+        Vec3i weit = arena.getStructureManager().get(Kataklysmen.id("arena/" + d.eventType.boss)).map(StructureTemplate::getSize).orElse(new Vec3i(96, 0, 96));
+        halten(arena, o, Math.max(weit.getX(), weit.getZ()) / 32 + 2);
         boolean vorlage = vorlageSetzen(arena, d.eventType, o, layout);
         if (!vorlage) layout.bauePlatzhalter(arena, o);
         kampf = new BossFight(d.activeSlot, d.eventType, o, layout);
@@ -388,6 +410,7 @@ public final class Arena {
         d.activeSlot = -1;
         if (kampf != null) kampf.beenden(arena);
         kampf = null;
+        loslassen(arena);
         d.setDirty();
     }
 

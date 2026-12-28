@@ -234,6 +234,22 @@ def bewege(f):
     treiben(c, 0.7, 40)
     c.zittern("iris", 1.6, saat=4)
 
+    # Der grosse Angriff dahinter: Das Auge holt aus und stoesst die Ladung von sich
+    c = f.clip("schiessen", 40, marken={"los": 14})
+    c.pose(0, **stand(auge=au(-6), pupille=dict(s=(1.7, 1.15, 1)), **lider(-6, -6, 10)))
+    c.pose(9, "aus", **stand(auge=au(-14, 0, 0, 3, -13, 1.08), kragen=dict(s=(0.76, 0.76, 1.35), d=(0, 0, -50)), pupille=dict(s=(2.4, 1.5, 1)), **lider(4, 2, -14)))
+    c.pose(14, "ein", **stand(auge=au(12, 0, 0, 0, 13, 0.96), kragen=dict(s=(1.35, 1.35, 0.75), d=(0, 0, 20)), pupille=dict(s=(0.3, 0.8, 1)), **lider(-12, -12, 16)))
+    c.pose(22, "aus", auge=au(8, 0, 0, 0, 8)).pose(40, **stand())
+    c.zittern("auge", 1.8, 2, 12, saat=101)
+
+    # Abgebrochen: Die Ladung platzt ihm vor der Pupille, es kneift zu und trudelt
+    c = f.clip("abbruch", 56)
+    c.pose(0, **stand())
+    c.pose(4, "schnapp", **stand(auge=au(-34, 0, 18, 4, -14, 0.94), kragen=dict(s=(1.3, 1.3, 0.8), d=(0, 0, 40)), **lider(35, 33, 14)))
+    c.pose(16, "aus", **stand(auge=au(18, 10, -26, -9, -5), kragen=dict(s=0.92, d=(0, 0, 0)), **lider(33, 30, 16)))
+    c.pose(28, auge=au(10, -10, 18, -8, -3), **lider(20, 12, 14)).pose(34, "ein", **lider(34)).pose(38, "aus", **lider(16, 9, 12)).pose(42, auge=au(4, 0, -8, -4)).pose(56, **stand())
+    c.zittern("auge", 2.2, 4, 26, saat=102).zittern("iris", 3, 16, 44, saat=103)
+
     # Blitzkreise: blickt in den Himmel, ruft die Blitze und reisst den Blick nach unten
     c = f.clip("blitz", 46, marken={"los": 26})
     c.pose(0, **stand())
@@ -526,6 +542,7 @@ def main():
         film(f, P["p1"], ["ruhe", "fliegen", "blitz", "stoss", "sturz"], os.path.join(o, "auge_film1.png"), yaw=35, pitch=6, ohne=zu, **b)
         film(f, P["p2"], ["offen", "kette", "befehl", "lanze", "ladung", "panzer"], os.path.join(o, "auge_film2.png"), yaw=35, pitch=6, ohne=zwei, **b)
         film(f, P["p1"], ["auftritt", "wechsel", "sterben"], os.path.join(o, "auge_film3.png"), bilder=12, yaw=30, pitch=6, ohne=zu, **b)
+        film(f, P["p2"], ["offen", "schiessen", "abbruch"], os.path.join(o, "auge_film7.png"), yaw=35, pitch=6, ohne=zu, **b)
         film(f, P["p3"], ["strahl"], os.path.join(o, "auge_film4.png"), bilder=12, yaw=60, pitch=6, ohne=ohne("panzer_", "schwach_"), **b)
         film(f, P["p2"], ["windhose", "trommel", "truemmer", "sog"], os.path.join(o, "auge_film5.png"), bilder=12, yaw=35, pitch=6, ohne=zwei, **b)
         film(f, P["p3"], ["himmel"], os.path.join(o, "auge_film6.png"), bilder=14, yaw=35, pitch=6, ohne=ohne("panzer_", "schwach_"), **b)

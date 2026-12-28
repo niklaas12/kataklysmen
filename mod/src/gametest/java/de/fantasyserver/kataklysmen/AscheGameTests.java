@@ -278,7 +278,7 @@ public final class AscheGameTests {
     }
 
     /** Der Glutfuerst: Skalierung, Schulen, magischer Anteil, Aufgaben, Lavaschub, Hitzezone, Spruenge, Sieg. */
-    @GameTest(template = "leer", batch = "glutfuerst_kampf", timeoutTicks = 600 + KataklysmenGameTests.WARTEN)
+    @GameTest(template = "leer", batch = "glutfuerst_kampf", timeoutTicks = 1050 + KataklysmenGameTests.WARTEN)
     public static void glutfuerst_kampf(GameTestHelper h) {
         MinecraftServer srv = h.getLevel().getServer();
         reset(srv);
@@ -404,7 +404,46 @@ public final class AscheGameTests {
         });
     }
 
+    /** Panzer verfehlt: kein Schaden, dafuer laesst er nur 10 % durch, bis er zerschlagen ist. */
     private static void lava(GameTestHelper h, ServerLevel l, BossFight f, GlutfuerstEntity b, ServerPlayer p, ServerPlayer q, BlockPos o, GlutfuerstArena a) {
+        heilen(p, q);
+        float hp = p.getHealth(), hq = q.getHealth(), ha = hitze(p);
+        AufgabeFenster panzer = b.starteEinzeln(Aufgabe.DEBUFFEN);
+        int ende = Skalierung.fensterTicks(Aufgabe.DEBUFFEN) + 14;
+        h.runAfterDelay(ende, () -> {
+            check(h, panzer.beendet() && !panzer.erfuellt() && b.panzerIstHart() && b.hat(AufgabenBoss.PANZER), "Verfehlt: Der Panzer haertet aus");
+            check(h, p.getHealth() >= hp && q.getHealth() >= hq && hitze(p) <= ha + 1e-4f, "Verfehlter Panzer darf nicht weh tun, " + p.getHealth() + " / " + q.getHealth() + " / " + hitze(p));
+            check(h, Math.abs(schlag(b, p) - 0.1f) < 0.01f, "Harter Panzer laesst 10 % durch");
+        });
+        h.runAfterDelay(ende + 100, () -> {
+            check(h, b.panzerIstHart() && b.hat(AufgabenBoss.PANZER), "Er bleibt, bis er zerschlagen ist");
+            double haelt = b.getMaxHealth() * b.lebenFaktor() * KataklysmenConfig.PANZER_HART_LEBEN.get();
+            int n = 0;
+            for (; n < 20 && b.panzerIstHart(); n++) {
+                b.invulnerableTime = 0;
+                b.hurt(b.damageSources().playerAttack(p), (float) (haelt / 5));
+            }
+            check(h, n >= 5 && n <= 6, "Fuenf Schlaege von je einem Fuenftel zerbrechen ihn, waren " + n);
+            check(h, !b.panzerIstHart() && !b.hat(AufgabenBoss.PANZER), "Danach ist der Panzer weg");
+            check(h, Math.abs(schlag(b, p) - 1f) < 0.05f, "Danach wieder voller Schaden");
+            heilen(p, q);
+            lavaschub(h, l, f, b, p, q, o, a);
+        });
+    }
+
+    /** Anteil eines Schlags, der beim Boss ankommt (ohne Ruestung). */
+    private static float schlag(GlutfuerstEntity b, ServerPlayer p) {
+        var r = b.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.ARMOR);
+        double vorher = r.getBaseValue();
+        r.setBaseValue(0);
+        b.invulnerableTime = 0;
+        float leben = b.getHealth();
+        b.hurt(b.damageSources().playerAttack(p), 10f);
+        r.setBaseValue(vorher);
+        return (float) ((leben - b.getHealth()) * b.lebenFaktor() / 10);
+    }
+
+    private static void lavaschub(GameTestHelper h, ServerLevel l, BossFight f, GlutfuerstEntity b, ServerPlayer p, ServerPlayer q, BlockPos o, GlutfuerstArena a) {
         // Lavaschub ueber eine Platte: erst Warnung, dann Lava, dann zurueck
         List<BlockPos> z = new ArrayList<>(a.platte(2));
         b.lavaSchub(z, 10, 20);

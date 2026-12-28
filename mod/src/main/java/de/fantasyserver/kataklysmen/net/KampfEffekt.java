@@ -16,12 +16,13 @@ import net.neoforged.neoforge.network.PacketDistributor;
  * @param a     Kreis, Ring, Feld (Boden unter Spannung): Radius; Kegel, Streifen: Laenge; Welle: Bloecke je Tick; Beben: Staerke; Ziel: Radius am Boden
  * @param b     Ring: innerer Radius; Kegel: halber Winkel; Streifen: halbe Breite; Welle: groesster Radius; Beben: Reichweite;
  *              Ziel: so weit reisst es andere mit (0 = niemanden)
+ *              Ebene (unbrauchbar, client/EbenenBelag): y = Unterkante, a = Hoehe, b = wie weit sie belegt ist (0-1), farbe = Nummer des Ereignisses
  * @param yaw   Richtung von Kegel und Streifen
  * @param ticks so lange bis zum Treffer (die Form fuellt sich in dieser Zeit), Beben: Dauer; Ziel: 0 nimmt das Zeichen weg
  * @param wen   Ziel, Ring: Entity, an der das Zeichen haengt und mit der es wandert, sonst -1
  */
 public record KampfEffekt(Art art, int farbe, float x, float y, float z, float a, float b, float yaw, int ticks, int wen) implements CustomPacketPayload {
-    public enum Art { KREIS, RING, KEGEL, STREIFEN, WELLE, BEBEN, ZIEL, FELD }
+    public enum Art { KREIS, RING, KEGEL, STREIFEN, WELLE, BEBEN, ZIEL, FELD, EBENE, STURM }
 
     public KampfEffekt(Art art, int farbe, float x, float y, float z, float a, float b, float yaw, int ticks) {
         this(art, farbe, x, y, z, a, b, yaw, ticks, -1);

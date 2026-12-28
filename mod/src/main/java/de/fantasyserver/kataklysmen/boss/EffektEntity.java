@@ -15,6 +15,9 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.entity.projectile.Projectile;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Vector3f;
 
@@ -24,7 +27,7 @@ import org.joml.Vector3f;
  * den Ort aus dem Alter, es muss also nichts laufend gesendet werden.
  */
 public class EffektEntity extends Entity {
-    public enum Art { WURF, SPEER, STACHEL, TRUEMMER, STRANG }
+    public enum Art { WURF, SPEER, STACHEL, TRUEMMER, STRANG, LADUNG }
 
     private static final EntityDataAccessor<Integer> ART = SynchedEntityData.defineId(EffektEntity.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Integer> DAUER = SynchedEntityData.defineId(EffektEntity.class, EntityDataSerializers.INT);
@@ -35,6 +38,8 @@ public class EffektEntity extends Entity {
     private static final EntityDataAccessor<Float> GROESSE = SynchedEntityData.defineId(EffektEntity.class, EntityDataSerializers.FLOAT);
     /** Strang: Ticks, bis er ausgestreckt ist, und (mal 256) so lange zieht er sich am Ende zurueck. */
     private static final EntityDataAccessor<Integer> ZEIT = SynchedEntityData.defineId(EffektEntity.class, EntityDataSerializers.INT);
+    /** Ladung: Kennung dessen, woran sie haengt. */
+    private static final EntityDataAccessor<Integer> AN = SynchedEntityData.defineId(EffektEntity.class, EntityDataSerializers.INT);
     private static final double FALL = 0.05;
 
     @org.jetbrains.annotations.Nullable private Vec3 start;
@@ -88,6 +93,40 @@ public class EffektEntity extends Entity {
         return neu(l, Art.STRANG, von, nach.subtract(von), aus + haelt + ein, b, dicke, (float) bogen, Math.min(255, Math.max(1, aus)) | Math.max(1, ein) << 8);
     }
 
+    /**
+     * Eine Kugel, die in {@code dauer} Ticks zu voller Groesse waechst und Brocken an sich zieht.
+     * @param ort  am Koerper, wenn sie an einem Boss haengt, sonst Abstand in der Welt
+     * @param ziel Treffer auf sie zaehlen als Treffer auf den Boss
+     */
+    public static EffektEntity ladung(ServerLevel l, Entity an, Vec3 ort, int dauer, BlockState b, float groesse, boolean ziel) {
+        EffektEntity e = neu(l, Art.LADUNG, haengt(an, ort), ort, dauer, b, groesse, ziel ? 1 : 0);
+        e.entityData.set(AN, an.getId());
+        return e;
+    }
+
+    private static Vec3 haengt(Entity an, Vec3 ort) {
+        return an instanceof AufgabenBoss b ? b.ort(ort) : an.position().add(ort);
+    }
+
+    /** Durchmesser der Ladung nach {@code t} Ticks. */
+    public float dicke(float t) {
+        float k = Mth.clamp(t / dauer(), 0, 1);
+        return groesse() * (0.18f + 0.82f * k) * (1 + 0.06f * Mth.sin(t * (0.25f + 0.5f * k)));
+    }
+
+    /** Die Kugel sitzt mittig um ihren Ort. */
+    @Override
+    protected AABB makeBoundingBox() {
+        if (entityData == null || art() != Art.LADUNG) return super.makeBoundingBox();
+        double r = Math.max(0.5, dicke(tickCount) * 0.6);
+        return new AABB(position(), position()).inflate(r);
+    }
+
+    @Override
+    public boolean isPickable() {
+        return art() == Art.LADUNG && bogen() > 0;
+    }
+
     /** Truemmer spritzen nach oben und zur Seite. */
     public static void truemmer(ServerLevel l, Vec3 ort, int zahl, double kraft, BlockState... b) {
         RandomSource r = l.random;
@@ -137,7 +176,7 @@ public class EffektEntity extends Entity {
                 yield new Vec3(w.x * k, w.y * k + bogen() * 4 * k * (1 - k), w.z * k);
             }
             case TRUEMMER -> new Vec3(w.x * t, w.y * t - FALL * t * t / 2, w.z * t);
-            case STACHEL, STRANG -> Vec3.ZERO;
+            case STACHEL, STRANG, LADUNG -> Vec3.ZERO;
         };
     }
 
@@ -147,6 +186,17 @@ public class EffektEntity extends Entity {
         if (start == null) start = position();
         if (!level().isClientSide && tickCount > dauer()) {
             discard();
+            return;
+        }
+        if (art() == Art.LADUNG) {
+            Entity an = level().getEntity(entityData.get(AN));
+            if (an != null) setPos(haengt(an, new Vec3(weg())));
+            else if (!level().isClientSide) discard();
+            ParticleOptions p = level().isClientSide ? spur(block()) : null;
+            if (p != null) for (int i = 0; i < 2; i++) {
+                Vec3 v = new Vec3(random.nextGaussian(), random.nextGaussian(), random.nextGaussian()).normalize().scale(groesse() * 1.3);
+                level().addParticle(p, getX() + v.x, getY() + v.y, getZ() + v.z, v.x * -0.08, v.y * -0.08, v.z * -0.08);
+            }
             return;
         }
         if (art() == Art.STACHEL || art() == Art.STRANG) return;
@@ -176,11 +226,14 @@ public class EffektEntity extends Entity {
         b.define(BOGEN, 0f);
         b.define(GROESSE, 1f);
         b.define(ZEIT, 257);
+        b.define(AN, -1);
     }
 
     @Override
     public boolean hurt(DamageSource s, float amount) {
-        return false;
+        // Flaechenschaden trifft den Boss schon selbst
+        if (level().isClientSide || !isPickable() || !(s.getDirectEntity() instanceof Projectile) && !(s.getDirectEntity() instanceof Player)) return false;
+        return level().getEntity(entityData.get(AN)) instanceof AufgabenBoss b && b.hurt(s, amount);
     }
 
     @Override

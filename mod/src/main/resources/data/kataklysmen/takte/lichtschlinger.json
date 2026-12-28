@@ -314,6 +314,24 @@
   "orte": {},
   "werte": {}
  },
+ "schmettern": {
+  "dauer": 44,
+  "schleife": false,
+  "marken": {
+   "los": 15
+  },
+  "orte": {},
+  "werte": {}
+ },
+ "zerdruecken": {
+  "dauer": 46,
+  "schleife": false,
+  "marken": {
+   "los": 17
+  },
+  "orte": {},
+  "werte": {}
+ },
  "blendet": {
   "dauer": 40,
   "schleife": true,

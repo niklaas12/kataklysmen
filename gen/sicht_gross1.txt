@@ -1,0 +1,93 @@
+# Grosse Angriffe hinter den Aufgaben, gesperrte Ebenen und geladene Sprungfelder je Boss
+# Aufruf: GRENZE=400 bash werkzeuge/sicht.sh ../gen/sicht_gross1.txt ../gen/sicht_gross2.txt
+welt vorschau 4242
+hud an
+befehl gamemode creative @a
+befehl kataklysmen phase cooldown
+befehl time set 6000
+befehl weather clear
+anker 0 0
+befehl difficulty normal
+befehl kataklysmen phase cooldown
+befehl effect clear @a
+warte 8
+befehl kataklysmen start aschesommer
+befehl kataklysmen phase active
+befehl kataklysmen arena
+warte 25
+befehl kataklysmen boss 100
+angriff -
+warte 105
+blick 16 2 25
+warte 4
+angriff fernkampf
+warte 55
+bild gr_glutfuerst_fern
+warte 34
+bild gr_glutfuerst_fern_treffer
+warte 40
+blick 14 3 25
+warte 4
+angriff nahkampf
+warte 55
+bild gr_glutfuerst_nah
+warte 34
+bild gr_glutfuerst_nah_treffer
+warte 50
+gesund
+ort -14 0 -20 20 0
+warte 4
+angriff ebene
+warte 60
+bild gr_glutfuerst_ebene_boden
+ort 0 17 -34 0 32
+warte 8
+bild gr_glutfuerst_ebene_warnung
+warte 60
+bild gr_glutfuerst_ebene_an
+gesund
+befehl kataklysmen boss 50
+warte 130
+bild gr_glutfuerst_phase2
+befehl kataklysmen boss 15
+warte 200
+bild gr_glutfuerst_phase3
+befehl kataklysmen phase cooldown
+befehl effect clear @a
+warte 8
+befehl kataklysmen start ewiger_winter
+befehl kataklysmen phase active
+befehl kataklysmen arena
+warte 25
+befehl kataklysmen boss 100
+angriff -
+warte 105
+blick 16 2 25
+warte 4
+angriff fernkampf
+warte 55
+bild gr_winterherz_fern
+warte 34
+bild gr_winterherz_fern_treffer
+warte 40
+blick 14 3 25
+warte 4
+angriff nahkampf
+warte 55
+bild gr_winterherz_nah
+warte 34
+bild gr_winterherz_nah_treffer
+warte 50
+gesund
+ort -4 0 -24 0 0
+warte 4
+angriff ebene
+warte 60
+bild gr_winterherz_ebene_boden
+ort 0 14 -30 0 30
+warte 8
+bild gr_winterherz_ebene_warnung
+warte 60
+bild gr_winterherz_ebene_an
+gesund
+ende
