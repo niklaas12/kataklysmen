@@ -379,6 +379,7 @@ class Bau:
     def pruefe_wege(self, start, maske, ziele, duesen=(), fall=11, nutzlos=()):
         """Fehlerliste: Kommt man zu allen Zielen und von ueberall wieder weg, und hebt jede Duese auf eine hoehere Kante (ausser denen in nutzlos)?"""
         gut, falle = self.begehbar(start, maske, duesen, fall)
+        self.gut = gut
         out = []
         for name, orte in ziele.items():
             for x, y, z in orte:

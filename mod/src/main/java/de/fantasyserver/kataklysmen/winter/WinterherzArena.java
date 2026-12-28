@@ -78,6 +78,21 @@ public class WinterherzArena extends PlanArena {
     }
 
     @Override
+    protected BlockState[] pfeilerBloecke() {
+        return new BlockState[]{Blocks.PACKED_ICE.defaultBlockState(), Blocks.PACKED_ICE.defaultBlockState(), Blocks.BLUE_ICE.defaultBlockState(), Blocks.SNOW_BLOCK.defaultBlockState(), Blocks.PACKED_ICE.defaultBlockState()};
+    }
+
+    @Override
+    protected BlockState[] bodenBloecke() {
+        return new BlockState[]{Blocks.SNOW_BLOCK.defaultBlockState(), Blocks.PACKED_ICE.defaultBlockState(), Blocks.SNOW_BLOCK.defaultBlockState()};
+    }
+
+    @Override
+    protected String bossOrte() {
+        return "schwebe";
+    }
+
+    @Override
     protected SoundEvent aufwindTon() {
         return SoundEvents.PLAYER_SPLASH_HIGH_SPEED;
     }

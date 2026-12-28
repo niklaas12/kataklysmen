@@ -196,6 +196,25 @@ public final class Vorschau {
                     server.execute(() -> blick(server, abstand, hoehe, winkel));
                     warten = 4;
                 }
+                case "diener" -> server.execute(() -> {
+                    // diener: der Boss haelt still und ruft eine Welle; diener zaehlen: schreibt ins Protokoll, wer da ist
+                    ServerLevel l = server.getLevel(Arena.DIMENSION);
+                    BossFight f = Arena.kampf();
+                    if (l == null || f == null || !(f.bossEntity(l) instanceof de.fantasyserver.kataklysmen.boss.AufgabenBoss b)) {
+                        Kataklysmen.LOGGER.error("Vorschau: Fehler, kein Boss da");
+                        return;
+                    }
+                    if (a.length > 1) {
+                        List<String> da = new java.util.ArrayList<>();
+                        l.getAllEntities().forEach(w -> {
+                            if (de.fantasyserver.kataklysmen.boss.Diener.ist(w)) da.add(net.minecraft.world.entity.EntityType.getKey(w.getType()) + " " + w.blockPosition().subtract(f.origin).toShortString());
+                        });
+                        Kataklysmen.LOGGER.info("Vorschau: Diener da: {}", da);
+                        return;
+                    }
+                    b.angriffeAus = true;
+                    Kataklysmen.LOGGER.info("Vorschau: Diener angekuendigt: {}", b.diener().welle(l));
+                });
                 case "angriff" -> server.execute(() -> {
                     // angriff <name>: der Boss haelt sonst still und beginnt genau diesen Angriff (oder diese Aufgabe) gegen den Spieler; aus = wieder von selbst
                     ServerLevel l = server.getLevel(Arena.DIMENSION);
@@ -206,7 +225,8 @@ public final class Vorschau {
                     }
                     b.angriffeAus = !a[1].equals("aus");
                     if (a[1].equals("aus") || a[1].equals("-")) return;
-                    if (b.angriffsNamen().contains(a[1])) b.starteAngriff(l, a[1], l.players().get(0));
+                    if (a[1].equals("ebene") && b.ebenen() != null) b.ebenen().wechsle(l);
+                    else if (b.angriffsNamen().contains(a[1])) b.starteAngriff(l, a[1], l.players().get(0));
                     // altar0 bis altar3: Er saugt diesen Altar aus
                     else if (a[1].startsWith("altar") && b instanceof de.fantasyserver.kataklysmen.nacht.LichtschlingerEntity s) s.anvisieren(l, s.altarListe(l).get(a[1].charAt(5) - '0'));
                     else if (java.util.Arrays.stream(Aufgabe.values()).anyMatch(x -> x.id().equals(a[1]))) b.starteEinzeln(Aufgabe.valueOf(a[1].toUpperCase(java.util.Locale.ROOT)));

@@ -141,7 +141,8 @@ public final class KompatGameTests {
             int n = bosse.size();
             Kataklysmen.LOGGER.info("Massstab {}: Erstgeborene {} Leben, {} Schaden, {} Ruestung; unsere Bosse {} Leben, {} Schaden, {} Ruestung", Weltstufe.name(stufe),
                     Math.round(dl / d), Math.round(ds / d * 10) / 10.0, Math.round(dr / d * 10) / 10.0, Math.round(bl / n), Math.round(bs / n * 10) / 10.0, Math.round(br / n * 10) / 10.0);
-            check(h, Math.abs(bl / n / (dl / d) - 1) < 0.15, "Leben wie die Erstgeborenen auf " + Weltstufe.name(stufe) + ": " + bl / n + " gegen " + dl / d);
+            // Seit Fremde 0.3.0 richten sich die Erstgeborenen nach unseren Bossen, hier zaehlt nur noch die Groessenordnung
+            check(h, bl / n / (dl / d) > 0.6 && bl / n / (dl / d) < 1.6, "Leben wie die Erstgeborenen auf " + Weltstufe.name(stufe) + ": " + bl / n + " gegen " + dl / d);
             // Die Haelfte unseres Schadens geht an der Ruestung vorbei, dafuer ist er etwas kleiner
             check(h, bs / n / (ds / d) > 0.75 && bs / n / (ds / d) < 1.05, "Schaden wie die Erstgeborenen auf " + Weltstufe.name(stufe) + ": " + bs / n + " gegen " + ds / d);
         }

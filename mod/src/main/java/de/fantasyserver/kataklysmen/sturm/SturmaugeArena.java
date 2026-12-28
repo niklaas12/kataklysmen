@@ -122,107 +122,11 @@ public class SturmaugeArena extends PlanArena {
     @Override
     public void tick(ServerLevel arena, BossFight f) {
         super.tick(arena, f);
-        uhr++;
         if (umbau != null && umbau.tick(arena)) umbau = null;
-        winde(arena, f);
         for (ServerPlayer p : Arena.spielerImSlot(arena, f)) {
             if (umgebaut && imSchacht(p)) auffangen(arena, p);
             if (draussen(p.position())) absturz(p);
         }
-        eben.values().removeIf(t -> uhr - t > 100);
-    }
-
-    // ------------------------------------------------------------------ Wurfwinde
-
-    /** Ein Aufwind auf Zeit, der auf eine bestimmte Stelle wirft. */
-    public record Wurfwind(Vec3 ort, Vec3 ziel, Vec3 schwung, long bis) {}
-
-    private final List<Wurfwind> winde = new ArrayList<>();
-    private final Map<UUID, Long> eben = new HashMap<>();
-    private long uhr;
-
-    public List<Wurfwind> wurfwinde() {
-        return List.copyOf(winde);
-    }
-
-    public void windeWeg() {
-        winde.clear();
-    }
-
-    /** Oeffnet einen Wurfwind. @return false = von hier fuehrt keine freie Bahn dorthin */
-    public boolean wurfwind(ServerLevel l, Vec3 ort, Vec3 ziel, int ticks) {
-        Vec3 v = wurfbahn(l, ort, ziel, true);
-        if (v == null) return false;
-        winde.add(new Wurfwind(ort, ziel, v, uhr + ticks));
-        l.playSound(null, ort.x, ort.y, ort.z, SoundEvents.BREEZE_INHALE, SoundSource.HOSTILE, 1.5f, 1.4f);
-        return true;
-    }
-
-    private void winde(ServerLevel l, BossFight f) {
-        winde.removeIf(w -> uhr > w.bis);
-        for (Wurfwind w : winde) {
-            if (uhr % 2 == 0) for (int i = 0; i < 3; i++) {
-                double a = uhr * 0.35 + i * 2.1, r = 1.1 - i * 0.2;
-                l.sendParticles(ParticleTypes.CLOUD, w.ort.x + Math.cos(a) * r, w.ort.y + 0.2, w.ort.z + Math.sin(a) * r, 0, w.schwung.x * 0.25, 0.8, w.schwung.z * 0.25, 0.55);
-            }
-            for (ServerPlayer p : Arena.spielerImSlot(l, f)) {
-                double dy = p.getY() - w.ort.y;
-                if (dy < -0.4 || dy > 1.3 || Math.hypot(p.getX() - w.ort.x, p.getZ() - w.ort.z) > WIND_R || p.isShiftKeyDown() || p.getAbilities().flying || uhr - eben.getOrDefault(p.getUUID(), -100L) < 20) continue;
-                // Er steht nicht genau in der Mitte: von dort aus gerechnet landet er trotzdem auf der Stelle
-                Vec3 v = wurfbahn(l, p.position(), w.ziel, p.onGround());
-                wirf(l, p, v == null ? w.schwung : v);
-            }
-        }
-    }
-
-    public static final double WIND_R = 1.4;
-
-    private void wirf(ServerLevel l, ServerPlayer p, Vec3 v) {
-        eben.put(p.getUUID(), uhr);
-        p.setDeltaMovement(v);
-        p.hurtMarked = true;
-        p.fallDistance = 0;
-        l.sendParticles(ParticleTypes.GUST, p.getX(), p.getY() + 0.3, p.getZ(), 2, 0.3, 0.1, 0.3, 0);
-        l.playSound(null, p.getX(), p.getY(), p.getZ(), SoundEvents.BREEZE_JUMP, SoundSource.HOSTILE, 1.5f, 1f);
-    }
-
-    /**
-     * Anfangsschwung, mit dem ein Spieler ohne eigenes Zutun auf {@code nach} landet (Schwerkraft, Luftwiderstand und Bodenreibung
-     * von Vanilla), {@code null} = ueberall ist etwas im Weg.
-     */
-    @Nullable
-    static Vec3 wurfbahn(ServerLevel l, Vec3 von, Vec3 nach, boolean amBoden) {
-        double dy = nach.y - von.y;
-        for (double mehr : new double[]{2, 3.5, 5, 7, 9.5}) {
-            double vy = abwurf(Math.max(0, dy) + mehr);
-            // Wie weit traegt ein Block Anfangstempo, bis er von oben wieder auf der Hoehe des Ziels ist?
-            List<double[]> bahn = new ArrayList<>();
-            double y = 0, w = vy, s = 0, h = 1;
-            for (int t = 0; t < 160; t++) {
-                y += w;
-                s += h;
-                h *= t == 0 && amBoden ? 0.6 * 0.91 : 0.91;
-                w = (w - 0.08) * 0.98;
-                bahn.add(new double[]{s, y});
-                if (w < 0 && y <= dy) break;
-            }
-            double vx = (nach.x - von.x) / s, vz = (nach.z - von.z) / s;
-            boolean frei = true;
-            for (int i = 0; i < bahn.size() - 1 && frei; i++) {
-                double[] a = i == 0 ? new double[2] : bahn.get(i - 1), b = bahn.get(i);
-                // Kurz vor der Landung streift er die Kante nur
-                if (von.y + b[1] < nach.y + 0.4 && i > bahn.size() - 4) continue;
-                // Wie Vanilla bewegt: erst hoch oder runter, dann die laengere Seite, dann die andere. Auch ein Pfosten dazwischen zaehlt
-                double x0 = von.x + vx * a[0], z0 = von.z + vz * a[0], dx = vx * (b[0] - a[0]), dz = vz * (b[0] - a[0]);
-                AABB k = new AABB(x0 - 0.3, von.y + a[1] + 0.05, z0 - 0.3, x0 + 0.3, von.y + a[1] + 1.8, z0 + 0.3);
-                AABB oben = k.move(0, b[1] - a[1], 0);
-                boolean erstX = Math.abs(dx) >= Math.abs(dz);
-                AABB seite = erstX ? oben.move(dx, 0, 0) : oben.move(0, 0, dz);
-                frei = l.noCollision(k.minmax(oben)) && l.noCollision(oben.minmax(seite)) && l.noCollision(seite.minmax(oben.move(dx, 0, dz)));
-            }
-            if (frei) return new Vec3(vx, vy, vz);
-        }
-        return null;
     }
 
     // ------------------------------------------------------------------ Phase 3: Der Platz bricht
@@ -367,7 +271,7 @@ public class SturmaugeArena extends PlanArena {
     }
 
     private boolean imSchacht(ServerPlayer p) {
-        return p.getY() < o.getY() - 5 && p.getDeltaMovement().y <= 0 && imKrater(p.getX(), p.getZ()) && uhr - eben.getOrDefault(p.getUUID(), -100L) >= 8;
+        return p.getY() < o.getY() - 5 && p.getDeltaMovement().y <= 0 && imKrater(p.getX(), p.getZ()) && seitWurf(p) >= 8;
     }
 
     /** Wer in den Schacht faellt, den wirft der Wind auf eine der Schollen; es kostet nur Ladung. */

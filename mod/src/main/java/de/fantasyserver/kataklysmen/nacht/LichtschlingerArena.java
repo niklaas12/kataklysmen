@@ -154,6 +154,21 @@ public class LichtschlingerArena extends PlanArena {
     }
 
     @Override
+    protected BlockState[] pfeilerBloecke() {
+        return new BlockState[]{Blocks.DEEPSLATE.defaultBlockState(), Blocks.BLACKSTONE.defaultBlockState(), Blocks.DEEPSLATE.defaultBlockState(), Blocks.COBBLED_DEEPSLATE.defaultBlockState(), Blocks.SCULK.defaultBlockState()};
+    }
+
+    @Override
+    protected BlockState[] bodenBloecke() {
+        return new BlockState[]{Blocks.SCULK.defaultBlockState(), Blocks.SCULK.defaultBlockState(), Blocks.BLACKSTONE.defaultBlockState()};
+    }
+
+    @Override
+    protected String bossOrte() {
+        return "schatten";
+    }
+
+    @Override
     protected SoundEvent aufwindTon() {
         return SoundEvents.AMETHYST_BLOCK_CHIME;
     }

@@ -36,6 +36,7 @@ import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
@@ -100,6 +101,8 @@ public final class KampfprobeGameTests {
         int nahkampf, fernkampf;
         final List<Integer> warten = new ArrayList<>();
         final List<String> beispiele = new ArrayList<>();
+        /** Wann ein Diener (oder sein Geschoss) diesen Spieler zuletzt traf. */
+        final Map<Integer, Long> gestossen = new HashMap<>();
         String angriff = "";
         int pause, laengstePause, imBlock, schwebt, ticks;
         /** Seit dem letzten Ortswechsel des Spielers; -1 = der Boss hat ihn schon erreicht. */
@@ -238,10 +241,14 @@ public final class KampfprobeGameTests {
             r.treffer.merge(r.angriff, 1, Integer::sum);
             // Dornen und Setzlinge sieht man selbst, dort steht kein Zeichen. Der Spieler kann mitten in sie hinein versetzt worden sein
             DamageSource s = p.getLastDamageSource();
-            boolean sichtbar = s != null && (s.getMsgId().equals("thorns") || s.getDirectEntity() instanceof SetzlingEntity || de.fantasyserver.kataklysmen.boss.Diener.ist(s.getEntity()));
+            // Pfeile sieht man fliegen; ist der Schuetze schon weg, kennt der Schaden ihn nicht mehr
+            boolean sichtbar = s != null && (s.getMsgId().equals("thorns") || s.getDirectEntity() instanceof net.minecraft.world.entity.projectile.Projectile g && g.getOwner() == null || s.getDirectEntity() instanceof SetzlingEntity || de.fantasyserver.kataklysmen.boss.Diener.ist(s.getEntity()));
+            if (sichtbar) r.gestossen.put(p.getId(), b.uhr());
+            // Der Stoss eines Dieners kann ihn von einer Kante werfen
+            if (s != null && s.getMsgId().equals("fall") && b.uhr() - r.gestossen.getOrDefault(p.getId(), -1000L) < 60) sichtbar = true;
             boolean aufgabe = r.fensterEnden.stream().anyMatch(w -> Math.abs(w - f.now()) <= 2);
             if (sichtbar || aufgabe || angesagt(b, p) || r.beispiele.size() >= 12) continue;
-            r.beispiele.add("Tick " + b.uhr() + " Phase " + b.phase() + " " + r.angriff + ": " + weg + " Schaden (" + (s == null ? "?" : s.getMsgId()) + ") bei " + p.position().subtract(o.getX(), o.getY(), o.getZ()) + ", Boss " + wo
+            r.beispiele.add("Tick " + b.uhr() + " Phase " + b.phase() + " " + r.angriff + ": " + weg + " Schaden (" + (s == null ? "?" : s.getMsgId()) + ", Diener traf vor " + (b.uhr() - r.gestossen.getOrDefault(p.getId(), -1000L)) + " Ticks) bei " + p.position().subtract(o.getX(), o.getY(), o.getZ()) + ", Boss " + wo
                     + ", Zeichen " + b.zeichenProtokoll.stream().filter(z -> b.uhr() - z.getKey() < 70 && Math.hypot(z.getValue().x() - p.getX(), z.getValue().z() - p.getZ()) < 12)
                     .map(z -> (b.uhr() - z.getKey()) + ":" + z.getValue().art() + "@" + String.format(Locale.ROOT, "%.1f %.1f %.1f r%.1f", z.getValue().x() - o.getX(), z.getValue().y() - o.getY(), z.getValue().z() - o.getZ(), z.getValue().a())).toList());
         }

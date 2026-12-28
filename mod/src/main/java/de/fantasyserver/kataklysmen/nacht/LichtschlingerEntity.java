@@ -9,6 +9,7 @@ import de.fantasyserver.kataklysmen.boss.AufgabeFenster;
 import de.fantasyserver.kataklysmen.boss.AufgabenBoss;
 import de.fantasyserver.kataklysmen.boss.Boden;
 import de.fantasyserver.kataklysmen.boss.BossFight;
+import de.fantasyserver.kataklysmen.boss.Ebenen;
 import de.fantasyserver.kataklysmen.boss.EffektEntity;
 import de.fantasyserver.kataklysmen.boss.Skalierung;
 import de.fantasyserver.kataklysmen.boss.Takt;
@@ -748,6 +749,18 @@ public class LichtschlingerEntity extends AufgabenBoss {
         }
     }
 
+    private final Ebenen ebenen = new Ebenen(this, ParticleTypes.SCULK_SOUL, SoundEvents.SCULK_SHRIEKER_SHRIEK);
+
+    @Override
+    public Ebenen ebenen() {
+        return ebenen;
+    }
+
+    @Override
+    protected void geheZu(ServerLevel l, Vec3 ort) {
+        schleiche(l, "versinken", ort, null, 0, () -> {});
+    }
+
     @Override
     protected Set<String> wandert() {
         return Set.of("versinken", "sturz", "hatz");
@@ -1238,7 +1251,7 @@ public class LichtschlingerEntity extends AufgabenBoss {
         double weit = entfernt(position(), t) - 2;
         if (a != null) for (Vec3 q : a.orte("schatten")) {
             double w = entfernt(q, t);
-            if (w >= weit || !frei(q)) continue;
+            if (w >= weit || !frei(q) || ebenen.meidet(q)) continue;
             weit = w;
             best = q;
         }

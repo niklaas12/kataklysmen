@@ -154,6 +154,21 @@ public class UrwuchsArena extends PlanArena {
     }
 
     @Override
+    protected BlockState[] pfeilerBloecke() {
+        return new BlockState[]{Blocks.ROOTED_DIRT.defaultBlockState(), Blocks.MANGROVE_ROOTS.defaultBlockState(), Blocks.MUDDY_MANGROVE_ROOTS.defaultBlockState(), Blocks.ROOTED_DIRT.defaultBlockState(), Blocks.PODZOL.defaultBlockState()};
+    }
+
+    @Override
+    protected BlockState[] bodenBloecke() {
+        return new BlockState[]{Blocks.MUDDY_MANGROVE_ROOTS.defaultBlockState(), Blocks.PODZOL.defaultBlockState(), Blocks.ROOTED_DIRT.defaultBlockState()};
+    }
+
+    @Override
+    protected String bossOrte() {
+        return "erde";
+    }
+
+    @Override
     protected SoundEvent aufwindTon() {
         return SoundEvents.SLIME_JUMP;
     }

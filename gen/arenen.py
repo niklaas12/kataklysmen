@@ -18,6 +18,9 @@ def einer(auftrag):
     m = importlib.import_module('arena_' + name)
     b = m.baue()
     f = m.pruefe(b)
+    if name != 'sturmauge':                                       # dort steigen Schollen auf
+        import pfeiler
+        f += pfeiler.ergaenze(b)
     text = b.speichern() if sichern else name + ' (nur Probe)'
     if ordner:
         import arenablick

@@ -7,6 +7,7 @@ import de.fantasyserver.kataklysmen.boss.AufgabeFenster;
 import de.fantasyserver.kataklysmen.boss.AufgabenBoss;
 import de.fantasyserver.kataklysmen.boss.Boden;
 import de.fantasyserver.kataklysmen.boss.BossFight;
+import de.fantasyserver.kataklysmen.boss.Ebenen;
 import de.fantasyserver.kataklysmen.boss.EffektEntity;
 import de.fantasyserver.kataklysmen.boss.Skalierung;
 import de.fantasyserver.kataklysmen.boss.Telegraph;
@@ -573,6 +574,18 @@ public class UrwuchsEntity extends AufgabenBoss {
         }
     }
 
+    private final Ebenen ebenen = new Ebenen(this, ParticleTypes.SPORE_BLOSSOM_AIR, SoundEvents.ROOTED_DIRT_BREAK);
+
+    @Override
+    public Ebenen ebenen() {
+        return ebenen;
+    }
+
+    @Override
+    protected void geheZu(ServerLevel l, Vec3 ort) {
+        grabe(l, ort);
+    }
+
     @Override
     protected Set<String> wandert() {
         return Set.of("graben", "anlauf");
@@ -1023,7 +1036,7 @@ public class UrwuchsEntity extends AufgabenBoss {
         double weit = steckt() ? Double.MAX_VALUE : entfernt(position(), t) - 2;
         if (a != null) for (Vec3 q : a.orte("erde")) {
             double w = entfernt(q, t);
-            if (w >= weit || !frei(q)) continue;
+            if (w >= weit || !frei(q) || ebenen.meidet(q)) continue;
             weit = w;
             best = q;
         }

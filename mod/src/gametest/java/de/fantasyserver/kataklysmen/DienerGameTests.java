@@ -58,7 +58,10 @@ public final class DienerGameTests {
         SturmaugeEntity b = (SturmaugeEntity) f.bossEntity(l);
         b.angriffeAus = b.ortsfest = b.abschnitteAus = true;
         b.teleportTo(o.getX() + 0.5, o.getY() + 14, o.getZ() + 0.5);
-        AABB hier = new AABB(o).inflate(24);
+        // Der Testplatz steckt in einer Kiste aus Barrieren, durch die kein Diener kommt: daneben auf die flache Welt
+        BlockPos frei = new BlockPos(o.getX() + 18, l.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING, o.getX() + 18, o.getZ() + 18), o.getZ() + 18);
+        p.teleportTo(l, frei.getX() + 0.5, frei.getY(), frei.getZ() + 0.5, 0f, 0f);
+        AABB hier = new AABB(frei).inflate(40);
 
         // Jede Art aller fuenf Events
         for (EventType t : EventType.values()) {

@@ -595,6 +595,7 @@ public abstract class AufgabenBoss extends Monster implements GeoEntity, Katakly
         if (angreifbar()) {
             vorratFuellen();
             wundenTicken(l);
+            if (ebenen() != null) ebenen().tick(l);
             fensterFuehren(l);
             if (!angriffeAus && !abschnitteAus || stehenTesten) unter("stehenbleiben", () -> stehenbleiben(l));
             unter("nachsetzen", () -> nachsetzen(l));
@@ -657,6 +658,7 @@ public abstract class AufgabenBoss extends Monster implements GeoEntity, Katakly
             beginne(Ablauf.WECHSEL, pauseBis - jetzt);
         } else if (kampf.bericht() != null) kampf.bericht().phase(neu);
         phaseGewechselt(l, neu);
+        if (ebenen() != null) ebenen().phase(l, neu, abschnitteAus ? 1 : Math.max(1, abschnittMarke("platzt")));
         Kataklysmen.LOGGER.info("Kataklysmen: {} Phase {}", getType().getDescriptionId(), neu);
     }
 
@@ -696,26 +698,32 @@ public abstract class AufgabenBoss extends Monster implements GeoEntity, Katakly
         List<ServerPlayer> alle = lebende(l);
         o.ziel = alle.get(random.nextInt(alle.size()));
         blickZiel(o.ziel);
-        String muss = muss();
+        String eigen = muss(), muss = eigen == null && ebenen() != null && !gleitet() && ebenen().faellig() ? Ebenen.NAME : eigen;
         if (muss != null) {
             letzterAngriff = muss;
             gewaehlt.put(muss, ++wahlen);
             if (wandert().contains(muss)) gewandert = jetzt;
             if (kampf.bericht() != null) kampf.bericht().angriff(muss);
-            unter(muss, () -> starteAngriff(l, muss, o.ziel));
+            unter(muss, () -> {
+                if (muss.equals(Ebenen.NAME)) ebenen().loese(l);
+                else starteAngriff(l, muss, o.ziel);
+            });
             return;
         }
         angriffe(l, ph, o);
+        // Auf eine unbrauchbare Ebene geht er niemandem nach
+        if (ebenen() != null && ebenen().meidet(o.ziel.position())) for (int i = 0; i < o.namen.size(); i++) if (wandert().contains(o.namen.get(i))) o.gewicht.set(i, 0.0);
+        boolean aufgaben = ebenen() == null || !ebenen().sperrtAufgaben();
         // Sein Leuchten zeigt er nur, wenn es jemand sieht
         Vec3 mitte = position().add(0, getBbHeight() * 0.6, 0);
         boolean gesehen = alle.stream().anyMatch(p -> freieSicht(mitte, p));
-        for (Aufgabe a : Aufgabe.values()) o.add("einzeln_" + a.id(), a == Aufgabe.FERNKAMPF && !gesehen ? 0 : einzelGewicht(ph), () -> einzeln(l, a));
+        for (Aufgabe a : Aufgabe.values()) o.add("einzeln_" + a.id(), !aufgaben || a == Aufgabe.FERNKAMPF && !gesehen ? 0 : einzelGewicht(ph), () -> einzeln(l, a));
         // In der Gruppe kommt der naechste gemeinsame Angriff immer eher, je laenger der letzte her ist
         int hs = kampf.hoechsteStufe();
-        double koop = koopGewicht(ph) * Math.min(3, 1 + 0.25 * (wahlen - letzterKoop));
+        double koop = koopGewicht(ph) * Math.min(6, 1 + 0.25 * (wahlen - letzterKoop));
         for (int k = 2; k <= hs; k++) {
             int stufe = k;
-            o.add("koop" + k, koop, () -> koop(l, stufe));
+            if (aufgaben) o.add("koop" + k, koop, () -> koop(l, stufe));
         }
         int i = o.namen.indexOf(letzterAngriff);
         if (i >= 0 && o.namen.size() > 1) {
@@ -1328,7 +1336,30 @@ public abstract class AufgabenBoss extends Monster implements GeoEntity, Katakly
 
     /** Muessen die Spieler gerade aus eigenem Grund weit laufen? Dann ruhen Nachsetzen und Stehenbleiben. */
     protected boolean nichtsObendrauf() {
+        return ebenen() != null && ebenen().warnt();
+    }
+
+    /** Wechselt er mit {@link Ebenen} die Ebene? {@code null} = nein. */
+    @Nullable
+    public Ebenen ebenen() {
+        return null;
+    }
+
+    /** So kommt er an einen Ort auf einer anderen Ebene. */
+    protected void geheZu(ServerLevel l, Vec3 ort) {}
+
+    /** Schwebt er durch alles hindurch, statt zu stehen? */
+    protected boolean gleitet() {
         return false;
+    }
+
+    /** Passt er an diesen Ort, und kommt er ohne Umweg hin? */
+    protected boolean kommtHin(Vec3 ort) {
+        return frei(ort);
+    }
+
+    boolean aufgabeLaeuft() {
+        return kampf.alleFenster().stream().anyMatch(w -> !w.beendet());
     }
 
     /** Aufgaben, Atempause und Finale: Der Boss legt nichts obendrauf. */
@@ -1570,6 +1601,7 @@ public abstract class AufgabenBoss extends Monster implements GeoEntity, Katakly
     }
 
     private void teileWeg(ServerLevel l) {
+        if (ebenen() != null) ebenen().ende();
         diener.alleWeg(l);
         for (UUID id : teile) {
             Entity a = l.getEntity(id);

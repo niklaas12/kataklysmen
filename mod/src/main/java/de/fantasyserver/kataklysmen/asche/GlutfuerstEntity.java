@@ -7,6 +7,7 @@ import de.fantasyserver.kataklysmen.boss.AufgabeFenster;
 import de.fantasyserver.kataklysmen.boss.AufgabenBoss;
 import de.fantasyserver.kataklysmen.boss.Boden;
 import de.fantasyserver.kataklysmen.boss.BossFight;
+import de.fantasyserver.kataklysmen.boss.Ebenen;
 import de.fantasyserver.kataklysmen.boss.EffektEntity;
 import de.fantasyserver.kataklysmen.boss.Telegraph;
 import de.fantasyserver.kataklysmen.core.EventType;
@@ -169,7 +170,7 @@ public class GlutfuerstEntity extends AufgabenBoss {
             blicke(p.getEyePosition());
             double weit = Math.hypot(p.getX() - getX(), p.getZ() - getZ());
             boolean oben = p.getY() - getY() > 3;
-            if (angreifbar() && aktionName().isEmpty() && jetzt >= stehtBis && weit > (oben ? 2 : 4.5))
+            if (angreifbar() && aktionName().isEmpty() && jetzt >= stehtBis && weit > (oben ? 2 : 4.5) && !ebenen.meidet(p.position()))
                 geht = gehe(p.position(), takt().clip("gehen").werte().get("tempo") * laufTempo(), true);
         }
         if (!geht && ablauf() != Ablauf.AUFTRITT) stehe(true);
@@ -178,6 +179,19 @@ public class GlutfuerstEntity extends AufgabenBoss {
             l.playSound(null, getX(), getY(), getZ(), SoundEvents.IRON_GOLEM_STEP, SoundSource.HOSTILE, 2f, 0.5f);
             beben(0.25, 14, 5);
         }
+    }
+
+    private final Ebenen ebenen = new Ebenen(this, ParticleTypes.FLAME, SoundEvents.FIRECHARGE_USE);
+
+    @Override
+    public Ebenen ebenen() {
+        return ebenen;
+    }
+
+    @Override
+    protected void geheZu(ServerLevel l, Vec3 ort) {
+        ServerPlayer p = naechster(l);
+        springeZu(l, ort, p == null ? ort : p.position());
     }
 
     @Override

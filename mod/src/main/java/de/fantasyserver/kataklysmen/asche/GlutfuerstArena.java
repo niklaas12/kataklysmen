@@ -65,16 +65,16 @@ public class GlutfuerstArena extends PlanArena {
 
     /** Zahl der Platten. */
     public int platten() {
-        return plan.zonen().size();
+        return (int) plan.zonen().keySet().stream().filter(s -> s.startsWith("platte")).count();
     }
 
     public List<BlockPos> platte(int i) {
-        return zone(plan.zonen().keySet().stream().skip(i).findFirst().orElse(""));
+        return zone(plan.zonen().keySet().stream().filter(s -> s.startsWith("platte")).skip(i).findFirst().orElse(""));
     }
 
     public List<BlockPos> alles() {
         List<BlockPos> out = new ArrayList<>();
-        for (String s : plan.zonen().keySet()) out.addAll(zone(s));
+        for (String s : plan.zonen().keySet()) if (s.startsWith("platte")) out.addAll(zone(s));
         return out;
     }
 
@@ -95,6 +95,29 @@ public class GlutfuerstArena extends PlanArena {
     @Override
     protected ParticleOptions aufwindPartikel() {
         return ParticleTypes.CAMPFIRE_COSY_SMOKE;
+    }
+
+    @Override
+    protected BlockState[] pfeilerBloecke() {
+        return new BlockState[]{Blocks.BASALT.defaultBlockState(), Blocks.BLACKSTONE.defaultBlockState(), Blocks.SMOOTH_BASALT.defaultBlockState(), Blocks.POLISHED_BASALT.defaultBlockState(), Blocks.BLACKSTONE.defaultBlockState()};
+    }
+
+    @Override
+    protected BlockState[] bodenBloecke() {
+        return new BlockState[]{Blocks.MAGMA_BLOCK.defaultBlockState(), Blocks.MAGMA_BLOCK.defaultBlockState(), Blocks.SMOOTH_BASALT.defaultBlockState()};
+    }
+
+    @Override
+    protected String bossOrte() {
+        return "turm";
+    }
+
+    /** Er steht auf dem Boden, auf den Tuermen und spaeter auf den Pfeilern. */
+    @Override
+    public List<Vec3> bossPlaetze() {
+        List<Vec3> l = super.bossPlaetze();
+        l.addAll(orte("boden"));
+        return l;
     }
 
     @Override

@@ -170,8 +170,10 @@ var jarsKompat = tasks.register("jarsKompat", Sync) {
         ['fremde-*', 'brewmaster-*', 'botanik-*', 'FarmersDelight-*', 'architectury-*', 'letsdo-foundation-*', 'letsdo-farm_and_charm-*', 'letsdo-brewery-*',
          'letsdo-vinery-*', 'letsdo-meadow-*', 'letsdo-herbalbrews-*', 'letsdo-beachparty-*', 'letsdo-candlelight-*', 'irons_spellbooks-*', 'irons_lib-*',
          'player-animation-lib-*', 'carryon-*', 'Placebo-*', 'ApothicAttributes-*', 'Apotheosis-*',
-         'attributefix-*', 'bookshelf-neoforge-*', 'prickle-neoforge-*'].each { include it + '.jar' }
+         'attributefix-*', 'bookshelf-neoforge-*', 'prickle-neoforge-*'].each { include it + '.jar', it + '.jar.bak' }
     }
+    // Auch gerade abgeschaltete Mods des Packs (.jar.bak) pruefen
+    rename { it.replace('.jar.bak', '.jar') }
     into "run-kompat/mods"
 }
 tasks.matching { it.name == "runGameTestServerKompat" }.configureEach { dependsOn jarsKompat }

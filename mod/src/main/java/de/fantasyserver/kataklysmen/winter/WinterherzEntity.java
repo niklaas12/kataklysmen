@@ -7,6 +7,7 @@ import de.fantasyserver.kataklysmen.boss.AufgabeFenster;
 import de.fantasyserver.kataklysmen.boss.AufgabenBoss;
 import de.fantasyserver.kataklysmen.boss.Boden;
 import de.fantasyserver.kataklysmen.boss.BossFight;
+import de.fantasyserver.kataklysmen.boss.Ebenen;
 import de.fantasyserver.kataklysmen.boss.EffektEntity;
 import de.fantasyserver.kataklysmen.boss.Skalierung;
 import de.fantasyserver.kataklysmen.boss.Telegraph;
@@ -242,8 +243,10 @@ public class WinterherzEntity extends AufgabenBoss {
         if (jetzt < stecktBis) return;
         if (platz == null) platz = Vec3.atBottomCenterOf(blockPosition().below(2));
         if (p != null && jetzt >= naechsterPlatz && jetzt >= pauseBis && angreifbar() && laufend == null && aktionName().isEmpty() && splitter.isEmpty()) {
-            platz = neuerPlatz(p);
             naechsterPlatz = jetzt + 110 + random.nextInt(70);
+            // Wechselt es die Ebene, dann statt eines gewoehnlichen Ortswechsels
+            if (!angriffeAus && ebenen.faellig()) ebenen.loese(l);
+            else platz = neuerPlatz(p);
         }
         Vec3 ziel = platz.add(0, SCHWEBE + Math.sin(jetzt * 0.05) * 0.2, 0);
         // Quer durch den Dom eilt es, sonst waere es lange unterwegs, ohne anzugreifen
@@ -268,7 +271,7 @@ public class WinterherzEntity extends AufgabenBoss {
         Vec3 wahl = platz;
         double bester = -1;
         for (Vec3 q : a == null ? List.<Vec3>of() : a.orte("schwebe")) {
-            if (q.distanceToSqr(platz) < 1) continue;
+            if (q.distanceToSqr(platz) < 1 || ebenen.meidet(q)) continue;
             double weit = Math.hypot(q.x - p.getX(), q.z - p.getZ()), w = 1;
             if (Math.abs(q.y - p.getY()) < 2.5) w *= 3;
             if (weit > 4 && weit < 18) w *= 3;
@@ -616,6 +619,29 @@ public class WinterherzEntity extends AufgabenBoss {
             case "frost" -> grosserFrost(l);
             default -> super.starteAngriff(l, name, t);
         }
+    }
+
+    private final Ebenen ebenen = new Ebenen(this, ParticleTypes.SNOWFLAKE, SoundEvents.PLAYER_HURT_FREEZE);
+
+    @Override
+    public Ebenen ebenen() {
+        return ebenen;
+    }
+
+    @Override
+    protected void geheZu(ServerLevel l, Vec3 ort) {
+        platz = ort;
+        naechsterPlatz = jetzt + 160;
+    }
+
+    @Override
+    protected boolean kommtHin(Vec3 ort) {
+        return wegFrei(ort.add(0, SCHWEBE, 0));
+    }
+
+    @Override
+    protected boolean gleitet() {
+        return true;
     }
 
     @Override
